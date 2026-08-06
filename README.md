@@ -50,7 +50,7 @@ A known geometric artifact of MCA is that the raw eigenvalues severely underesti
 ```python
 import pandas as pd
 from sklearn.pipeline import Pipeline
-from your_library import ModernMCA
+from mcorrespondence import ModernMCA
 
 # Assuming df is a pandas DataFrame with strictly categorical/object columns
 df = pd.read_csv('consultancies_data.csv')
