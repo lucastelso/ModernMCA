@@ -116,11 +116,9 @@ jobs:
         with:
           path: pacotes
           merge-multiple: true
-      - name: Notas do CHANGELOG
+      - name: Notas em inglês e português (CHANGELOG.md e CHANGELOG.pt-BR.md)
         run: |
-          v="${GITHUB_REF_NAME#v}"
-          awk -v v="$v" '$0 ~ "^## \\[?"v"\\]?" {achou=1; next} achou && /^## / {exit} achou {print}' CHANGELOG.md > notas.md
-          cat packaging/notas_release.md >> notas.md
+          python3 packaging/notas_release.py "$GITHUB_REF_NAME" > notas.md
           cat notas.md
       - name: Release
         env:
@@ -129,6 +127,7 @@ jobs:
           cd pacotes && sha256sum * > SHA256SUMS.txt && cd ..
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" pacotes/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file notas.md
           else
             gh release create "$GITHUB_REF_NAME" pacotes/* --title "ModernMCA ${GITHUB_REF_NAME#v}" --notes-file notas.md
           fi

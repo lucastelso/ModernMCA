@@ -1,11 +1,12 @@
 # Changelog
 
-All notable changes to ModernMCA. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project
-uses [semantic versioning](https://semver.org/).
+All notable changes to ModernMCA (em português: [CHANGELOG.pt-BR.md](CHANGELOG.pt-BR.md)). The format follows
+[Keep a Changelog](https://keepachangelog.com/) and the project uses [semantic versioning](https://semver.org/). Every
+version has a section in both files; the GitHub release notes are built from the two.
 
 ## [0.1.0] - 2026-12-21
 
-First release of the desktop app. / Primeira versão do aplicativo de desktop.
+First release of the desktop app.
 
 ### Added
 

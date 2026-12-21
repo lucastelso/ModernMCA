@@ -1,6 +1,3 @@
-
----
-
 ### Download
 
 | System | File |
@@ -13,6 +10,3 @@
 The Windows installer is not code-signed yet: SmartScreen shows a warning the first time. Click **More info → Run
 anyway**. `SHA256SUMS.txt` has the checksums of every file. After installing, `modernmca --selftest` (Linux) or
 `modernmca-cli.exe --selftest` (Windows) checks the installation.
-
-O instalador do Windows ainda não tem assinatura de código: o SmartScreen mostra um aviso na primeira vez. Clique em
-**Mais informações → Executar assim mesmo**.
