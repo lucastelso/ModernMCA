@@ -16,11 +16,11 @@ Python e as bibliotecas abaixo, cada uma com a sua licença.
 | pandas | BSD-3-Clause |
 | Matplotlib | Matplotlib License (PSF-based) |
 | adjustText | MIT |
-| Plotly (plotly.py and plotly.js) | MIT |
+| plotly.js (from the plotly package) | MIT |
 | openpyxl, et-xmlfile | MIT |
 | odfpy | Apache-2.0 / GPL-2.0-or-later / LGPL-2.1-or-later (multi-licensed) |
 | Pillow | MIT-CMU (HPND) |
-| fontTools, pyparsing, narwhals | MIT |
+| fontTools, pyparsing | MIT |
 | contourpy, cycler, kiwisolver, python-dateutil | BSD |
 | packaging | Apache-2.0 OR BSD-2-Clause |
 | defusedxml | PSF License |

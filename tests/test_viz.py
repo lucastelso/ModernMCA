@@ -182,3 +182,21 @@ def test_mapa_interativo_offline(m, tmp_path):
     assert not re.search(r"<script[^>]+src=", html)  # nada carregado da internet
     assert len(html) > 1_000_000  # o plotly.js vai dentro do arquivo
     assert "cos²" in html or "cos\\u00b2" in html  # hover com o cos²
+
+
+def test_mapa_interativo_sem_o_codigo_python_do_plotly(m, tmp_path):
+    import json
+    import re
+    import sys
+
+    from modernmca.viz.interativo import mapa_interativo, salvar_html
+
+    fig = mapa_interativo(m, titulo="Mapa </script> teste")
+    html = salvar_html(fig, tmp_path / "mapa.html").read_text(encoding="utf-8")
+    assert "plotly.graph_objects" not in sys.modules
+    chamada = re.search(r'Plotly\.newPlot\("[^"]+", (.*), (\{.*\}), \{"responsive": true\}\);</script>', html)
+    dados, layout = json.loads(chamada.group(1)), json.loads(chamada.group(2))
+    assert [t["type"] for t in dados] == ["scatter"] * len(fig["data"])
+    assert layout["title"]["text"] == "Mapa </script> teste"  # escapado no HTML, intacto no JSON
+    assert html.count("</script>") == 3
+    assert layout["template"]["layout"]["colorway"][0] == "#636efa"  # o tema "plotly", como no plotly.py

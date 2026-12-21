@@ -50,6 +50,9 @@ overrides:
       - libGL.so.1()(64bit)
       - libfontconfig.so.1()(64bit)
       - libdbus-1.so.3()(64bit)
+deb:
+  compression: xz
 rpm:
   group: Applications/Engineering
   summary: Multiple Correspondence Analysis (MCA) desktop app
+  compression: xz
