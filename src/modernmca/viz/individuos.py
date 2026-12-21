@@ -1,0 +1,118 @@
+"""Nuvem dos indivíduos, com as classes da CAH (marcadores e cinzas distintos), contornos e foco numa classe.
+
+Indivíduos no mesmo ponto recebem um rótulo único ("A / B"). Com mais de 200 indivíduos os rótulos são desligados
+por padrão. As figuras de foco usam a mesma escala (`limites_comuns`), para que possam ser comparadas.
+"""
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+import numpy as np
+import pandas as pd
+
+from ..i18n import tr_em
+from . import estilo as est
+from .categorias import FiguraACM
+from .contornos import contorno_classe, folga_padrao
+from .marcadores import CLASSES
+from .rotulos import PARAMS_INDIVIDUOS, Rotulo, posicionar
+
+LIMITE_ROTULOS = 200
+
+
+def limites_comuns(coords: pd.DataFrame, eixos=(0, 1), margens=(0.15, 0.3, 0.15, 0.15)):
+    """((xmin, xmax), (ymin, ymax)) da nuvem dos indivíduos, com margens (esquerda, direita, baixo, cima) em
+    unidades dos dados; a margem direita maior deixa espaço para os rótulos."""
+    x, y = coords.iloc[:, eixos[0]], coords.iloc[:, eixos[1]]
+    e, d, b, c = margens
+    return (x.min() - e, x.max() + d), (y.min() - b, y.max() + c)
+
+
+def nome_classe(c, nomes: Mapping | None, idioma: str) -> str:
+    if nomes and c in nomes:
+        return str(nomes[c])
+    if nomes and str(c) in nomes:
+        return str(nomes[str(c)])
+    return tr_em(idioma, "fig.classe", n=c)
+
+
+def nuvem_individuos(modelo, eixos=(0, 1), *, classes: pd.Series | None = None, nomes_classes: Mapping | None = None,
+                     contornos: bool = False, destacar=None, limites=None, folga: float | None = None,
+                     suplementares: pd.DataFrame | None = None, rotulo_suplementares: str | None = None,
+                     rotulos="auto", figsize=(13, 11), idioma: str = "pt_BR", fonte: str = "DejaVu Serif",
+                     tamanho_fonte: float = 12, deslocamentos: dict | None = None, ajustar: bool = True,
+                     titulo: str | None = None) -> FiguraACM:
+    """Nuvem dos indivíduos no plano `eixos`.
+
+    `classes`: classe de cada indivíduo (marcador e cinza próprios); `contornos`: contorno suavizado em volta de cada
+    classe; `destacar`: uma classe desenhada com contorno e rótulos, com as demais esmaecidas; `limites`:
+    ((xmin, xmax), (ymin, ymax)); `suplementares`: DataFrame com os PONTOS MÉDIOS ('Ponto médio k', na escala dos
+    indivíduos) e, opcionalmente, 'rotulo'. `rotulos`: True, False ou 'auto' (desliga com mais de 200 indivíduos).
+    """
+    x, y = eixos
+    coords = modelo.row_coordinates(max(eixos) + 1)
+    px, py = coords.iloc[:, x], coords.iloc[:, y]
+    if classes is None:
+        classes = pd.Series(1, index=coords.index)
+        nomes_classes = {1: tr_em(idioma, "fig.individuos")}
+    classes = classes.reindex(coords.index)
+    if rotulos == "auto":
+        rotulos = len(coords) <= LIMITE_ROTULOS
+    folga = folga_padrao(px, py) if folga is None else folga
+    esmaecido = "#D0D0D0"
+
+    with est.contexto(fonte, tamanho_fonte):
+        fig, ax = est.nova_figura(figsize)
+        ax.set_aspect("equal")
+        est.limpar_eixos(ax, idioma)
+        for i, c in enumerate(sorted(classes.dropna().unique())):
+            m = (classes == c).to_numpy()
+            apagada = destacar is not None and c != destacar
+            cinza = CLASSES["cinzas"][i % 6]
+            ax.scatter(px[m], py[m], marker=CLASSES["marcadores"][i % 6], s=110, color=esmaecido if apagada else cinza,
+                       edgecolors="#9A9A9A" if apagada else "black", linewidth=0.8,
+                       label=nome_classe(c, nomes_classes, idioma), zorder=3)
+            if (contornos and destacar is None) or c == destacar:
+                cont = contorno_classe(np.c_[px[m], py[m]], folga)
+                ax.fill(cont[:, 0], cont[:, 1], color="#BDBDBD" if c == destacar else cinza,
+                        alpha=0.18 if c == destacar else 0.07, zorder=2, linewidth=0)
+                ax.plot(cont[:, 0], cont[:, 1], color="black",
+                        linestyle="-" if c == destacar else CLASSES["tracos"][i % 6],
+                        linewidth=1.6 if c == destacar else 1.1, zorder=2)
+
+        lista = []
+        if rotulos:
+            grupos: dict[tuple, list] = {}
+            for nome, _x, _y in zip(coords.index, px, py):
+                grupos.setdefault((round(_x, 6), round(_y, 6)), []).append(nome)
+            for (_x, _y), nomes in grupos.items():
+                apagada = destacar is not None and classes.get(nomes[0]) != destacar
+                t = ax.text(_x, _y, " / ".join(map(str, nomes)), fontsize=9 if apagada else 10, zorder=4,
+                            color="#A0A0A0" if apagada else "black")
+                lista.append(Rotulo(str(nomes[0]), _x, _y, t))
+
+        ox, oy = list(px), list(py)
+        if suplementares is not None and len(suplementares):
+            sx = suplementares[f"Ponto médio {x + 1}"].to_numpy(dtype=float)
+            sy = suplementares[f"Ponto médio {y + 1}"].to_numpy(dtype=float)
+            ax.scatter(sx, sy, marker="D", s=120, facecolors="white", edgecolors="black", linewidth=1.6, zorder=5,
+                       label=rotulo_suplementares or tr_em(idioma, "fig.suplementares"))
+            nomes = suplementares["rotulo"] if "rotulo" in suplementares else suplementares.index
+            for chave, nome, _x, _y in zip(suplementares.index, nomes, sx, sy):
+                t = ax.text(_x, _y, str(nome), fontsize=10, fontstyle="italic", zorder=6)
+                lista.append(Rotulo(f"sup:{chave}", _x, _y, t))
+            ox, oy = ox + list(sx), oy + list(sy)
+        if limites is not None:  # antes do ajuste dos rótulos, que usa os limites do eixo
+            ax.set_xlim(*limites[0])
+            ax.set_ylim(*limites[1])
+        artistas = posicionar(ax, lista, ox, oy, deslocamentos, PARAMS_INDIVIDUOS, ajustar)
+        ax.set_xlabel(est.rotulo_eixo(modelo, x, idioma), fontsize=12)
+        ax.set_ylabel(est.rotulo_eixo(modelo, y, idioma), fontsize=12)
+        if titulo:
+            ax.set_title(titulo, fontsize=16, fontweight="bold", pad=20)
+        if limites is not None:
+            ax.set_xlim(*limites[0])
+            ax.set_ylim(*limites[1])
+        ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False, fontsize=10)
+        fig.tight_layout()
+    return FiguraACM(fig, ax, "individuos", artistas)

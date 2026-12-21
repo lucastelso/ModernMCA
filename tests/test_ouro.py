@@ -270,3 +270,48 @@ def test_robustez_procedimento_anterior(X, classes):
     rotulo = esp.index[esp["RV"].isna()][0]
     anterior = ModernMCA().fit(X).hierarchical_clustering(n_classes=3)
     assert round(robustez.pareamento_classes(classes, anterior)["pct_mesma_classe"], 1) == esp.loc[rotulo, "pct_mesma_classe"]
+
+
+# ------------------------------------------------------------------------------------------ projeto de ouro
+@pytest.fixture(scope="module")
+def analise_ouro():
+    from modernmca.analise import Analise
+    from modernmca.projeto import Projeto
+
+    caminho = DIR_PRIVADOS / "dissertacao.acm.json"
+    if not caminho.exists():
+        pytest.skip("dissertacao.acm.json ausente")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return Analise(Projeto.carregar(caminho)).executar()
+
+
+def test_projeto_de_ouro_reproduz_as_tabelas(analise_ouro, associacoes_esperadas):
+    a = analise_ouro
+    comparar(a.modelo.eigenvalues_table(), pd.read_csv(ESP / "acm_autovalores.csv", index_col=0), 4)
+    comparar(a.modelo.category_table(2), pd.read_csv(ESP / "acm_categorias.csv", index_col=0), 4)
+    esp_cl = pd.read_csv(ESP / "acm_classes_cah.csv", index_col=0)
+    assert a.classes.loc[esp_cl.index].tolist() == esp_cl["classe"].tolist()
+    assert [a.nome_classe(c) for c in esp_cl["classe"]] == esp_cl["nome"].tolist()
+    comparar(a.sup_ponderados, pd.read_csv(ESP / "acm_clusters_suplementares_v2.csv", index_col=0), 4)
+    tabs = a.tabelas()
+    assert list(tabs["acima_da_media"].index) == list(
+        pd.read_csv(ESP / "acm_tabela3_categorias_relevantes.csv", index_col=0).index)
+    # classe × variável, como no script 02 (classe pelos nomes; outsourcing sem o caso não verificado)
+    esp = associacoes_esperadas[associacoes_esperadas["variavel_a"] == "Classe CAH"]
+    for _, linha in esp.iterrows():
+        var = linha["variavel_b"] if linha["variavel_b"] in a.classe_x["variavel_b"].values else "Outsourcing"
+        obt = a.classe_x.set_index("variavel_b").loc[var]
+        for col in ("n", "chi2", "gl", "p_assintotico", "p_permutacao", "V_Cramer"):
+            assert round(float(obt[col]), 4) == pytest.approx(linha[col], abs=1e-9), (var, col)
+
+
+def test_projeto_de_ouro_gera_as_figuras(analise_ouro):
+    ids = [e["id"] for e in analise_ouro.especificacoes_figuras()]
+    assert {f"acm_{n}" for n in ("nuvem_categorias", "nuvem_categorias_ativas", "nuvem_individuos",
+                                 "individuos_clusters_suplementares", "destaque_plataformas", "destaque_mediadoras",
+                                 "destaque_especialistas")} <= set(ids)
+    fig = analise_ouro.figura({"id": "acm_nuvem_categorias", "tipo": "categorias", "suplementares": ["ponderados"]},
+                              ajustar=False)
+    assert len(fig.rotulos) == 15 + 8  # as 15 categorias acima da média e os 8 clusters
+    assert all(h.get_alpha() in (None, 1) for h in fig.ax.get_legend().legend_handles)

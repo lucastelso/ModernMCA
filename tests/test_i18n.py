@@ -27,9 +27,13 @@ def test_mesmas_chaves_e_campos():
 def test_codigos_usados_estao_no_catalogo():
     usados = set()
     for arquivo in SRC.rglob("*.py"):
-        usados |= set(re.findall(r"[\"']((?:aviso|erro)\.[a-z0-9_]+)[\"']", arquivo.read_text(encoding="utf-8")))
+        texto = arquivo.read_text(encoding="utf-8")
+        usados |= set(re.findall(r"[\"']((?:aviso|erro)\.[a-z0-9_]+)[\"']", texto))
+        usados |= set(re.findall(r"\btr\(\s*\"([a-z_]+\.[a-z0-9_.]+)\"", texto))
+        usados |= set(re.findall(r"\btr_em\([^,()]+,\s*\"([a-z_]+\.[a-z0-9_.]+)\"", texto))
     assert usados, "nenhum código encontrado"
-    assert usados <= set(i18n.CATALOGOS["pt_BR"])
+    assert usados <= set(i18n.CATALOGOS["pt_BR"]), usados - set(i18n.CATALOGOS["pt_BR"])
+    assert {"fig.suplementares", "cli.selftest_ok"} <= usados  # as chamadas a tr/tr_em também são conferidas
 
 
 @pytest.mark.parametrize("codigo,idioma", [("pt_BR.UTF-8", "pt_BR"), ("pt-PT", "pt_BR"), ("en_US", "en"),

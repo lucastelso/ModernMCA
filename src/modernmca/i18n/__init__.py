@@ -51,7 +51,13 @@ def _formatar(valor):
 
 def tr(chave: str, /, **valores) -> str:
     """Mensagem `chave` no idioma atual, com os campos preenchidos (listas viram 'a, b, c')."""
-    texto = CATALOGOS[idioma_atual()].get(chave) or CATALOGOS["en"].get(chave) or chave
+    return tr_em(idioma_atual(), chave, **valores)
+
+
+def tr_em(idioma: str, chave: str, /, **valores) -> str:
+    """Mensagem `chave` num idioma dado (ex.: o idioma das figuras, que pode diferir do da interface)."""
+    idioma = idioma if idioma in CATALOGOS else idioma_de(idioma)
+    texto = CATALOGOS[idioma].get(chave) or CATALOGOS["en"].get(chave) or chave
     if valores:
         return texto.format(**{k: _formatar(v) for k, v in valores.items()})
     return texto

@@ -15,7 +15,13 @@ dependencies = [
     "scipy>=1.15",
     "openpyxl>=3.1",
     "odfpy>=1.4",
+    "matplotlib>=3.11.2",
+    "adjusttext>=1.4.0",
+    "plotly>=7.2.0",
 ]
+
+[project.scripts]
+modernmca = "modernmca.cli:main"
 
 [project.optional-dependencies]
 sklearn = ["scikit-learn>=1.4"]

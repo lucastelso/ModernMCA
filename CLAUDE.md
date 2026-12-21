@@ -29,5 +29,12 @@ O plano completo está em `docs/plano_app.md` (fases 1 a 5). As fases são feita
 
 ## Estrutura
 
-`src/modernmca/core/` (núcleo estatístico), `src/modernmca/i18n/` (catálogos), `tests/` (públicos com dados
-sintéticos; `test_ouro.py` com as fixtures privadas), `legado/` (versões de jun. 2026, só para consulta).
+- `src/modernmca/core/`: núcleo estatístico (ACM, entradas, suplementares, CAH, tabelas, robustez, testes);
+- `src/modernmca/viz/`: figuras (matplotlib sem pyplot, dentro de `estilo.contexto`) e mapa interativo (Plotly);
+- `src/modernmca/projeto.py` (arquivo `.acm.json`), `analise.py` (executa um projeto: usada pela CLI e pela
+  interface), `exportar.py` ("Exportar tudo"), `cli.py` (`modernmca gerar`, `modernmca --selftest`);
+- `src/modernmca/i18n/`: catálogos; `tests/`: públicos com dados sintéticos e `test_ouro.py` com as fixtures
+  privadas (inclui `tests/dados_privados/dissertacao.acm.json`, o projeto de ouro); `legado/`: versões de jun. 2026.
+
+O ajuste automático dos rótulos (adjustText) usa 3000 iterações até 40 rótulos, como nas figuras da dissertação, e
+menos acima disso (`viz/rotulos.limite_iteracoes`), para não travar com nuvens grandes.
