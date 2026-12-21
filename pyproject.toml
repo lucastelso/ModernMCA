@@ -4,11 +4,26 @@ build-backend = "hatchling.build"
 
 [project]
 name = "modernmca"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Análise de Correspondências Múltiplas (ACM) e classificação, do núcleo estatístico às figuras / Multiple Correspondence Analysis, from the statistical core to the figures"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Lucas" }]
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+keywords = ["multiple correspondence analysis", "MCA", "ACM", "geometric data analysis", "clustering", "sociology"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Sociology",
+]
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.1",
@@ -20,6 +35,11 @@ dependencies = [
     "plotly>=7.2.0",
     "pyside6-essentials>=6.12.1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/lucastelso/multiple-correspondence-analysis"
+Releases = "https://github.com/lucastelso/multiple-correspondence-analysis/releases"
+Changelog = "https://github.com/lucastelso/multiple-correspondence-analysis/blob/main/CHANGELOG.md"
 
 [project.scripts]
 modernmca = "modernmca.cli:main"
@@ -36,6 +56,9 @@ dev = [
     "prince>=0.13",
     "scikit-learn>=1.4",
     "pytest-qt>=4.5.0",
+]
+empacotamento = [
+    "pyinstaller>=6.11",
 ]
 
 [tool.hatch.build.targets.wheel]

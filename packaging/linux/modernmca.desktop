@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=ModernMCA
+GenericName=Multiple Correspondence Analysis
+GenericName[pt_BR]=Análise de Correspondências Múltiplas
+Comment=MCA, clustering, tests and publication-ready figures
+Comment[pt_BR]=ACM, classificação, testes e figuras prontas para publicação
+Exec=modernmca %f
+Icon=modernmca
+Terminal=false
+Categories=Science;Math;Education;
+MimeType=text/csv;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.oasis.opendocument.spreadsheet;
+Keywords=MCA;ACM;statistics;correspondence analysis;sociology;Bourdieu;
+StartupWMClass=modernmca

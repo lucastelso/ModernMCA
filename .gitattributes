@@ -1,0 +1,3 @@
+src/modernmca/exemplos/*.csv -text
+*.png binary
+*.ico binary

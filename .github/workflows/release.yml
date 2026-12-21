@@ -1,0 +1,131 @@
+name: Release
+
+# Uma tag v* compila os pacotes (Linux e Windows), roda o --selftest em cada um e publica o Release.
+# Um push no ramo app que mexa no empacotamento, ou "Run workflow", compila e testa sem publicar nada.
+on:
+  push:
+    tags: ["v*"]
+    branches: [app]
+    paths: ["packaging/**", ".github/workflows/release.yml", "pyproject.toml", "uv.lock"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04  # glibc 2.35: o AppImage roda nas distribuições de 2022 em diante
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Bibliotecas do Qt
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libfontconfig1 libdbus-1-3 desktop-file-utils
+      - run: uv sync --locked --group empacotamento
+      - name: Testes
+        run: QT_QPA_PLATFORM=offscreen uv run pytest -q
+      - name: PyInstaller
+        run: uv run pyinstaller packaging/pyinstaller/modernmca.spec --noconfirm --distpath dist --workpath build/pyinstaller
+      - name: Selftest do executável
+        run: dist/modernmca/modernmca --selftest
+      - name: Interface abre (offscreen)
+        run: |
+          set +e
+          QT_QPA_PLATFORM=offscreen timeout 20 dist/modernmca/modernmca src/modernmca/exemplos/cultural_survey.acm.json
+          code=$?
+          [ "$code" = 124 ] || { echo "a interface saiu com código $code"; exit 1; }
+      - name: AppImage, .deb e .rpm
+        run: |
+          desktop-file-validate packaging/linux/modernmca.desktop
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then packaging/linux/construir.sh "${GITHUB_REF_NAME#v}"; else packaging/linux/construir.sh; fi
+      - name: Selftest nos pacotes (contêineres)
+        run: |
+          set -eux
+          DEB=$(ls dist/*.deb); RPM=$(ls dist/*.rpm); APP=$(ls dist/*.AppImage)
+          for img in ubuntu:24.04 debian:12; do
+            docker run --rm -v "$PWD/dist:/dist" "$img" bash -c \
+              "apt-get update -qq && apt-get install -y -qq /dist/$(basename "$DEB") >/dev/null && modernmca --selftest"
+          done
+          docker run --rm -v "$PWD/dist:/dist" fedora:latest bash -c \
+            "dnf install -y -q /dist/$(basename "$RPM") && modernmca --selftest"
+          docker run --rm -e APPIMAGE_EXTRACT_AND_RUN=1 -v "$PWD/dist:/dist" ubuntu:22.04 bash -c \
+            "cd /tmp && /dist/$(basename "$APP") --selftest"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.rpm
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked --group empacotamento
+      - name: PyInstaller
+        run: uv run pyinstaller packaging/pyinstaller/modernmca.spec --noconfirm --distpath dist --workpath build/pyinstaller
+      - name: Selftest do executável
+        run: dist\modernmca\modernmca-cli.exe --selftest
+      - name: Versão
+        id: versao
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF_NAME#v}"; else v=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -1); fi
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+      - name: Zip portátil
+        shell: pwsh
+        run: |
+          Copy-Item LICENSE, THIRD_PARTY_NOTICES.md dist\modernmca\
+          Compress-Archive -Path dist\modernmca\* -DestinationPath "dist\ModernMCA-${{ steps.versao.outputs.v }}-windows-x64-portable.zip"
+      - name: Instalador (Inno Setup)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DVersao=${{ steps.versao.outputs.v }}" packaging\windows\modernmca.iss
+      - name: Selftest do instalador (instalação silenciosa)
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist\*-setup.exe | Select-Object -First 1
+          Start-Process -Wait -FilePath $setup.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/CURRENTUSER","/DIR=$env:RUNNER_TEMP\ModernMCA"
+          & "$env:RUNNER_TEMP\ModernMCA\modernmca-cli.exe" --selftest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/*.zip
+            dist/*-setup.exe
+
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: pacotes
+          merge-multiple: true
+      - name: Notas do CHANGELOG
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## \\[?"v"\\]?" {achou=1; next} achou && /^## / {exit} achou {print}' CHANGELOG.md > notas.md
+          cat packaging/notas_release.md >> notas.md
+          cat notas.md
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd pacotes && sha256sum * > SHA256SUMS.txt && cd ..
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" pacotes/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" pacotes/* --title "ModernMCA ${GITHUB_REF_NAME#v}" --notes-file notas.md
+          fi

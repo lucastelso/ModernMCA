@@ -1,0 +1,4 @@
+#!/bin/sh
+# AppImage: roda o executável do PyInstaller (one-dir) que está em usr/lib/modernmca.
+AQUI="$(dirname "$(readlink -f "$0")")"
+exec "$AQUI/usr/lib/modernmca/modernmca" "$@"
