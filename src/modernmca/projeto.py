@@ -95,7 +95,8 @@ class Projeto:
         for secao in self._secoes_arquivo(saida):
             if secao.get("caminho"):
                 absoluto = self._absoluto(secao["caminho"])
-                secao["caminho"] = os.path.relpath(absoluto, destino.parent.resolve())
+                # sempre com "/": o projeto salvo no Windows abre no Linux e vice-versa
+                secao["caminho"] = Path(os.path.relpath(absoluto, destino.parent.resolve())).as_posix()
         destino.parent.mkdir(parents=True, exist_ok=True)
         with open(destino, "w", encoding="utf-8") as f:
             json.dump(saida, f, ensure_ascii=False, indent=2)
