@@ -1,89 +1,218 @@
-# ModernMCA: Multiple Correspondence Analysis for scikit-learn
+<p align="center">
+  <img src="packaging/icones/modernmca_128.png" width="96" alt="ModernMCA icon">
+</p>
 
-Multiple Correspondence Analysis (MCA) is a multivariate statistical technique originally proposed by Herman Otto Hartley and later popularized by the French statistician Jean-Paul Benzécri. 
+<h1 align="center">ModernMCA</h1>
 
-Standard PCA applied to categorical data is mathematically flawed. MCA solves this by acting as the categorical counterpart to PCA. Instead of maximizing variance based on Euclidean distances of continuous variables, MCA uncovers latent structures by analyzing the **Chi-Square distances** between categories within an indicator matrix.
+<p align="center">
+  <b>Multiple Correspondence Analysis on your desktop: from a spreadsheet to publication-ready figures, without writing code.</b><br>
+  A desktop app for Windows and Linux, plus a Python library with a scikit-learn interface.
+</p>
 
-### Objectives
+<p align="center">
+  <a href="https://github.com/lucastelso/multiple-correspondence-analysis/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/lucastelso/multiple-correspondence-analysis?label=download&color=2ca02c"></a>
+  <a href="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-1f77b4">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
+  <img alt="English and Portuguese" src="https://img.shields.io/badge/interface-English%20%7C%20Portugu%C3%AAs-ff7f0e">
+</p>
 
-The primary objective of applying MCA is to find, quantify, and visualize underlying structures, associations, and patterns within complex categorical datasets. It achieves this by projecting both the individuals (rows) and the categories (columns) into a shared, lower-dimensional geometric space (typically 2D or 3D).
+<p align="center">
+  <b>English</b> · <a href="README.pt-BR.md">Português</a> · <a href="docs/guide.md">User guide</a> · <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-By operating on the Chi-Square metric, the distance between two individuals in the projected space reflects the similarity of their profiles (the categories they chose). Similarly, the distance between two categories reflects their tendency to be chosen by the same individuals. The result is a set of orthogonal vectors (factors) that capture the maximum possible categorical inertia (variance).
+![ModernMCA main window: the cloud of categories with the inertia selector on the toolbar](docs/img/janela_categorias_en.png)
 
-### Notable Works & Epistemological Foundation
+---
+
+## What it does
+
+Open a table where individuals are rows and categorical variables are columns, or a complete disjunctive (0/1) table.
+ModernMCA runs the analysis, draws the figures and fills the tables while you adjust the settings. Changes are
+recomputed in the background.
+
+| | |
+|---|---|
+| **Inputs** | CSV, XLSX and ODS. Table of variables, or 0/1 indicator table (the 0/1 columns are grouped into variables automatically, and you can review the grouping). Explicit policy for missing values. |
+| **MCA** | Standard, **specific MCA** (passive categories, Le Roux & Rouanet) and fuzzy coding. Inertia rates: **raw**, **Benzécri** or **Greenacre**, chosen from the toolbar. |
+| **Supplementary elements** | Categorical and numeric variables, supplementary individuals, and a file of weights (for example clients × clusters) projected with a permutation test. |
+| **Clustering** | Ward hierarchical clustering on the first axes, number of clusters suggested by the largest jump, optional consolidation, description of the clusters by test values, typical and deviant individuals. |
+| **Tests** | χ² with permutation p-value, Cramér's V, adjusted residuals, heat map of all pairs, cluster × variable, circularity test, Kruskal-Wallis and correlations for numeric variables, robustness (drop each variable in turn). |
+| **Help on every number** | A **"?"** button next to each measure, parameter, test and table column explains what it measures, how to read it, what to watch out for, and the reference. When there is a result, it adds a line such as "V = 0.41: moderate association (Cohen, 1988)". |
+| **Figures** | Clouds of categories and individuals, cluster outlines, one figure per cluster, dendrogram, jumps, eigenvalues and association heat map. Choose the shape, colour and label of each category, and **drag labels** with the mouse. |
+| **Export everything** | One click writes the figures (PNG 300 dpi, SVG, PDF), every table (CSV and one XLSX workbook), an interactive HTML map and the project file. |
+| **Reproducible** | The whole analysis is saved in a small `.acm.json` project file, which the command line can regenerate (`modernmca gerar`). |
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/janela_classes_en.png" alt="Clustering: individuals with cluster outlines and the description of each cluster"></td>
+    <td width="50%"><img src="docs/img/janela_testes_en.png" alt="Tests panel: chi-square, permutation p-value, Cramér's V and the heat map of all pairs"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Ward clustering on the first axes, with the description of each cluster</sub></td>
+    <td align="center"><sub>Association tests with permutation p-values</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/img/assistente_en.png" alt="Import assistant"></td>
+    <td width="50%"><img src="docs/img/ajuda_en.png" alt="Help window for Cramér's V"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The import assistant detects the format and the identifier column</sub></td>
+    <td align="center"><sub>Every "?" explains the measure and reads your result</sub></td>
+  </tr>
+</table>
+
+## Download
+
+Get the files from the **[latest release](https://github.com/lucastelso/multiple-correspondence-analysis/releases/latest)**.
+
+| System | File | How to install |
+|---|---|---|
+| Windows 10/11 (64-bit) | `ModernMCA-…-windows-x64-setup.exe` | Run the installer. It is not code-signed yet, so SmartScreen warns the first time: **More info → Run anyway**. A portable `.zip` is also available. |
+| Ubuntu, Debian, Mint | `modernmca_…_amd64.deb` | `sudo apt install ./modernmca_…_amd64.deb` |
+| Fedora, openSUSE, RHEL | `modernmca-…x86_64.rpm` | `sudo dnf install ./modernmca-…x86_64.rpm` |
+| Any Linux from 2022 on | `ModernMCA-…-x86_64.AppImage` | `chmod +x ModernMCA-*.AppImage` and run it |
+
+After installing, open **Help → Open example** to load a fictitious survey of cultural practices and try every panel.
+The interface follows the system language (Portuguese or English). You can change it in **File → Preferences**.
+
+<details>
+<summary><b>Install from source (any system with Python 3.11+)</b></summary>
+
+```bash
+# with uv (https://docs.astral.sh/uv/)
+uv tool install git+https://github.com/lucastelso/multiple-correspondence-analysis
+modernmca-gui                # the desktop app
+modernmca --selftest         # checks the installation
+
+# or with pip, in a virtual environment
+pip install git+https://github.com/lucastelso/multiple-correspondence-analysis
+```
+</details>
+
+## Gallery
+
+These figures were made with the fictitious example that ships with the app (Help → Open example). No code was
+needed: they are the files written by **Export everything**.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/fig_nuvem_categorias_en.png" alt="Cloud of categories"></td>
+    <td width="50%"><img src="docs/img/fig_nuvem_individuos_en.png" alt="Cloud of individuals with clusters"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/img/fig_dendrograma_en.png" alt="Dendrogram"></td>
+    <td width="50%"><img src="docs/img/fig_associacoes_en.png" alt="Heat map of Cramér's V"></td>
+  </tr>
+</table>
+
+## Command line
+
+```bash
+modernmca gerar project.acm.json --saida results/            # every figure, table and the HTML map
+modernmca gerar project.acm.json --saida results/ --correcao benzecri --formatos png,pdf
+modernmca --idioma en gerar project.acm.json --saida results/ --sem-testes
+modernmca --selftest                                          # runs a small analysis end to end
+```
+
+On Windows, the command-line program is `modernmca-cli.exe`, in the installation folder.
+
+## Python library
+
+`ModernMCA` is a scikit-learn transformer (`fit`, `transform`, `get_params`), so it works inside pipelines.
+
+```python
+from modernmca import ModernMCA
+from modernmca.core import testes
+from modernmca.exemplo import pesquisa_cultural      # the fictitious example
+
+df = pesquisa_cultural(idioma="en")
+active = ["Education", "Income", "Music", "Reading", "Museums", "Holidays", "Sport", "News"]
+
+mca = ModernMCA(n_components=5, correction="greenacre").fit(df[active])   # or "benzecri", "none" (raw)
+mca.eigenvalues_table()          # eigenvalue, raw, Benzécri and Greenacre rates (and cumulative)
+mca.category_table(n=2)          # n, mass, distance to centre, coordinates, contributions, cos², test values
+mca.variable_eta2()              # correlation ratio of each variable with each axis
+mca.row_coordinates()            # coordinates of the individuals
+
+mca.project_supplementary_categorical(df[["Sex", "Age group"]])
+clusters = mca.hierarchical_clustering(n_classes=4, consolidar=True)
+
+r = testes.associacao(df["Music"], df["Education"], n_perm=9999, seed=42)
+r.resumo()   # n, chi2, df, asymptotic p, permutation p, Cramér's V, % of expected counts < 5
+```
+
+Specific MCA: `ModernMCA(passive_categories=["Income_low", ...])`. Missing values: `missing="passive"`, `"category"`,
+`"drop"` or `"raise"`.
+
+## Methods
+
+* **The indicator table and the χ² metric.** The categorical table *X* (N individuals × Q variables) becomes the
+  complete disjunctive table *Z* (N × J categories). MCA is the correspondence analysis of *Z*: the singular value
+  decomposition of the standardized residuals *S = (P − rcᵀ) / √(rcᵀ)*, with *P = Z / NQ*, gives the eigenvalues λ
+  and the coordinates of individuals and categories, each category at the barycentre of the individuals that chose it
+  (up to the factor 1/√λ).
+* **Inertia rates.** The indicator table creates artificial dimensions, so raw rates (λ / Σλ) underestimate the first
+  axes. **Benzécri** keeps only the axes with λ > 1/Q and re-evaluates them as
+  λ̃ = (Q/(Q−1))² (λ − 1/Q)²; the rate is λ̃ / Σλ̃. **Greenacre** divides the same λ̃ by the inertia of the
+  off-diagonal blocks of the Burt table, (Q/(Q−1)) (Σλ² − (J−Q)/Q²). Coordinates, contributions and clusters are the
+  same under the three choices: only the reported percentage changes.
+* **Specific MCA** (Le Roux & Rouanet, 2010): passive categories (missing answers, rare or uninformative categories)
+  leave the computation of the axes but keep the masses of the full table. Modified rates use the mean eigenvalue as
+  the threshold.
+* **Supplementary elements**: categories at the barycentre of their individuals, with test values (Lebart, Morineau
+  & Piron, 1995); weighted profiles with a permutation p-value; new individuals by the transition formula.
+* **Clustering**: Ward's method (1963) on the axes above the threshold, the number of clusters suggested by the
+  largest jump in the merge heights, and optional consolidation by reassignment to the nearest centre.
+* **Tests**: χ² with a Monte Carlo permutation p-value, (b + 1)/(n_perm + 1) (Good, 2005); Cramér's V (Cramér, 1946)
+  read with Cohen's (1988) conventions; adjusted standardized residuals (Agresti); Kruskal-Wallis (1952); Pearson and
+  Spearman correlations with permutation p-values; the RV coefficient (Robert & Escoufier, 1976) for robustness.
+
+<details>
+<summary><b>References</b></summary>
+
+* Benzécri, J.-P. (1979). Sur le calcul des taux d'inertie dans l'analyse d'un questionnaire. *Les Cahiers de l'Analyse des Données*, 4(3), 377–378.
+* Le Roux, B., & Rouanet, H. (2010). *Multiple Correspondence Analysis*. Thousand Oaks: Sage.
+* Greenacre, M. (2017). *Correspondence Analysis in Practice* (3rd ed.). Boca Raton: Chapman & Hall/CRC.
+* Lebart, L., Morineau, A., & Piron, M. (1995). *Statistique exploratoire multidimensionnelle*. Paris: Dunod.
+* Ward Jr., J. H. (1963). Hierarchical grouping to optimize an objective function. *JASA*, 58(301), 236–244.
+* Cramér, H. (1946). *Mathematical Methods of Statistics*. Princeton University Press.
+* Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences* (2nd ed.). Hillsdale: Erlbaum.
+* Good, P. (2005). *Permutation, Parametric and Bootstrap Tests of Hypotheses* (3rd ed.). New York: Springer.
+* Kruskal, W. H., & Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. *JASA*, 47(260), 583–621.
+* Robert, P., & Escoufier, Y. (1976). A unifying tool for linear multivariate statistical methods: the RV-coefficient. *Applied Statistics*, 25(3), 257–265.
+* Agresti, A. (2019). *An Introduction to Categorical Data Analysis* (3rd ed.). Hoboken: Wiley.
+* Bussab, W. O., & Morettin, P. A. (2017). *Estatística básica* (9th ed.). São Paulo: Saraiva.
+</details>
+
+## Notable works and epistemological foundation
 
 MCA is not just an algorithm; it is the mathematical backbone of Geometric Data Analysis (GDA), deeply intertwined with sociological theory. To understand the depth of the insights MCA can provide, it is highly recommended to study the following applications:
 
 * **Pierre Bourdieu:** Bourdieu transformed MCA from a purely statistical tool into a profound theoretical instrument. In masterworks like *"La Distinction"* (1979) and *"Homo Academicus"* (1984), he utilized MCA to empirically construct the concept of the "Social Space" and "Fields." For Bourdieu, the spatial distances generated by MCA are direct representations of social distances, mapping how economic, cultural, and social capitals are distributed and how they shape habitus and lifestyle.
 
-* **Frédéric Lebaron:** A prominent figure in contemporary Geometric Data Analysis, Lebaron expanded on Benzécri and Bourdieu's traditions. His works rigorously apply MCA to fields like economic sociology, demonstrating how macroeconomic beliefs and institutional power structures (e.g., central bankers, economic elites) can be mapped geometrically. He bridges the gap between robust algebraic structures and deep sociological interpretation. **(Lebaron, F. (2001). ECONOMISTS AND THE ECONOMIC ORDER The field of economists and the field of power in France. European Societies, 3(1), 91–110. <https://doi:10.1080/14616690120046969>)**
+* **Frédéric Lebaron:** A prominent figure in contemporary Geometric Data Analysis, Lebaron expanded on Benzécri and Bourdieu's traditions. His works rigorously apply MCA to fields like economic sociology, demonstrating how macroeconomic beliefs and institutional power structures (e.g., central bankers, economic elites) can be mapped geometrically. He bridges the gap between robust algebraic structures and deep sociological interpretation. **(Lebaron, F. (2001). Economists and the economic order: the field of economists and the field of power in France. *European Societies*, 3(1), 91–110. <https://doi.org/10.1080/14616690120046969>)**
 
-* **Elisa Klüger:** Showcasing the power of MCA in state and institutional analysis, Klüger reconstructs the Brazilian National Economic and Social Development Bank (BNDES) as a social space. Her work maps the massive policy inflections between neoliberalism (privatization) and state-led developmentalism (governmental investment) across the 1990s and 2000s by analyzing the trajectories of the bank's presidents and directors. By geometrically projecting the social properties of these agents (via MCA) and intersecting them with network analysis, Klüger demonstrates how macro-level shifts in economic policy are structurally rooted in the changing profiles and cleavages of the bureaucratic elite. It is a masterclass in relational sociology applied to economic institutions.**(see: Klüger, E. (2018). Mapping the Inflections in the Policies of the Brazilian National Economic and Social Development Bank during the 1990s and 2000s within Social Spaces and Networks. Historical Social Research, 43(3), 274-302. https://doi.org/10.12759/hsr.43.2018.3.274-302)**
+* **Elisa Klüger:** Showcasing the power of MCA in state and institutional analysis, Klüger reconstructs the Brazilian National Economic and Social Development Bank (BNDES) as a social space. Her work maps the massive policy inflections between neoliberalism (privatization) and state-led developmentalism (governmental investment) across the 1990s and 2000s by analyzing the trajectories of the bank's presidents and directors. By geometrically projecting the social properties of these agents (via MCA) and intersecting them with network analysis, Klüger demonstrates how macro-level shifts in economic policy are structurally rooted in the changing profiles and cleavages of the bureaucratic elite. It is a masterclass in relational sociology applied to economic institutions. **(Klüger, E. (2018). Mapping the Inflections in the Policies of the Brazilian National Economic and Social Development Bank during the 1990s and 2000s within Social Spaces and Networks. *Historical Social Research*, 43(3), 274–302. <https://doi.org/10.12759/hsr.43.2018.3.274-302>)**
 
-* **Rodrigo Cantu:** Investigates the political and ideological cleavages within the Brazilian corporate elite during the rise of the extreme right in the late 2010s. By applying MCA to an original dataset of corporate actors, the study maps the structural opposition between government supporters and critics. The geometric projection reveals that political alignment is heavily mediated by capital volume and structure: supporters are primarily linked to smaller enterprises with lower cultural capital, whereas the more heterogeneous group of critics is structurally embedded in large corporations with higher cultural resources. This work is a prime example of using MCA to uncover the latent social determinants underlying contemporary political polarization. **(Cantu, R. (2024). Clivagens emergentes no mundo empresarial brasileiro: Apoiadores e críticos da extrema direita. Tempo Social, 36(3), 47-75. https://doi.org/10.11606/0103-2070.ts.2024.226295)**
+* **Rodrigo Cantu:** Investigates the political and ideological cleavages within the Brazilian corporate elite during the rise of the extreme right in the late 2010s. By applying MCA to an original dataset of corporate actors, the study maps the structural opposition between government supporters and critics. The geometric projection reveals that political alignment is heavily mediated by capital volume and structure: supporters are primarily linked to smaller enterprises with lower cultural capital, whereas the more heterogeneous group of critics is structurally embedded in large corporations with higher cultural resources. This work is a prime example of using MCA to uncover the latent social determinants underlying contemporary political polarization. **(Cantu, R. (2024). Clivagens emergentes no mundo empresarial brasileiro: Apoiadores e críticos da extrema direita. *Tempo Social*, 36(3), 47–75. <https://doi.org/10.11606/0103-2070.ts.2024.226295>)**
 
-### Technical Overview
+## Development
 
-Unlike naive implementations, `ModernMCA` is mathematically rigorous and accounts for the structural artifacts of indicator matrices.
-
-**1. The Indicator Matrix and Chi-Square Metric:**
-The algorithm begins by transforming the categorical dataset $X$ of dimensions $N \times Q$ (where $N$ is the number of individuals and $Q$ is the number of variables) into a complete disjunctive table, or Indicator Matrix $Z$, of dimensions $N \times J$ (where $J$ is the total number of categories). 
-The probability matrix $P = Z / N$ is computed, alongside the row masses ($r$) and column masses ($c$). The standardized residual matrix $S$ is then constructed using the Chi-Square metric:
-$$S = \frac{P - r c^T}{\sqrt{r c^T}}$$
-
-**2. Singular Value Decomposition (SVD):**
-We compute the SVD of the standardized matrix: $S = U \Sigma V^T$. The raw eigenvalues $\lambda_{raw}$ (principal inertias) are derived from the singular values ($\Sigma^2$). These raw values are strictly used to compute the valid coordinates for rows and columns in the spatial projection.
-
-**3. The Dimensionality Artifact (Benzécri & Greenacre Corrections):**
-A known geometric artifact of MCA is that the raw eigenvalues severely underestimate the true explained variance. This happens because the implicit Burt Matrix ($Z^T Z$) contains diagonal blocks of identity matrices, artificially inflating the total inertia. 
-`ModernMCA` solves this natively through two correction strategies:
-* **Benzécri Correction (`correction='benzecri'`):** Recalculates the eigenvalues to only account for components whose inertia is greater than the average ($1/Q$). It provides a highly optimistic, yet sociologically relevant, view of the explained variance.
-
-* **Greenacre Correction (`correction='greenacre'` - Default):** Provides a more rigorous mathematical bound by calculating the exact off-diagonal inertia of the Burt matrix, avoiding the inflation seen in Benzécri's approach while accurately reflecting the true explanatory power of the axes.
-
-### How to Use
-
-`ModernMCA` is designed to be a fully compliant `scikit-learn` transformer. It easily integrates into complex data pipelines, allowing for seamless transitions between data engineering, statistical modeling, and interactive visualization.
-
-#### 1. Basic Fitting and Transformation
-
-```python
-import pandas as pd
-from sklearn.pipeline import Pipeline
-from mcorrespondence import ModernMCA
-
-# Assuming df is a pandas DataFrame with strictly categorical/object columns
-df = pd.read_csv('consultancies_data.csv')
-
-# Initialize the MCA model with Greenacre's rigorous correction
-mca = ModernMCA(n_components=5, correction='greenacre')
-
-# Fit and transform the data 
-# Output: A DataFrame with the coordinates of the individuals in the new space
-individuals_coords = mca.fit_transform(df)
-
-print(f"Total Inertia Explained: {mca.explained_variance_ratio_[:2].sum() * 100:.2f}%")
+```bash
+uv sync                                  # environment (Python 3.13 by default)
+uv run pytest                            # tests (the regression tests against private data are skipped without them)
+uv run modernmca-gui                     # the app from the source tree
+QT_QPA_PLATFORM=offscreen uv run python scripts/capturas.py docs/img     # regenerate the screenshots
+uv run --group empacotamento pyinstaller packaging/pyinstaller/modernmca.spec --noconfirm
+packaging/linux/construir.sh             # AppImage, .deb and .rpm from dist/modernmca
 ```
 
+Pushing a `v*` tag builds the Linux and Windows packages on GitHub Actions, runs `--selftest` on each one (including
+the `.deb` on Ubuntu and Debian, the `.rpm` on Fedora and the AppImage on Ubuntu 22.04) and publishes the release.
+Interface strings live in `src/modernmca/i18n/` and help texts in `src/modernmca/ajuda/`, always in both languages.
 
+## License
 
-#### 2. Extracting Deep Statistics
-
-To conduct a true sociological or structural analysis, you need the coordinates and the absolute contributions of the categories to each axis. The contribution tells you which variables are mathematically pulling the dimensions.
-
-
-```Python
-# Get row coordinates (Individuals/Organizations)
-row_stats = mca.get_row_stats()
-
-# Get column coordinates (Categories) and their Contributions
-col_coords, col_contrib = mca.get_column_stats()
-
-# Check the categories that contribute the most to Axis 1
-top_contributors_dim1 = col_contrib.sort_values(by='Contr 1', ascending=False).head(10)
-print(top_contributors_dim1)
-```
-
-#### 3. Visualization and Interactive Visualization 
-
-COMING SOON!
+MIT (see [LICENSE](LICENSE)). The packages bundle Qt through PySide6 under the LGPL-3.0 and other open-source
+libraries; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

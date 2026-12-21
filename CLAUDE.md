@@ -42,6 +42,18 @@ O plano completo está em `docs/plano_app.md` (fases 1 a 5). As fases são feita
 - `src/modernmca/i18n/`: catálogos; `tests/`: públicos com dados sintéticos e `test_ouro.py` com as fixtures
   privadas (inclui `tests/dados_privados/dissertacao.acm.json`, o projeto de ouro); `legado/`: versões de jun. 2026.
 
+- `src/modernmca/exemplo.py` + `src/modernmca/exemplos/`: dados sintéticos do selftest e a pesquisa fictícia de
+  práticas culturais (menu Ajuda → Abrir exemplo, capturas e README). Ao mudar o gerador, rode
+  `escrever_exemplos("src/modernmca/exemplos")` (o `tests/test_exemplo.py` confere os arquivos);
+- `packaging/`: PyInstaller (one-dir), AppImage/.deb/.rpm (`linux/construir.sh`, nfpm), Inno Setup (`windows/`) e o
+  ícone; `.github/workflows/`: `ci.yml` (testes) e `release.yml` (tag `v*` → pacotes, `--selftest` em contêineres e
+  Release, com as notas da seção do `CHANGELOG.md`);
+- `README.md` (inglês) e `README.pt-BR.md`, `docs/guide.md` e `docs/guia.md`, com as imagens de `docs/img/`, geradas por
+  `scripts/capturas.py` a partir do exemplo fictício (nunca com os dados privados). `docs/plano_app.md` não é versionado.
+
+Release: atualizar a versão em `pyproject.toml` e `src/modernmca/__init__.py`, escrever a seção no `CHANGELOG.md`,
+criar a tag `vX.Y.Z` e enviá-la; o workflow publica o Release.
+
 Testes da interface: `pytest-qt` em modo offscreen (`QT_QPA_PLATFORM=offscreen`); nas janelas criadas em teste,
 `confirmar_ao_fechar = False` (senão o diálogo "Salvar alterações?" trava o pytest).
 

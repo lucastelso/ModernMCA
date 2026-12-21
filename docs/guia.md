@@ -1,0 +1,163 @@
+# Guia de uso do ModernMCA
+
+[English](guide.md) · [Voltar ao README](../README.pt-BR.md)
+
+Este guia percorre o programa de cima para baixo: abrir os dados, os seis painéis da esquerda, as figuras e as tabelas
+da direita, salvar e exportar. As capturas usam a pesquisa fictícia de práticas culturais que acompanha o programa
+(**Ajuda → Abrir exemplo**).
+
+![Janela principal](img/janela_categorias_pt.png)
+
+A janela tem quatro partes:
+
+1. a **barra de ferramentas**: abrir dados, abrir projeto, salvar, exportar tudo e a **taxa de inércia** (Bruta |
+   Benzécri | Greenacre);
+2. os **painéis** à esquerda: Variáveis, Categorias, Análise, Classificação, Suplementares e Testes;
+3. as **figuras** à direita, uma aba por figura, com a barra do matplotlib (zoom, mover, salvar);
+4. as **tabelas** abaixo das figuras, uma aba por tabela.
+
+Cada mudança num painel é recalculada cerca de 300 ms depois, em segundo plano. A barra de status mostra o andamento.
+
+## 1. Abrir os dados
+
+Use **Arquivo → Abrir dados…**, a barra de ferramentas ou arraste o arquivo para a janela. São aceitos CSV (qualquer
+separador, UTF-8 ou Latin-1), XLSX e ODS, em dois formatos:
+
+* **tabela de variáveis**: uma linha por indivíduo e uma coluna por variável categórica, com as categorias como
+  valores (`médio`, `superior`, …);
+* **tabela disjuntiva completa (0/1)**: uma coluna por categoria, como `Escolaridade_superior` ou
+  `Escolaridade=superior`. As colunas são agrupadas em variáveis por um separador (`_`, `=`, `:`), na primeira ou na
+  última ocorrência. No modo automático, vale o agrupamento em que cada bloco soma 1 em todas as linhas.
+
+![Assistente de importação](img/assistente_pt.png)
+
+O **assistente de importação** mostra o formato detectado, a coluna de identificação (uma coluna com um valor diferente
+por linha) e uma prévia. Numa tabela 0/1, dá para renomear a variável ou a categoria de cada coluna antes de confirmar.
+
+Ao abrir os dados, cada coluna recebe um papel sugerido: **ativa** para as categóricas, **numérica suplementar** para
+as numéricas com muitos valores e **ignorada** para os identificadores. Confira no painel Variáveis.
+
+## 2. Os painéis
+
+### Variáveis
+
+| Coluna | O que faz |
+|---|---|
+| Papel | ativa (forma os eixos), suplementar (projetada depois), numérica suplementar (Kruskal-Wallis e correlações) ou ignorada |
+| Nome | nome mostrado nas figuras e nas tabelas |
+| Grupo da legenda | variáveis do mesmo grupo dividem a forma e a cor na nuvem de categorias |
+| Faltantes | perguntar (erro), categoria passiva (ACM específica), categoria 'ND' ou excluir a linha |
+
+Uma variável constante e uma categoria vazia saem da análise, com aviso: elas inflariam Q e distorceriam as taxas.
+
+### Categorias
+
+Uma linha por categoria: **rótulo** (como aparece nas figuras), **passiva** (fora do cálculo dos eixos: ACM
+específica), **forma**, **cor**, **tamanho** e **rótulo na figura** (automático, sempre mostrar, sempre esconder).
+
+### Análise
+
+* **Taxa de inércia**: bruta, de Benzécri ou de Greenacre (também na barra de ferramentas). Muda a porcentagem no
+  rótulo dos eixos, no gráfico dos autovalores e na variância explicada. As coordenadas e as classes não mudam.
+  Greenacre é a escolha mais comum; a tabela de autovalores mostra sempre as três. Na ACM específica não existe a
+  inércia ajustada de Greenacre, e o programa usa a taxa modificada, com aviso.
+* **Plano**: os dois eixos mostrados (1 × 2, 3 × 4, …), com **inverter** para cada eixo.
+* **Orientação**: fixa o sinal de um eixo pelo lado de uma categoria de referência. O sinal de um eixo é arbitrário;
+  fixá-lo mantém as figuras estáveis quando os dados mudam.
+* **Critério dos rótulos**: quais categorias recebem rótulo e cor plena, por exemplo contribuição acima da média
+  (100/K) num dos eixos do plano. As demais ficam esmaecidas ou ocultas.
+* **Estilo, fonte, tamanho da fonte, idioma das figuras** e **ajustar rótulos** (afasta automaticamente os rótulos
+  sobrepostos).
+
+### Classificação
+
+CAH de Ward sobre as coordenadas dos primeiros eixos (por padrão, os eixos com λ acima do limiar 1/Q). O painel mostra
+o **k sugerido pelo maior salto** nas alturas de fusão e a inércia entre classes. Você escolhe o número de classes, se
+quer **consolidar** (realocar cada indivíduo ao centro mais próximo) e o número de exibição e o **nome** de cada
+classe. As tabelas mostram os membros, as fusões, a caracterização de cada classe por valor-teste e os indivíduos
+típicos e desviantes.
+
+![Classificação](img/janela_classes_pt.png)
+
+### Suplementares
+
+* variáveis suplementares: as que têm o papel suplementar, projetadas no baricentro dos seus indivíduos, com
+  valor-teste;
+* **categorias ponderadas**: um arquivo com os indivíduos nas linhas e pesos nas colunas (por exemplo, a parcela de
+  cada cluster de clientes em cada empresa). Cada coluna é projetada como média ponderada, com p-valor por permutação
+  (número de permutações e semente configuráveis);
+* **indivíduos suplementares**: um arquivo com novas linhas, posicionadas pela fórmula de transição. Categorias
+  desconhecidas são ignoradas, com aviso.
+
+### Testes
+
+![Testes](img/janela_testes_pt.png)
+
+* **Testar o par**: a tabela cruzada, os resíduos ajustados, o χ², os graus de liberdade, o p-valor assintótico, o
+  **p-valor por permutação**, o V de Cramér e a parcela de caselas com frequência esperada abaixo de 5. Uma linha
+  abaixo dos valores lê o resultado pelas convenções usuais.
+* **Todos os pares**: a tabela de todos os pares e o mapa de calor do V de Cramér (\* = p < 0,05 por permutação). Duas
+  variáveis ativas com V acima de 0,7 geram um aviso de redundância.
+* **Classe × variáveis**: o mesmo teste entre a classe e cada variável.
+* **Circularidade**: a associação entre a classe e uma variável ativa, com essa variável dentro e fora do modelo. Se a
+  associação se mantém sem a variável, as classes não são só uma repetição dela.
+* **Numéricas suplementares**: Kruskal-Wallis entre as classes e correlações de Pearson e de Spearman com cada eixo.
+* **Robustez**: retira cada variável ativa, uma de cada vez, e mede o coeficiente RV do plano e a parcela de
+  indivíduos que continuam na mesma classe.
+
+## 3. Os botões "?"
+
+Cada medida, parâmetro, teste e coluna de tabela tem um **"?"**. Ele abre uma nota curta: o que a medida é, como ler,
+os cuidados e uma referência. Quando já há resultado, uma linha **"No seu resultado"** lê o valor (por exemplo,
+"V = 0,41: associação moderada pela convenção de Cohen (1988)"). **Ajuda → Guia das medidas** reúne todas as notas, com
+busca.
+
+![Janela de ajuda](img/ajuda_pt.png)
+
+## 4. Figuras
+
+* **Arraste um rótulo** com o mouse para movê-lo; a nova posição fica salva no projeto. Com o botão direito sobre um
+  rótulo, dá para restaurar a posição automática dele ou de todos os rótulos da figura.
+* A prévia mantém as proporções do arquivo exportado: o que você vê é o que sai no arquivo.
+* As abas incluem: categorias (todas e só as ativas), indivíduos (com os contornos das classes), uma figura de
+  **foco** por classe, indivíduos com os suplementares, dendrograma, saltos, autovalores e o mapa de calor das
+  associações.
+
+## 5. Salvar e exportar
+
+* **Salvar projeto** grava um arquivo `.acm.json` com tudo o que é preciso para refazer a análise: o caminho dos dados
+  (relativo ao projeto) e o SHA-256 deles, os papéis, as configurações das categorias, os parâmetros, os nomes das
+  classes e as posições dos rótulos. Se o arquivo de dados mudar, o programa avisa ao abrir o projeto.
+* **Exportar tudo** pede uma pasta e grava: `figuras/` (PNG a 300 dpi, SVG e PDF), `tabelas/` (um CSV por tabela),
+  `tabelas.xlsx` (uma aba por tabela; em "acima da média", as contribuições acima de 100/K ficam em negrito), o mapa
+  interativo `mapa_interativo.html` (funciona sem internet) e uma cópia do projeto.
+
+## 6. Linha de comando
+
+```bash
+modernmca gerar projeto.acm.json --saida resultados/
+modernmca gerar projeto.acm.json --saida resultados/ --correcao bruta --formatos png --sem-html
+modernmca --idioma en gerar projeto.acm.json --saida resultados/
+modernmca --selftest
+```
+
+O `gerar` roda a análise, os testes e a exportação exatamente como **Exportar tudo**. No Windows, o comando é o
+`modernmca-cli.exe`, na pasta de instalação.
+
+## 7. Idioma
+
+A interface abre em português quando o idioma do sistema é português, e em inglês nos demais casos. **Arquivo →
+Preferências** muda isso. O idioma das figuras é separado, no painel Análise: dá para trabalhar num idioma e exportar
+as figuras no outro.
+
+## 8. Problemas comuns
+
+* **Windows: "O Windows protegeu o computador"**: o instalador ainda não tem assinatura de código. Clique em **Mais
+  informações → Executar assim mesmo**.
+* **Linux: o programa não abre e menciona `xcb`**: instale as bibliotecas do Qt
+  (`sudo apt install libxcb-cursor0 libxkbcommon-x11-0` ou `sudo dnf install xcb-util-cursor libxkbcommon-x11`). Os
+  pacotes `.deb` e `.rpm` já instalam essas dependências.
+* **Tabelas grandes**: o ajuste automático dos rótulos fica lento com muitos rótulos. Ele já faz menos iterações acima
+  de 40 rótulos; você também pode desligar **Ajustar rótulos** enquanto explora e religar antes de exportar.
+* **Conferir uma instalação**: `modernmca --selftest` roda uma análise pequena de ponta a ponta e grava o resultado
+  numa pasta temporária.
