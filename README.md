@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/lucastelso/multiple-correspondence-analysis/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/lucastelso/multiple-correspondence-analysis?label=download&color=2ca02c"></a>
   <a href="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-1f77b4">
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-1f77b4">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
   <img alt="English and Portuguese" src="https://img.shields.io/badge/interface-English%20%7C%20Portugu%C3%AAs-ff7f0e">
 </p>
@@ -77,7 +77,7 @@ After installing, open **Help → Open example** to load a fictitious survey of 
 The interface follows the system language (Portuguese or English). You can change it in **File → Preferences**.
 
 <details>
-<summary><b>Install from source (any system with Python 3.11+)</b></summary>
+<summary><b>Install from source (any system with Python 3.12+)</b></summary>
 
 ```bash
 # with uv (https://docs.astral.sh/uv/)
@@ -200,7 +200,7 @@ MCA is not just an algorithm; it is the mathematical backbone of Geometric Data 
 ## Development
 
 ```bash
-uv sync                                  # environment (Python 3.13 by default)
+uv sync                                  # environment (Python 3.14 by default)
 uv run pytest                            # tests (the regression tests against private data are skipped without them)
 uv run modernmca-gui                     # the app from the source tree
 QT_QPA_PLATFORM=offscreen uv run python scripts/capturas.py docs/img     # regenerate the screenshots

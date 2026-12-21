@@ -5,8 +5,8 @@ O plano completo está em `docs/plano_app.md` (fases 1 a 5). As fases são feita
 
 ## Regras
 
-- Ambiente e dependências só com `uv` (`uv sync`, `uv run pytest`, `uv add`). Python ≥ 3.11 (o `.python-version`
-  fixa a 3.13, que é a usada nos pacotes).
+- Ambiente e dependências só com `uv` (`uv sync`, `uv run pytest`, `uv add`). Python ≥ 3.12 (o `.python-version`
+  fixa a 3.14, que é a usada nos pacotes; o CI testa 3.12, 3.14, 3.15 e as versões mínimas das dependências).
 - **As fixtures privadas (`tests/dados_privados/`) nunca entram no git.** O repositório é público. Nada de dados,
   resultados ou frases da dissertação em arquivos versionados: os testes de ouro leem tudo das fixtures e são pulados
   quando a pasta não existe.

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/lucastelso/multiple-correspondence-analysis/releases/latest"><img alt="Versão mais recente" src="https://img.shields.io/github/v/release/lucastelso/multiple-correspondence-analysis?label=baixar&color=2ca02c"></a>
   <a href="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml"><img alt="Testes" src="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-1f77b4">
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-1f77b4">
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey"></a>
   <img alt="Português e inglês" src="https://img.shields.io/badge/interface-Portugu%C3%AAs%20%7C%20English-ff7f0e">
 </p>
@@ -78,7 +78,7 @@ experimentar todos os painéis. A interface segue o idioma do sistema (portuguê
 **Arquivo → Preferências**.
 
 <details>
-<summary><b>Instalar a partir do código (qualquer sistema com Python 3.11+)</b></summary>
+<summary><b>Instalar a partir do código (qualquer sistema com Python 3.12+)</b></summary>
 
 ```bash
 # com o uv (https://docs.astral.sh/uv/)
@@ -202,7 +202,7 @@ A ACM não é só um algoritmo: é a espinha dorsal matemática da Análise Geom
 ## Desenvolvimento
 
 ```bash
-uv sync                                  # ambiente (Python 3.13 por padrão)
+uv sync                                  # ambiente (Python 3.14 por padrão)
 uv run pytest                            # testes (os de regressão contra dados privados são pulados sem eles)
 uv run modernmca-gui                     # o aplicativo a partir do código
 QT_QPA_PLATFORM=offscreen uv run python scripts/capturas.py docs/img     # refaz as capturas de tela
