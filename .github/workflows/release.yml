@@ -21,7 +21,14 @@ jobs:
         with:
           python-version: "3.14"
       - name: Bibliotecas do Qt
-        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libfontconfig1 libdbus-1-3 desktop-file-utils xvfb xauth
+        # Todas as bibliotecas xcb que o plugin xcb do Qt usa precisam estar aqui: o PyInstaller só leva para o pacote
+        # as que encontra na máquina que compila (sem libxcb-icccm4, keysyms1 e shape0 a interface não abria em
+        # sistemas que não as têm).
+        run: >-
+          sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0
+          libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-image0 libxcb-randr0 libxcb-render-util0 libxcb-util1
+          libxcb-xkb1 libxcb-sync1 libxcb-xfixes0 libxcb-shm0 libxcb-render0 libfontconfig1 libdbus-1-3
+          desktop-file-utils xvfb xauth
       - run: uv sync --locked --group empacotamento
       - name: Testes
         run: QT_QPA_PLATFORM=offscreen uv run pytest -q
