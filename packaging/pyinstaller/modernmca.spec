@@ -106,6 +106,48 @@ if WINDOWS:
                            icon=str(ICONES / "modernmca.ico"), upx=False))
 else:
     executaveis.append(EXE(pyz, a.scripts, [], exclude_binaries=True, name="modernmca", console=True, upx=False,
-                           strip=True))
+                           strip=False))
 
-coll = COLLECT(*executaveis, a.binaries, a.datas, strip=not WINDOWS, upx=False, name="modernmca")
+# Sem o strip geral do PyInstaller: o strip do binutils antigo (Ubuntu 22.04, onde os pacotes são compilados)
+# corrompe bibliotecas das rodas (a OpenBLAS do scipy: "ELF load command address/offset not page-aligned").
+coll = COLLECT(*executaveis, a.binaries, a.datas, strip=False, upx=False, name="modernmca")
+
+
+def _segmentos_alinhados(arquivo: Path) -> bool:
+    """A condição que o carregador do glibc exige: (p_vaddr − p_offset) múltiplo da página em todo segmento LOAD."""
+    import subprocess
+
+    saida = subprocess.run(["readelf", "-lW", str(arquivo)], capture_output=True, text=True).stdout
+    cargas = [linha.split() for linha in saida.splitlines() if linha.split()[:1] == ["LOAD"]]
+    return bool(cargas) and all((int(c[2], 16) - int(c[1], 16)) % 4096 == 0 for c in cargas)
+
+
+def _strip_conferido(arquivo: Path) -> bool:
+    """strip (como o do PyInstaller), desfeito se o resultado não puder ser carregado. True se ficou menor."""
+    import shutil
+    import subprocess
+
+    original = arquivo.with_name(arquivo.name + ".original")
+    shutil.copy2(arquivo, original)
+    feito = subprocess.run(["strip", str(arquivo)], capture_output=True).returncode == 0
+    if feito and _segmentos_alinhados(arquivo):
+        menor = arquivo.stat().st_size < original.stat().st_size
+        original.unlink()
+        return menor
+    shutil.move(original, arquivo)
+    print(f"strip desfeito em {arquivo.name}")
+    return False
+
+
+if not WINDOWS:
+    _antes = _depois = 0
+    for _arq in sorted((Path(DISTPATH) / "modernmca").rglob("*")):
+        if _arq.is_symlink() or not _arq.is_file() or _arq.suffix in (".py", ".pyc", ".json", ".txt"):
+            continue
+        with open(_arq, "rb") as _f:
+            if _f.read(4) != b"\x7fELF":
+                continue
+        _antes += _arq.stat().st_size
+        _strip_conferido(_arq)
+        _depois += _arq.stat().st_size
+    print(f"strip: {_antes / 2**20:.0f} MB -> {_depois / 2**20:.0f} MB")
