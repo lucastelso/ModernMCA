@@ -9,14 +9,20 @@
 * `kruskal_wallis` e `correlacoes_eixos`: variáveis numéricas suplementares.
 
 Permutação: permuta-se a segunda variável com `rng.permutation`, uma chamada por permutação, como no código da
-dissertação. As tabelas são montadas com `np.bincount` sobre códigos inteiros, e o χ² de cada tabela distinta é
-calculado uma vez por `scipy.stats.chi2_contingency`; os p-valores ficam idênticos aos do laço com `pd.crosstab`.
+dissertação. Com o mesmo `default_rng(seed)`, `rng.permutation(cb)` é igual a `cb[rng.permutation(len(cb))]`: a
+sequência de permutações de índices só depende de (n, seed, n_perm) e é gerada uma vez e reaproveitada por todos os
+pares (`_blocos_indices`). As tabelas são montadas com `np.bincount` sobre códigos inteiros e o χ² de todas sai de uma
+vez (`_chi2_lote`), com as mesmas operações de ponto flutuante do `scipy.stats.chi2_contingency` (as margens não mudam
+com a permutação, logo as esperadas também não); as estatísticas a menos de 1e-9 (relativo) do χ² observado são
+recalculadas pelo próprio scipy. Os p-valores ficam idênticos aos do laço com `pd.crosstab`.
 """
 from __future__ import annotations
 
+import threading
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from itertools import combinations
-from typing import Callable
+from typing import Callable, Iterator
 
 import numpy as np
 import pandas as pd
@@ -26,6 +32,10 @@ from .avisos import avisar
 
 LIMIAR_REDUNDANCIA = 0.7
 _BLOCO = 2_000
+_CACHE_BYTES = 64 * 2**20  # maior matriz de permutações guardada (n_perm × n índices)
+_CACHE_ITENS = 4
+_cache_indices: OrderedDict[tuple, np.ndarray] = OrderedDict()
+_trava_cache = threading.Lock()
 
 
 # ------------------------------------------------------------------------------------------------- utilidades
@@ -38,6 +48,64 @@ def _codigos(valores: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 def _chi2(tabela: np.ndarray, correcao_yates: bool = True) -> float:
     return float(chi2_contingency(tabela, correction=correcao_yates)[0])
+
+
+def _chi2_lote(observadas: np.ndarray, esperadas: np.ndarray, yates: bool) -> np.ndarray:
+    """χ² de Pearson de cada linha de `observadas` (m × caselas), contra as mesmas `esperadas` (1 × caselas).
+
+    Repete, na mesma ordem, as operações do `chi2_contingency` (correção de Yates, termos e soma da tabela contígua),
+    então o resultado é o mesmo, bit a bit, do que o scipy daria tabela a tabela.
+    """
+    o = observadas.astype(np.float64)
+    if yates:
+        diff = esperadas - o
+        o = o + np.minimum(0.5, np.abs(diff)) * np.sign(diff)
+    return ((o - esperadas) ** 2 / esperadas).sum(axis=1)
+
+
+def _tipo_indice(n: int):
+    return np.int16 if n <= np.iinfo(np.int16).max else np.int32 if n <= np.iinfo(np.int32).max else np.int64
+
+
+def _gerar_indices(rng: np.random.Generator, n: int, m: int, tipo) -> np.ndarray:
+    bloco = np.empty((m, n), dtype=tipo)
+    for i in range(m):
+        bloco[i] = rng.permutation(n)
+    return bloco
+
+
+def _blocos_indices(n: int, n_perm: int, seed) -> Iterator[np.ndarray]:
+    """Blocos (m × n) das permutações de índices: a linha i é a i-ésima `rng.permutation(n)` de `default_rng(seed)`.
+
+    A matriz inteira fica em cache (as LRU `_CACHE_ITENS` mais recentes, até `_CACHE_BYTES` cada), pois com a mesma
+    semente todos os pares do mesmo tamanho usam as mesmas permutações.
+    """
+    tipo = _tipo_indice(n)
+    if n_perm <= 0:
+        return
+    cacheavel = isinstance(seed, (int, np.integer)) and n_perm * n * np.dtype(tipo).itemsize <= _CACHE_BYTES
+    if not cacheavel:
+        rng = np.random.default_rng(seed)
+        feitas = 0
+        while feitas < n_perm:
+            m = min(_BLOCO, n_perm - feitas)
+            yield _gerar_indices(rng, n, m, tipo)
+            feitas += m
+        return
+    chave = (n, n_perm, int(seed))
+    with _trava_cache:
+        todos = _cache_indices.get(chave)
+        if todos is not None:
+            _cache_indices.move_to_end(chave)
+    if todos is None:
+        todos = _gerar_indices(np.random.default_rng(seed), n, n_perm, tipo)
+        todos.flags.writeable = False
+        with _trava_cache:
+            _cache_indices[chave] = todos
+            while len(_cache_indices) > _CACHE_ITENS:
+                _cache_indices.popitem(last=False)
+    for inicio in range(0, n_perm, _BLOCO):
+        yield todos[inicio:inicio + _BLOCO]
 
 
 def residuos_ajustados(tabela: pd.DataFrame) -> pd.DataFrame:
@@ -59,26 +127,30 @@ def residuos_ajustados(tabela: pd.DataFrame) -> pd.DataFrame:
 def chi2_permutacao(a: np.ndarray, b: np.ndarray, chi2_obs: float, n_perm: int = 10_000, seed: int = 42,
                     correcao_yates: bool = True, progresso: Callable[[int, int], None] | None = None) -> float:
     """p-valor do χ² por permutação de `b`: (nº de permutações com χ² ≥ observado + 1) / (n_perm + 1)."""
-    _, ca = _codigos(a)
+    cats_a, ca = _codigos(a)
     cats_b, cb = _codigos(b)
-    na, nb = ca.max() + 1, len(cats_b)
-    rng = np.random.default_rng(seed)
+    na, nb = len(cats_a), len(cats_b)
+    k = na * nb
+    observada = np.bincount(ca * nb + cb, minlength=k).reshape(na, nb)
+    # Permutar b não muda as margens: as esperadas de toda tabela permutada são as da observada.
+    esperadas = contingency.expected_freq(observada).reshape(1, k)
+    gl = (na - 1) * (nb - 1)
+    yates = correcao_yates and gl == 1
+    tolerancia = 1e-9 * abs(chi2_obs)
     cache: dict[bytes, float] = {}
     maiores = 0
     feitas = 0
-    while feitas < n_perm:
-        m = min(_BLOCO, n_perm - feitas)
-        perms = np.stack([rng.permutation(cb) for _ in range(m)])
-        chaves = ca[None, :] * nb + perms + (np.arange(m) * na * nb)[:, None]
-        tabelas = np.bincount(chaves.ravel(), minlength=m * na * nb).reshape(m, na * nb)
-        unicas, inverso = np.unique(tabelas, axis=0, return_inverse=True)
-        valores = np.empty(len(unicas))
-        for i, t in enumerate(unicas):
-            chave = t.tobytes()
+    for bloco in _blocos_indices(len(cb), n_perm, seed):
+        m = len(bloco)
+        chaves = ca[None, :] * nb + cb[bloco] + (np.arange(m) * k)[:, None]
+        tabelas = np.bincount(chaves.ravel(), minlength=m * k).reshape(m, k)
+        valores = _chi2_lote(tabelas, esperadas, yates) if gl > 0 else np.zeros(m)
+        for i in np.flatnonzero(np.abs(valores - chi2_obs) <= tolerancia):  # empates e fronteira: decide o scipy
+            chave = tabelas[i].tobytes()
             if chave not in cache:
-                cache[chave] = _chi2(t.reshape(na, nb), correcao_yates)
+                cache[chave] = _chi2(tabelas[i].reshape(na, nb), correcao_yates)
             valores[i] = cache[chave]
-        maiores += int(np.sum(valores[inverso.ravel()] >= chi2_obs))
+        maiores += int(np.count_nonzero(valores >= chi2_obs))
         feitas += m
         if progresso is not None:
             progresso(feitas, n_perm)
@@ -221,12 +293,10 @@ def teste_circularidade(X: pd.DataFrame, variavel: str, n_classes: int, n_eixos:
 
 
 # -------------------------------------------------------------------------------------- numéricas suplementares
-def _permutacoes(rng: np.random.Generator, x: np.ndarray, n_perm: int):
-    feitas = 0
-    while feitas < n_perm:
-        m = min(_BLOCO, n_perm - feitas)
-        yield np.stack([x[rng.permutation(len(x))] for _ in range(m)])
-        feitas += m
+def _permutacoes(x: np.ndarray, n_perm: int, seed):
+    """Blocos de `x` permutado: `x[rng.permutation(len(x))]` a cada permutação, com `default_rng(seed)`."""
+    for bloco in _blocos_indices(len(x), n_perm, seed):
+        yield x[bloco]
 
 
 def kruskal_wallis(classes: pd.Series, x: pd.Series, n_perm: int = 10_000, seed: int = 42) -> dict:
@@ -253,10 +323,11 @@ def kruskal_wallis(classes: pd.Series, x: pd.Series, n_perm: int = 10_000, seed:
         return (12 / (N * (N + 1)) * np.sum(somas ** 2 / n_g, axis=-1) - 3 * (N + 1)) / correcao
 
     H_obs = h(np.bincount(cg, weights=postos, minlength=k))
-    rng = np.random.default_rng(seed)
     maiores = 0
-    for bloco in _permutacoes(rng, postos, n_perm):
-        somas = np.stack([np.bincount(cg, weights=linha, minlength=k) for linha in bloco])
+    for bloco in _permutacoes(postos, n_perm, seed):
+        m = len(bloco)
+        chaves = cg[None, :] + (np.arange(m) * k)[:, None]
+        somas = np.bincount(chaves.ravel(), weights=bloco.ravel(), minlength=m * k).reshape(m, k)
         maiores += int(np.sum(h(somas) >= H_obs - 1e-12 * abs(H_obs)))
     return {"n": N, "H": float(H), "gl": k - 1, "p_assintotico": float(p),
             "p_permutacao": (maiores + 1) / (n_perm + 1) if n_perm > 0 else np.nan}
@@ -282,9 +353,8 @@ def correlacoes_eixos(coordenadas: pd.DataFrame, x: pd.Series, n_perm: int = 10_
         rho, p_rho = spearmanr(f, xv)
         postos_f = rankdata(f)
         postos_x = rankdata(xv)
-        rng = np.random.default_rng(seed)
         maiores_r = maiores_rho = 0
-        for bloco in _permutacoes(rng, np.column_stack([xv, postos_x]), n_perm):
+        for bloco in _permutacoes(np.column_stack([xv, postos_x]), n_perm, seed):
             maiores_r += int(np.sum(np.abs(_r_linhas(f, bloco[:, :, 0])) >= abs(r) - 1e-12))
             maiores_rho += int(np.sum(np.abs(_r_linhas(postos_f, bloco[:, :, 1])) >= abs(rho) - 1e-12))
         linhas[eixo] = {"n": len(xv), "pearson_r": float(r), "pearson_p_assintotico": float(p_r),

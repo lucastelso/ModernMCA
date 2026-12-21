@@ -48,6 +48,48 @@ def test_permutacao_em_blocos_e_progresso(monkeypatch):
     assert r.p_permutacao == testes.chi2_permutacao_ingenuo(a, b, r.chi2, n_perm=750, seed=1)
 
 
+@pytest.mark.parametrize("na,nb", [(2, 2), (2, 3), (3, 3), (4, 4), (6, 5), (9, 8)])
+@pytest.mark.parametrize("yates", [True, False])
+def test_chi2_em_lote_identico_ao_scipy(na, nb, yates):
+    """O χ² em lote é o do `chi2_contingency`, bit a bit (sem tolerância), em tabelas de 4 a 72 caselas."""
+    rng = np.random.default_rng(na * 10 + nb)
+    n = 300
+    a, b = rng.integers(0, na, n), rng.integers(0, nb, n)
+    a[:na], b[:nb] = np.arange(na), np.arange(nb)
+    k = na * nb
+    esperadas = contingency.expected_freq(np.bincount(a * nb + b, minlength=k).reshape(na, nb)).reshape(1, k)
+    perms = np.stack([rng.permutation(n) for _ in range(200)])
+    chaves = a[None, :] * nb + b[perms] + (np.arange(200) * k)[:, None]
+    tabelas = np.bincount(chaves.ravel(), minlength=200 * k).reshape(200, k)
+    lote = testes._chi2_lote(tabelas, esperadas, yates and (na, nb) == (2, 2))
+    um_a_um = [chi2_contingency(t.reshape(na, nb), correction=yates)[0] for t in tabelas]
+    assert lote.tolist() == um_a_um
+
+
+@pytest.mark.parametrize("n", [1, 5, 240])
+def test_permutacao_de_indices_igual_a_permutar_o_vetor(n):
+    cb = np.random.default_rng(0).integers(0, 4, n).astype(np.intp)
+    rng = np.random.default_rng(42)
+    blocos = np.concatenate(list(testes._blocos_indices(n, 300, 42)))
+    assert all(np.array_equal(rng.permutation(cb), cb[linha]) for linha in blocos)
+
+
+def test_cache_das_permutacoes_e_tabelas_grandes(monkeypatch):
+    """Pares com o mesmo n reaproveitam as permutações; sem cache (matriz grande) o resultado é o mesmo."""
+    testes._cache_indices.clear()
+    rng = np.random.default_rng(9)
+    a = pd.Series(rng.integers(0, 5, 120).astype(str), name="A")
+    b = pd.Series(rng.integers(0, 6, 120).astype(str), name="B")
+    c = pd.Series(rng.integers(0, 2, 120).astype(str), name="C")
+    r_ab = testes.associacao(a, b, n_perm=400, seed=3)
+    r_cb = testes.associacao(c, b, n_perm=400, seed=3)
+    assert list(testes._cache_indices) == [(120, 400, 3)]
+    monkeypatch.setattr(testes, "_CACHE_BYTES", 0)
+    assert testes.associacao(a, b, n_perm=400, seed=3).p_permutacao == r_ab.p_permutacao
+    for r, x in ((r_ab, a), (r_cb, c)):
+        assert r.p_permutacao == testes.chi2_permutacao_ingenuo(x, b, r.chi2, n_perm=400, seed=3)
+
+
 def test_residuos_ajustados_2x2():
     a, b = amostra(k_a=2, k_b=2)
     r = testes.associacao(a, b, n_perm=0)
