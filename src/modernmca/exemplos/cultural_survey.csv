@@ -1,0 +1,241 @@
+id,Education,Income,Music,Reading,Museums,Holidays,Sport,News,Sex,Age group,Age
+R001,secondary,middle,jazz,no books,never,at home,golf or tennis,news sites,M,30-49,34
+R002,college,middle,classical,5 or more,sometimes,at home,football,news sites,M,50+,52
+R003,secondary,low,country,1 to 4 books,sometimes,at home,golf or tennis,broadcast TV,M,30-49,40
+R004,secondary,middle,country,no books,sometimes,at home,none,broadcast TV,M,30-49,41
+R005,college,middle,rock,no books,never,at home,gym,broadcast TV,M,30-49,38
+R006,primary,low,classical,1 to 4 books,sometimes,at home,none,news sites,M,30-49,34
+R007,primary,high,jazz,1 to 4 books,never,in the country,golf or tennis,broadcast TV,F,30-49,37
+R008,secondary,high,country,1 to 4 books,never,abroad,golf or tennis,news sites,F,50+,68
+R009,primary,low,rock,1 to 4 books,sometimes,in the country,football,broadcast TV,M,50+,50
+R010,secondary,middle,country,no books,never,at home,golf or tennis,broadcast TV,F,50+,50
+R011,secondary,high,country,no books,never,abroad,golf or tennis,broadcast TV,M,50+,61
+R012,secondary,middle,jazz,no books,sometimes,in the country,football,news sites,F,30-49,39
+R013,secondary,low,rock,5 or more,sometimes,at home,none,news sites,F,30-49,41
+R014,primary,low,rock,no books,sometimes,at home,none,broadcast TV,M,30-49,40
+R015,college,high,country,1 to 4 books,never,in the country,gym,broadcast TV,M,30-49,48
+R016,primary,middle,jazz,5 or more,never,abroad,gym,broadcast TV,M,30-49,47
+R017,secondary,low,jazz,1 to 4 books,often,at home,none,news sites,F,30-49,33
+R018,primary,low,rock,no books,often,in the country,none,broadcast TV,M,50+,67
+R019,primary,low,rock,no books,never,at home,none,broadcast TV,M,18-29,24
+R020,primary,low,country,no books,never,at home,none,broadcast TV,F,30-49,37
+R021,primary,low,country,no books,never,at home,none,broadcast TV,M,30-49,32
+R022,secondary,low,rock,5 or more,sometimes,in the country,football,news sites,M,18-29,18
+R023,primary,low,rock,1 to 4 books,never,at home,none,printed paper,M,30-49,32
+R024,postgraduate,middle,jazz,1 to 4 books,sometimes,abroad,football,printed paper,M,30-49,39
+R025,college,high,rock,1 to 4 books,never,in the country,gym,broadcast TV,M,50+,67
+R026,secondary,high,jazz,5 or more,sometimes,at home,football,broadcast TV,M,30-49,38
+R027,primary,low,country,no books,never,at home,none,broadcast TV,M,18-29,18
+R028,primary,low,jazz,1 to 4 books,sometimes,at home,none,broadcast TV,M,30-49,32
+R029,secondary,middle,country,no books,sometimes,abroad,football,news sites,F,50+,53
+R030,college,high,jazz,1 to 4 books,never,abroad,gym,broadcast TV,F,30-49,41
+R031,primary,low,rock,1 to 4 books,never,at home,none,broadcast TV,M,30-49,31
+R032,primary,middle,country,no books,never,abroad,gym,broadcast TV,F,30-49,32
+R033,secondary,low,jazz,5 or more,sometimes,at home,none,news sites,M,18-29,25
+R034,secondary,low,jazz,5 or more,often,at home,none,printed paper,M,30-49,39
+R035,college,high,jazz,5 or more,never,abroad,football,news sites,M,50+,79
+R036,college,low,rock,1 to 4 books,sometimes,at home,none,news sites,F,30-49,42
+R037,postgraduate,low,classical,no books,sometimes,in the country,football,broadcast TV,F,30-49,46
+R038,secondary,high,country,no books,never,abroad,golf or tennis,broadcast TV,M,50+,79
+R039,secondary,high,jazz,1 to 4 books,never,at home,football,broadcast TV,F,50+,50
+R040,secondary,middle,rock,1 to 4 books,never,in the country,gym,broadcast TV,M,50+,63
+R041,secondary,middle,jazz,5 or more,sometimes,at home,none,broadcast TV,F,50+,57
+R042,secondary,high,rock,no books,never,abroad,gym,broadcast TV,F,50+,50
+R043,primary,middle,country,no books,never,at home,gym,broadcast TV,F,30-49,38
+R044,secondary,low,classical,5 or more,never,in the country,gym,printed paper,F,30-49,49
+R045,postgraduate,middle,classical,5 or more,often,at home,football,printed paper,F,50+,55
+R046,primary,low,jazz,1 to 4 books,never,at home,none,news sites,F,30-49,32
+R047,college,high,classical,5 or more,sometimes,abroad,football,printed paper,M,30-49,44
+R048,college,low,jazz,5 or more,often,at home,none,news sites,M,18-29,18
+R049,primary,high,country,no books,often,in the country,none,broadcast TV,F,30-49,35
+R050,college,high,jazz,no books,often,in the country,golf or tennis,printed paper,F,30-49,43
+R051,secondary,high,country,no books,never,abroad,gym,broadcast TV,F,50+,62
+R052,secondary,low,jazz,1 to 4 books,sometimes,at home,none,printed paper,M,18-29,26
+R053,college,middle,jazz,1 to 4 books,sometimes,in the country,football,broadcast TV,F,18-29,22
+R054,college,low,rock,5 or more,sometimes,at home,none,printed paper,M,50+,53
+R055,secondary,low,jazz,5 or more,sometimes,in the country,none,news sites,F,30-49,49
+R056,college,middle,country,1 to 4 books,sometimes,in the country,gym,news sites,F,50+,52
+R057,secondary,middle,jazz,1 to 4 books,sometimes,in the country,gym,news sites,F,50+,62
+R058,college,high,rock,5 or more,sometimes,in the country,gym,printed paper,M,50+,73
+R059,college,high,rock,1 to 4 books,sometimes,abroad,gym,printed paper,F,30-49,46
+R060,primary,low,rock,no books,never,abroad,none,news sites,M,50+,50
+R061,college,middle,classical,5 or more,sometimes,at home,football,printed paper,F,30-49,44
+R062,secondary,low,rock,1 to 4 books,often,at home,football,broadcast TV,F,30-49,43
+R063,college,middle,country,1 to 4 books,sometimes,in the country,football,printed paper,F,50+,57
+R064,primary,middle,country,no books,sometimes,at home,football,news sites,M,18-29,29
+R065,primary,low,country,no books,never,in the country,gym,news sites,M,30-49,36
+R066,secondary,low,jazz,1 to 4 books,often,in the country,none,printed paper,F,18-29,26
+R067,college,middle,classical,5 or more,sometimes,in the country,golf or tennis,news sites,F,30-49,42
+R068,college,middle,rock,5 or more,often,in the country,golf or tennis,news sites,F,50+,54
+R069,primary,low,rock,no books,sometimes,in the country,none,broadcast TV,M,18-29,19
+R070,primary,middle,country,no books,never,in the country,football,broadcast TV,M,30-49,32
+R071,college,high,jazz,1 to 4 books,often,abroad,football,printed paper,M,50+,58
+R072,primary,low,rock,5 or more,sometimes,at home,none,broadcast TV,M,18-29,22
+R073,secondary,middle,rock,no books,never,at home,football,broadcast TV,M,30-49,47
+R074,secondary,low,jazz,1 to 4 books,sometimes,in the country,golf or tennis,broadcast TV,M,18-29,24
+R075,postgraduate,high,classical,1 to 4 books,often,in the country,gym,news sites,M,30-49,49
+R076,secondary,middle,jazz,1 to 4 books,sometimes,at home,none,news sites,F,30-49,45
+R077,secondary,middle,country,no books,never,abroad,gym,broadcast TV,M,50+,50
+R078,secondary,middle,country,1 to 4 books,never,at home,football,broadcast TV,F,30-49,36
+R079,secondary,middle,rock,1 to 4 books,never,abroad,football,printed paper,F,50+,57
+R080,postgraduate,low,classical,5 or more,often,abroad,football,news sites,M,50+,54
+R081,primary,middle,rock,no books,never,at home,football,broadcast TV,F,30-49,45
+R082,secondary,low,jazz,1 to 4 books,sometimes,in the country,football,broadcast TV,M,30-49,40
+R083,postgraduate,middle,classical,5 or more,often,in the country,none,printed paper,M,30-49,48
+R084,college,middle,country,1 to 4 books,never,in the country,football,printed paper,M,30-49,40
+R085,secondary,middle,country,1 to 4 books,sometimes,at home,gym,news sites,F,50+,59
+R086,primary,low,jazz,1 to 4 books,sometimes,at home,none,broadcast TV,M,30-49,39
+R087,college,high,rock,1 to 4 books,sometimes,abroad,football,broadcast TV,M,30-49,47
+R088,secondary,middle,country,1 to 4 books,never,in the country,football,news sites,F,30-49,46
+R089,postgraduate,high,jazz,5 or more,often,in the country,football,news sites,M,50+,59
+R090,postgraduate,middle,classical,5 or more,often,in the country,none,printed paper,F,50+,52
+R091,primary,low,rock,no books,sometimes,in the country,none,printed paper,F,50+,56
+R092,postgraduate,middle,classical,no books,never,in the country,gym,news sites,F,50+,56
+R093,secondary,middle,rock,1 to 4 books,never,in the country,gym,broadcast TV,F,50+,57
+R094,secondary,high,rock,1 to 4 books,often,in the country,football,printed paper,M,50+,54
+R095,secondary,middle,country,1 to 4 books,never,abroad,gym,news sites,M,50+,65
+R096,primary,high,country,1 to 4 books,sometimes,abroad,gym,broadcast TV,F,50+,55
+R097,primary,low,classical,5 or more,sometimes,at home,none,printed paper,F,18-29,18
+R098,secondary,middle,country,1 to 4 books,never,abroad,golf or tennis,broadcast TV,M,50+,67
+R099,secondary,low,rock,1 to 4 books,often,at home,none,broadcast TV,F,18-29,26
+R100,primary,low,classical,1 to 4 books,never,at home,none,news sites,F,18-29,18
+R101,college,middle,jazz,1 to 4 books,sometimes,in the country,none,news sites,M,30-49,39
+R102,college,low,rock,1 to 4 books,often,at home,football,broadcast TV,M,18-29,24
+R103,postgraduate,low,classical,5 or more,often,in the country,football,news sites,M,50+,60
+R104,postgraduate,high,rock,5 or more,sometimes,abroad,golf or tennis,news sites,M,50+,72
+R105,primary,middle,country,1 to 4 books,never,at home,gym,news sites,F,18-29,23
+R106,primary,middle,country,no books,never,in the country,football,news sites,F,50+,52
+R107,secondary,middle,jazz,1 to 4 books,often,at home,football,news sites,M,30-49,42
+R108,postgraduate,middle,classical,5 or more,often,at home,none,printed paper,M,50+,63
+R109,college,high,classical,5 or more,often,in the country,football,news sites,F,18-29,27
+R110,secondary,middle,jazz,1 to 4 books,never,in the country,football,broadcast TV,M,18-29,23
+R111,college,high,jazz,1 to 4 books,sometimes,abroad,golf or tennis,news sites,F,50+,56
+R112,secondary,middle,country,1 to 4 books,sometimes,in the country,golf or tennis,broadcast TV,F,30-49,48
+R113,secondary,low,jazz,no books,never,at home,none,broadcast TV,F,30-49,30
+R114,college,low,jazz,1 to 4 books,sometimes,at home,none,news sites,F,18-29,22
+R115,college,middle,rock,1 to 4 books,never,in the country,football,news sites,F,30-49,49
+R116,secondary,low,country,1 to 4 books,never,at home,none,broadcast TV,F,50+,52
+R117,college,middle,rock,1 to 4 books,often,at home,none,news sites,M,18-29,28
+R118,primary,low,country,no books,never,in the country,football,broadcast TV,F,50+,50
+R119,postgraduate,middle,classical,1 to 4 books,sometimes,in the country,gym,printed paper,M,30-49,46
+R120,secondary,low,country,1 to 4 books,often,at home,football,news sites,M,50+,73
+R121,secondary,low,rock,5 or more,sometimes,in the country,gym,news sites,M,30-49,48
+R122,college,low,classical,5 or more,often,at home,none,printed paper,F,18-29,28
+R123,college,middle,jazz,1 to 4 books,sometimes,at home,none,news sites,M,50+,53
+R124,primary,low,country,no books,never,at home,none,broadcast TV,F,30-49,33
+R125,primary,low,country,no books,never,at home,football,broadcast TV,M,30-49,37
+R126,college,middle,jazz,5 or more,often,in the country,football,printed paper,M,50+,54
+R127,primary,middle,country,no books,never,at home,gym,broadcast TV,F,30-49,30
+R128,secondary,high,country,no books,never,abroad,golf or tennis,news sites,M,30-49,40
+R129,primary,low,rock,no books,sometimes,at home,none,broadcast TV,M,30-49,47
+R130,college,middle,jazz,5 or more,often,abroad,gym,news sites,F,30-49,44
+R131,secondary,middle,rock,5 or more,never,at home,football,broadcast TV,M,30-49,31
+R132,college,high,country,1 to 4 books,sometimes,abroad,golf or tennis,broadcast TV,F,50+,64
+R133,secondary,middle,country,1 to 4 books,sometimes,in the country,gym,broadcast TV,F,30-49,31
+R134,primary,low,country,no books,never,at home,football,broadcast TV,M,18-29,20
+R135,postgraduate,high,classical,1 to 4 books,often,abroad,golf or tennis,printed paper,M,30-49,48
+R136,college,middle,classical,5 or more,often,in the country,none,printed paper,M,30-49,41
+R137,secondary,middle,rock,no books,sometimes,in the country,gym,broadcast TV,F,30-49,44
+R138,secondary,middle,jazz,no books,never,abroad,football,news sites,F,50+,59
+R139,secondary,high,jazz,no books,never,in the country,gym,news sites,M,30-49,44
+R140,college,low,country,1 to 4 books,never,at home,none,broadcast TV,F,30-49,42
+R141,postgraduate,high,jazz,5 or more,never,abroad,gym,printed paper,F,50+,62
+R142,secondary,high,jazz,no books,never,at home,gym,broadcast TV,M,30-49,34
+R143,college,middle,jazz,1 to 4 books,sometimes,in the country,gym,printed paper,M,30-49,46
+R144,secondary,middle,country,no books,never,in the country,football,broadcast TV,M,30-49,33
+R145,secondary,low,jazz,1 to 4 books,often,at home,none,news sites,M,30-49,46
+R146,secondary,low,rock,1 to 4 books,often,at home,none,broadcast TV,M,30-49,33
+R147,postgraduate,high,classical,5 or more,often,in the country,football,printed paper,M,50+,51
+R148,college,middle,country,no books,never,in the country,football,news sites,M,30-49,31
+R149,college,low,classical,5 or more,often,in the country,gym,printed paper,M,50+,52
+R150,secondary,middle,rock,no books,sometimes,in the country,none,news sites,M,30-49,37
+R151,secondary,middle,country,no books,never,at home,football,broadcast TV,M,30-49,48
+R152,college,middle,country,no books,sometimes,at home,football,broadcast TV,F,30-49,42
+R153,primary,high,country,no books,never,in the country,football,broadcast TV,M,30-49,38
+R154,college,high,country,no books,never,in the country,gym,broadcast TV,M,50+,62
+R155,secondary,middle,jazz,5 or more,sometimes,at home,none,news sites,F,30-49,46
+R156,secondary,low,jazz,no books,never,at home,gym,news sites,M,30-49,37
+R157,primary,low,rock,no books,never,at home,none,broadcast TV,F,30-49,44
+R158,college,middle,jazz,5 or more,sometimes,at home,football,news sites,F,18-29,29
+R159,postgraduate,high,rock,1 to 4 books,never,abroad,golf or tennis,news sites,F,50+,65
+R160,primary,middle,country,no books,never,at home,football,broadcast TV,F,30-49,44
+R161,primary,low,rock,1 to 4 books,never,at home,none,broadcast TV,F,18-29,26
+R162,college,high,jazz,1 to 4 books,sometimes,in the country,gym,news sites,F,30-49,41
+R163,college,high,jazz,1 to 4 books,sometimes,in the country,golf or tennis,news sites,M,50+,58
+R164,primary,low,rock,no books,sometimes,at home,none,news sites,F,30-49,44
+R165,college,middle,classical,1 to 4 books,never,in the country,football,news sites,F,50+,59
+R166,secondary,middle,country,no books,never,in the country,golf or tennis,broadcast TV,M,30-49,43
+R167,primary,low,country,no books,never,in the country,football,broadcast TV,M,50+,52
+R168,college,middle,jazz,1 to 4 books,often,in the country,gym,printed paper,F,30-49,47
+R169,college,middle,rock,5 or more,often,at home,none,news sites,F,30-49,47
+R170,secondary,high,country,no books,never,abroad,golf or tennis,broadcast TV,M,50+,65
+R171,college,low,jazz,1 to 4 books,sometimes,at home,none,printed paper,F,30-49,35
+R172,college,low,classical,5 or more,often,abroad,golf or tennis,printed paper,F,50+,73
+R173,secondary,low,jazz,5 or more,sometimes,at home,none,news sites,M,30-49,36
+R174,secondary,middle,country,no books,never,abroad,none,broadcast TV,M,30-49,32
+R175,primary,low,country,no books,never,in the country,none,news sites,F,50+,51
+R176,primary,low,country,no books,never,in the country,football,broadcast TV,M,30-49,35
+R177,postgraduate,middle,classical,5 or more,often,in the country,football,printed paper,M,30-49,41
+R178,primary,low,jazz,no books,never,in the country,football,printed paper,F,18-29,18
+R179,postgraduate,low,classical,5 or more,sometimes,at home,none,printed paper,F,50+,51
+R180,secondary,middle,country,1 to 4 books,never,in the country,gym,news sites,F,50+,57
+R181,college,middle,rock,5 or more,never,in the country,gym,broadcast TV,M,30-49,49
+R182,primary,high,rock,no books,never,in the country,gym,news sites,F,50+,60
+R183,college,high,jazz,5 or more,sometimes,abroad,golf or tennis,news sites,F,50+,71
+R184,college,low,jazz,1 to 4 books,sometimes,at home,none,printed paper,F,30-49,37
+R185,college,high,rock,1 to 4 books,never,abroad,gym,broadcast TV,M,50+,60
+R186,postgraduate,low,classical,5 or more,often,at home,none,broadcast TV,M,30-49,32
+R187,postgraduate,high,classical,5 or more,sometimes,in the country,gym,news sites,F,50+,50
+R188,college,high,rock,1 to 4 books,never,abroad,gym,news sites,M,50+,68
+R189,postgraduate,middle,rock,no books,sometimes,in the country,golf or tennis,news sites,M,50+,55
+R190,secondary,middle,rock,1 to 4 books,never,at home,none,broadcast TV,F,18-29,28
+R191,primary,low,country,no books,never,at home,football,broadcast TV,M,30-49,37
+R192,college,high,country,no books,sometimes,abroad,golf or tennis,broadcast TV,F,50+,54
+R193,college,high,rock,5 or more,never,abroad,golf or tennis,news sites,M,30-49,49
+R194,secondary,middle,country,1 to 4 books,sometimes,in the country,football,broadcast TV,F,50+,50
+R195,primary,high,rock,1 to 4 books,sometimes,abroad,gym,news sites,M,50+,51
+R196,secondary,high,country,no books,never,in the country,golf or tennis,news sites,M,30-49,41
+R197,postgraduate,high,classical,5 or more,sometimes,abroad,gym,printed paper,M,30-49,40
+R198,college,middle,jazz,5 or more,often,in the country,football,printed paper,M,50+,68
+R199,primary,middle,country,1 to 4 books,never,abroad,golf or tennis,broadcast TV,M,30-49,32
+R200,postgraduate,middle,jazz,5 or more,often,abroad,gym,news sites,F,50+,61
+R201,primary,middle,country,no books,never,at home,football,broadcast TV,F,30-49,44
+R202,college,high,jazz,1 to 4 books,never,abroad,gym,broadcast TV,F,50+,65
+R203,postgraduate,middle,jazz,1 to 4 books,sometimes,at home,football,news sites,M,30-49,32
+R204,secondary,high,rock,no books,often,abroad,gym,printed paper,M,50+,52
+R205,postgraduate,high,classical,5 or more,often,in the country,football,printed paper,F,50+,56
+R206,college,high,rock,1 to 4 books,sometimes,in the country,golf or tennis,printed paper,F,50+,71
+R207,secondary,low,jazz,1 to 4 books,never,at home,none,news sites,M,18-29,26
+R208,primary,low,country,no books,never,at home,none,broadcast TV,F,18-29,18
+R209,secondary,high,country,5 or more,sometimes,abroad,gym,printed paper,M,50+,67
+R210,secondary,low,rock,5 or more,sometimes,at home,none,broadcast TV,M,30-49,45
+R211,secondary,high,rock,1 to 4 books,often,abroad,gym,broadcast TV,F,50+,50
+R212,postgraduate,middle,classical,5 or more,often,in the country,golf or tennis,news sites,M,30-49,43
+R213,primary,low,country,no books,sometimes,at home,none,news sites,F,30-49,35
+R214,primary,middle,country,no books,never,in the country,football,broadcast TV,F,30-49,33
+R215,secondary,middle,country,1 to 4 books,sometimes,in the country,football,news sites,F,50+,57
+R216,postgraduate,low,rock,no books,never,in the country,football,broadcast TV,F,30-49,31
+R217,college,low,classical,1 to 4 books,sometimes,at home,football,news sites,F,30-49,39
+R218,secondary,high,country,no books,never,in the country,golf or tennis,broadcast TV,F,30-49,48
+R219,secondary,middle,rock,1 to 4 books,never,at home,none,broadcast TV,M,18-29,25
+R220,secondary,low,country,no books,never,at home,golf or tennis,broadcast TV,F,30-49,42
+R221,college,middle,jazz,1 to 4 books,often,in the country,none,news sites,F,30-49,41
+R222,primary,middle,country,no books,never,in the country,gym,broadcast TV,M,30-49,37
+R223,primary,low,country,no books,never,at home,gym,broadcast TV,M,30-49,44
+R224,college,middle,jazz,1 to 4 books,sometimes,in the country,gym,news sites,M,30-49,34
+R225,college,low,jazz,1 to 4 books,sometimes,at home,none,news sites,M,30-49,38
+R226,secondary,high,country,1 to 4 books,never,in the country,gym,broadcast TV,M,50+,61
+R227,secondary,low,country,1 to 4 books,never,at home,football,broadcast TV,M,30-49,45
+R228,college,middle,country,no books,never,in the country,football,news sites,M,50+,55
+R229,primary,middle,country,no books,never,at home,gym,broadcast TV,M,18-29,28
+R230,secondary,low,rock,1 to 4 books,sometimes,at home,none,news sites,F,18-29,19
+R231,primary,middle,rock,no books,never,in the country,gym,broadcast TV,F,50+,53
+R232,secondary,middle,rock,1 to 4 books,never,abroad,gym,broadcast TV,F,30-49,47
+R233,college,middle,jazz,5 or more,sometimes,abroad,football,printed paper,F,50+,69
+R234,college,high,jazz,1 to 4 books,never,abroad,gym,broadcast TV,M,50+,59
+R235,postgraduate,high,classical,5 or more,often,abroad,golf or tennis,printed paper,M,50+,51
+R236,primary,middle,country,no books,never,in the country,football,broadcast TV,F,30-49,46
+R237,secondary,high,jazz,no books,sometimes,abroad,golf or tennis,broadcast TV,M,50+,50
+R238,secondary,middle,country,no books,never,abroad,golf or tennis,broadcast TV,F,30-49,37
+R239,college,low,classical,5 or more,often,at home,football,printed paper,M,50+,64
+R240,primary,low,rock,no books,never,at home,none,broadcast TV,M,30-49,37

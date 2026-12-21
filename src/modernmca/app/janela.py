@@ -5,9 +5,10 @@ import copy
 from pathlib import Path
 
 from PySide6.QtCore import QLocale, QSettings, Qt, QThreadPool, QTimer
-from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QLabel,
-                               QMainWindow, QMessageBox, QProgressBar, QScrollArea, QSplitter, QTabWidget, QVBoxLayout)
+                               QMainWindow, QMessageBox, QProgressBar, QScrollArea, QSplitter, QStyle, QTabWidget,
+                               QToolBar, QVBoxLayout)
 
 from .. import __version__
 from ..analise import Analise
@@ -23,6 +24,7 @@ from .paineis import PainelAnalise, PainelCategorias, PainelClassificacao, Paine
 from .painel_testes import PainelTestes
 
 ATRASO_MS = 300
+CORRECOES_BARRA = (("none", "ui.barra.bruta"), ("benzecri", "ui.barra.benzecri"), ("greenacre", "ui.barra.greenacre"))
 FIGURAS_CONHECIDAS = {"nuvem_categorias", "nuvem_categorias_ativas", "nuvem_individuos", "individuos_suplementares",
                       "dendrograma", "saltos", "autovalores", "associacoes"}
 
@@ -43,6 +45,23 @@ class DialogoPreferencias(QDialog):
         botoes.accepted.connect(self.accept)
         botoes.rejected.connect(self.reject)
         form.addRow(botoes)
+
+
+def instalar_traducoes_qt(app, idioma: str):
+    """Traduções do próprio Qt (botões padrão como OK, Cancelar, Fechar e os diálogos de arquivo)."""
+    from PySide6.QtCore import QLibraryInfo, QTranslator
+
+    for antigo in getattr(app, "_tradutores_qt", []):
+        app.removeTranslator(antigo)
+    app._tradutores_qt = []
+    if idioma == "en":
+        return
+    pasta = QLibraryInfo.path(QLibraryInfo.TranslationsPath)
+    for nome in ("qtbase",):
+        t = QTranslator(app)
+        if t.load(f"{nome}_{idioma}", pasta) or t.load(f"{nome}_{idioma.split('_')[0]}", pasta):
+            app.installTranslator(t)
+            app._tradutores_qt.append(t)
 
 
 def idioma_inicial() -> str:
@@ -92,7 +111,7 @@ class JanelaPrincipal(QMainWindow):
         self.painel_variaveis.alterado.connect(lambda: self.mudou(recarregar=True))
         for p in (self.painel_categorias, self.painel_analise, self.painel_classificacao, self.painel_suplementares):
             p.alterado.connect(self.mudou)
-        self.painel_testes.resultados_mudaram.connect(self.atualizar_tabelas)
+        self.painel_testes.resultados_mudaram.connect(self._resultados_testes)
 
         self.abas_figuras = QTabWidget()
         self.abas_figuras.currentChanged.connect(lambda _: self.renderizar_atual())
@@ -114,6 +133,7 @@ class JanelaPrincipal(QMainWindow):
         self.statusBar().addWidget(self.situacao, 1)
         self.statusBar().addPermanentWidget(self.progresso)
         self._menus()
+        self._barra()
         if self.projeto.dados["dados"].get("caminho"):
             self.carregar_projeto_atual()
 
@@ -140,9 +160,61 @@ class JanelaPrincipal(QMainWindow):
         guia.setShortcut(QKeySequence.HelpContents)
         guia.triggered.connect(self.guia)
         ajuda.addAction(guia)
+        exemplo = QAction(tr("ui.acao.exemplo"), self)
+        exemplo.triggered.connect(lambda: self.abrir_exemplo())
+        ajuda.addAction(exemplo)
         sobre = QAction(tr("ui.acao.sobre"), self)
         sobre.triggered.connect(lambda: QMessageBox.about(self, "ModernMCA", tr("ui.sobre", versao=__version__)))
         ajuda.addAction(sobre)
+
+    def _barra(self):
+        """Barra principal: abrir, salvar e exportar, mais o seletor da taxa de inércia (bruta, Benzécri ou
+        Greenacre), sempre em sincronia com o painel Análise."""
+        barra = QToolBar(tr("ui.barra.titulo"), self)
+        barra.setObjectName("barra_principal")
+        barra.setMovable(False)
+        barra.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        estilo = self.style()
+        for chave, icone, funcao in (("ui.acao.abrir_dados", QStyle.SP_DialogOpenButton, self.abrir_dados),
+                                     ("ui.acao.abrir_projeto", QStyle.SP_DirOpenIcon, self.abrir_projeto),
+                                     ("ui.acao.salvar", QStyle.SP_DialogSaveButton, self.salvar_projeto),
+                                     ("ui.acao.exportar", QStyle.SP_DriveFDIcon, self.exportar)):
+            acao = barra.addAction(estilo.standardIcon(icone), tr(chave).replace("…", ""))
+            acao.triggered.connect(lambda _=False, f=funcao: f())
+        barra.addSeparator()
+        barra.addWidget(QLabel(" " + tr("ui.barra.inercia") + " "))
+        self.grupo_inercia = QActionGroup(self)
+        self.grupo_inercia.setExclusive(True)
+        self.acoes_inercia = {}
+        for valor, chave in CORRECOES_BARRA:
+            acao = QAction(tr(chave), self)
+            acao.setCheckable(True)
+            acao.setData(valor)
+            acao.setToolTip(tr(f"ui.correcao.{valor}"))
+            self.grupo_inercia.addAction(acao)
+            barra.addAction(acao)
+            self.acoes_inercia[valor] = acao
+        self.grupo_inercia.triggered.connect(self._escolher_inercia)
+        self.painel_analise.correcao.currentIndexChanged.connect(self._sincronizar_inercia)
+        self._sincronizar_inercia()
+        self.addToolBar(Qt.TopToolBarArea, barra)
+        self.barra = barra
+
+    def _escolher_inercia(self, acao):
+        combo, valor = self.painel_analise.correcao, acao.data()
+        if self.leitura is None:  # sem dados, só guarda a escolha (o painel ainda não foi carregado)
+            self.projeto.dados["analise"]["correcao"] = valor
+            combo.blockSignals(True)
+            combo.setCurrentIndex(max(combo.findData(valor), 0))
+            combo.blockSignals(False)
+            return
+        combo.setCurrentIndex(max(combo.findData(valor), 0))  # o painel grava no projeto e recalcula
+
+    def _sincronizar_inercia(self, *_):
+        valor = self.projeto.dados["analise"].get("correcao") or "greenacre"
+        acao = self.acoes_inercia.get(valor)
+        if acao is not None and not acao.isChecked():
+            acao.setChecked(True)
 
     # ------------------------------------------------------------------ tarefas
     def rodar(self, funcao, concluir, mensagem: str = "", falhar=None):
@@ -335,6 +407,13 @@ class JanelaPrincipal(QMainWindow):
             if tr(f"ui.tabela.{nome}") == atual:
                 self.abas_tabelas.setCurrentWidget(vista)
 
+    def _resultados_testes(self):
+        """Novos resultados do painel Testes: tabelas e, se surgiu o mapa de associações, a aba da figura."""
+        self.atualizar_tabelas()
+        if self.analise is not None and ([e["id"] for e in self.analise.especificacoes_figuras()]
+                                         != [e["id"] for e in self.especs]):
+            self.atualizar_figuras()
+
     def titulo_figura(self, espec: dict) -> str:
         if espec.get("titulo"):
             return espec["titulo"]
@@ -429,6 +508,7 @@ class JanelaPrincipal(QMainWindow):
     def aplicar_idioma(self, idioma: str):
         QSettings().setValue("idioma", idioma or "")
         definir_idioma(idioma or idioma_de(QLocale.system().name()))
+        instalar_traducoes_qt(QApplication.instance(), idioma_de(idioma or QLocale.system().name()))
         nova = JanelaPrincipal(self.projeto, self.leitura)
         nova.modificado = self.modificado
         nova.confirmar_ao_fechar = self.confirmar_ao_fechar
@@ -439,6 +519,27 @@ class JanelaPrincipal(QMainWindow):
         self.modificado = False
         self.close()
         return nova
+
+    def abrir_exemplo(self, pasta=None):
+        """Copia o exemplo fictício (pesquisa de práticas culturais) para uma pasta gravável e o abre."""
+        import shutil
+
+        from PySide6.QtCore import QStandardPaths
+
+        from ..exemplo import caminho_exemplo
+        from ..i18n import idioma_atual
+
+        origem = caminho_exemplo(idioma_atual())
+        if pasta is None:
+            pasta = Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation)) / "exemplos"
+        pasta = Path(pasta)
+        pasta.mkdir(parents=True, exist_ok=True)
+        for arquivo in (origem, origem.with_name(origem.name.replace(EXTENSAO, ".csv"))):
+            destino = pasta / arquivo.name
+            if not destino.exists():
+                shutil.copy2(arquivo, destino)
+        self.abrir_projeto(pasta / origem.name)
+        return pasta / origem.name
 
     def guia(self):
         self._guia = GuiaMedidas(self)

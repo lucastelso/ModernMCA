@@ -7,11 +7,34 @@ from __future__ import annotations
 
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from PySide6.QtCore import Signal
-from PySide6.QtGui import QCursor
+from PySide6.QtGui import QColor, QCursor, QPalette
 from PySide6.QtWidgets import QLabel, QMenu, QVBoxLayout, QWidget
 
 from ..i18n import tr
 from ..viz.rotulos import deslocamento_atual
+
+
+def enquadrar(figura, folga: float = 0.08) -> bool:
+    """Aumenta a figura para caber tudo o que sai dela (legenda externa, rótulo dos eixos), como o
+    `bbox_inches="tight"` da exportação faz no arquivo. Os eixos mantêm o tamanho em polegadas. Devolve True se mudou."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    renderizador = FigureCanvasAgg(figura).get_renderer()
+    caixa = figura.get_tightbbox(renderizador)
+    if caixa is None:
+        return False
+    W, H = figura.get_size_inches()
+    x0, y0 = min(caixa.x0 - folga, 0.0), min(caixa.y0 - folga, 0.0)
+    x1, y1 = max(caixa.x1 + folga, W), max(caixa.y1 + folga, H)
+    if x0 >= 0 and y0 >= 0 and x1 <= W and y1 <= H:
+        return False
+    novo_w, novo_h = x1 - x0, y1 - y0
+    for ax in figura.axes:
+        pos = ax.get_position()
+        ax.set_position([(pos.x0 * W - x0) / novo_w, (pos.y0 * H - y0) / novo_h,
+                         pos.width * W / novo_w, pos.height * H / novo_h])
+    figura.set_size_inches(novo_w, novo_h)
+    return True
 
 
 class CanvasEscalado(FigureCanvasQTAgg):
@@ -32,6 +55,30 @@ class CanvasEscalado(FigureCanvasQTAgg):
         super().resizeEvent(evento)
 
 
+class MolduraProporcional(QWidget):
+    """Área branca que centraliza o canvas com a proporção original da figura. Sem ela, o Qt esticaria a figura até
+    a proporção do painel, e os eixos com escala igual (`aspect="equal"`) ocupariam a margem reservada aos rótulos
+    dos eixos (o rótulo do eixo x ficava cortado)."""
+
+    def __init__(self, canvas: CanvasEscalado, parent=None):
+        super().__init__(parent)
+        self.canvas = canvas
+        canvas.setParent(self)
+        self.setAutoFillBackground(True)
+        paleta = self.palette()
+        paleta.setColor(QPalette.Window, QColor("white"))
+        self.setPalette(paleta)
+        self.setMinimumSize(120, 90)
+
+    def resizeEvent(self, evento):
+        W, H = evento.size().width(), evento.size().height()
+        pw, ph = self.canvas._polegadas
+        escala = min(W / pw, H / ph)
+        w, h = max(1, int(pw * escala)), max(1, int(ph * escala))
+        self.canvas.setGeometry((W - w) // 2, (H - h) // 2, w, h)
+        super().resizeEvent(evento)
+
+
 class CanvasFigura(QWidget):
     rotulo_movido = Signal(str, float, float)  # elemento, dx, dy
     restaurar = Signal(object)  # elemento ou None (todos)
@@ -42,23 +89,25 @@ class CanvasFigura(QWidget):
         self.lay.setContentsMargins(0, 0, 0, 0)
         self.aviso = QLabel(tr("ui.figura.calculando"))
         self.lay.addWidget(self.aviso)
-        self.canvas = self.barra = self.figura = None
+        self.canvas = self.moldura = self.barra = self.figura = None
         self._arrastando = None
         self.desatualizada = True
 
     def mostrar(self, figura_acm):
         """Troca a figura exibida (`FiguraACM`)."""
         if self.canvas is not None:
-            self.lay.removeWidget(self.canvas)
+            self.lay.removeWidget(self.moldura)
             self.lay.removeWidget(self.barra)
-            self.canvas.deleteLater()
+            self.moldura.deleteLater()
             self.barra.deleteLater()
         self.aviso.hide()
         self.figura = figura_acm
+        enquadrar(figura_acm.fig)
         self.canvas = CanvasEscalado(figura_acm.fig)
+        self.moldura = MolduraProporcional(self.canvas)
         self.barra = NavigationToolbar2QT(self.canvas, self)
         self.lay.addWidget(self.barra)
-        self.lay.addWidget(self.canvas, 1)
+        self.lay.addWidget(self.moldura, 1)
         self._por_texto = {}
         for chave, r in figura_acm.rotulos.items():
             r.texto.set_picker(True)

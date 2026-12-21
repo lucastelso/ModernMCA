@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import math
+import re
 import traceback
 
 import numpy as np
@@ -14,7 +15,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QHeaderVi
                                QWidget)
 
 from .. import ajuda
-from ..i18n import idioma_atual, tr
+from ..i18n import CATALOGOS, idioma_atual, tr
 
 
 # ------------------------------------------------------------------------------------------------ ajuda
@@ -131,6 +132,21 @@ def formatar(valor, idioma: str | None = None) -> str:
     return str(valor)
 
 
+def cabecalho(coluna) -> str:
+    """Cabeçalho exibido de uma coluna de tabela, no idioma da interface ('Contr 2' → 'Ctr 2' em inglês). Os nomes
+    das colunas nos dados e nos arquivos exportados não mudam; colunas sem tradução (dados do usuário) ficam como estão."""
+    if isinstance(coluna, tuple):
+        return " / ".join(map(str, coluna))
+    nome = str(coluna)
+    cat = CATALOGOS.get(idioma_atual(), CATALOGOS["en"])
+    if f"col.{nome}" in cat:
+        return tr(f"col.{nome}")
+    m = re.fullmatch(r"(.*?)[ _](\d+)", nome)
+    if m and f"col.{m.group(1)}#" in cat:
+        return tr(f"col.{m.group(1)}#", n=m.group(2))
+    return nome
+
+
 class ModeloPandas(QAbstractTableModel):
     """DataFrame (somente leitura) para QTableView, com a dica de cada coluna vinda da ajuda."""
 
@@ -163,7 +179,7 @@ class ModeloPandas(QAbstractTableModel):
         if orientacao == Qt.Horizontal:
             col = self.df.columns[secao]
             if role == Qt.DisplayRole:
-                return " / ".join(map(str, col)) if isinstance(col, tuple) else str(col)
+                return cabecalho(col)
             if role == Qt.ToolTipRole:
                 return ajuda.tooltip(ajuda.chave_coluna(col))
         elif role == Qt.DisplayRole:

@@ -349,3 +349,12 @@ def test_tabelas(m):
     assert {"massa", "dist_centro", "Contr 1", "cos2 1"} <= set(ind.columns)
     var = tabelas.tabela_variaveis(m, 2)
     assert {"n_categorias", "Contr 1", "eta2 1"} <= set(var.columns)
+
+
+@pytest.mark.parametrize("apelido", ["bruta", "raw", None, "Nenhuma"])
+def test_correcao_bruta_por_apelido(X_sint, apelido):
+    m = ModernMCA(n_components=3, correction=apelido).fit(X_sint)
+    assert m.correction_effective_ == "none"
+    lam = m.eigenvalues_raw_
+    n = len(m.explained_variance_ratio_)
+    assert np.allclose(m.explained_variance_ratio_, lam[:n] / lam.sum())

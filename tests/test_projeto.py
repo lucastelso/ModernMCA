@@ -133,3 +133,23 @@ def test_cli_gerar_e_selftest(projeto, tmp_path, capsys):
     assert (tmp_path / "out" / "figuras" / "nuvem_categorias.png").exists()
     assert cli.main(["--selftest"]) == 0
     assert "selftest ok" in capsys.readouterr().out
+
+
+def test_mapa_de_associacoes_sem_testes_avisa_o_que_fazer(tmp_path):
+    import warnings
+
+    from modernmca.analise import Analise
+    from modernmca.core.avisos import ErroACM
+    from modernmca.exemplo import dados_exemplo
+    from modernmca.i18n import definir_idioma
+
+    dados_exemplo().to_csv(tmp_path / "d.csv")
+    p = Projeto({"figuras": {"ajustar_rotulos": False}})
+    p.definir_dados(tmp_path / "d.csv")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        a = Analise(p).executar(testes_estatisticos=False)
+    definir_idioma("en")
+    with pytest.raises(ErroACM, match="All pairs"):
+        a.figura({"id": "associacoes", "tipo": "associacoes"})
+    definir_idioma("pt_BR")

@@ -313,8 +313,18 @@ AJUDA = {
                            "Por padrão, cada grupo de legenda recebe uma forma e uma cor.", "", ""),
     "modo_rotulo": _e("Modo do rótulo", "Automático (pelo critério), sempre mostrar ou sempre esconder o rótulo.",
                       "", "", ""),
-    "correcao": _e("Correção das taxas", "Taxa usada na variância explicada e no rótulo dos eixos: nenhuma, "
-                   "Benzécri ou Greenacre.", "Greenacre é a mais conservadora.", "", R_GREEN),
+    "correcao": _e(
+        "Taxa de inércia (bruta, Benzécri ou Greenacre)",
+        "Escolhe a taxa que aparece no rótulo dos eixos, no gráfico dos autovalores e na variância explicada. "
+        "Inércia bruta: λ dividido pela soma de todos os autovalores. Benzécri: só os eixos com λ acima de 1/Q, "
+        "com λ reavaliado, divididos pela soma desses eixos reavaliados. Greenacre: os mesmos λ reavaliados, "
+        "divididos pela inércia dos blocos fora da diagonal da tabela de Burt.",
+        "A inércia bruta subestima muito a importância dos primeiros eixos, porque a tabela disjuntiva cria "
+        "dimensões artificiais; Benzécri tende a ser otimista; Greenacre fica entre as duas e é a mais usada hoje. "
+        "As coordenadas, as contribuições e a classificação não mudam: só muda a porcentagem informada.",
+        "Diga sempre qual taxa foi usada. Na ACM específica não há inércia ajustada de Greenacre: o programa usa a "
+        "taxa modificada (com o limiar na média dos autovalores) e avisa. A tabela de autovalores mostra as três.",
+        R_GREEN),
     "n_eixos": _e("Número de eixos", "Quantos eixos aparecem nas tabelas.",
                   "Os cálculos usam todos os eixos; este número só limita a exibição.", "", ""),
     "plano": _e("Plano", "Os dois eixos mostrados nas figuras (ex.: 1 × 2, 3 × 4).", "", "", ""),
@@ -341,7 +351,7 @@ AJUDA = {
                  R_GOOD),
     "seed": _e("Semente", "Semente do gerador de números aleatórios das permutações.",
                "Com a mesma semente, os p-valores se repetem exatamente.", "", ""),
-    "preset": _e("Estilo", "Conjunto de cores e formas: 'Dissertação (cores)' ou 'Tons de cinza'.", "", "", ""),
+    "preset": _e("Estilo", "Conjunto de cores e formas: 'Cores (padrão)' ou 'Tons de cinza'.", "", "", ""),
     "fonte": _e("Fonte", "Fonte das figuras. A DejaVu Serif vem com o programa e garante figuras iguais em qualquer "
                 "sistema.", "", "", ""),
     "idioma_figuras": _e("Idioma das figuras", "Idioma do texto dos eixos e da legenda e separador decimal; pode "

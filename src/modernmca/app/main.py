@@ -11,10 +11,20 @@ def main(argv=None) -> int:
     app = QApplication.instance() or QApplication(argv)
     app.setOrganizationName("ModernMCA")
     app.setApplicationName("ModernMCA")
-    from ..i18n import definir_idioma
-    from .janela import JanelaPrincipal, idioma_inicial
+    app.setDesktopFileName("modernmca")  # Wayland: associa a janela ao modernmca.desktop (ícone na barra)
+    from pathlib import Path
 
-    definir_idioma(idioma_inicial())
+    from PySide6.QtGui import QIcon
+
+    icone = Path(__file__).with_name("recursos") / "modernmca.png"
+    if icone.exists():
+        app.setWindowIcon(QIcon(str(icone)))
+    from ..i18n import definir_idioma
+    from .janela import JanelaPrincipal, idioma_inicial, instalar_traducoes_qt
+
+    idioma = idioma_inicial()
+    definir_idioma(idioma)
+    instalar_traducoes_qt(app, idioma)
     janela = JanelaPrincipal()
     app._janelas = [janela]
     janela.show()

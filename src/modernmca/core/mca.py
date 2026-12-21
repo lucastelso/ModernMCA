@@ -28,6 +28,8 @@ from .entradas import codificar, preparar_variaveis
 
 TOL_AUTOVALOR = 1e-12
 CORRECOES = ("none", "benzecri", "greenacre")
+#: Sinônimos aceitos em `correction` (a inércia bruta também pode ser pedida como "bruta", "raw" ou None).
+APELIDOS_CORRECAO = {"bruta": "none", "raw": "none", "nenhuma": "none", "": "none", "benzécri": "benzecri"}
 
 
 def _como_dataframe(X) -> tuple[pd.DataFrame, bool]:
@@ -72,7 +74,8 @@ class ModernMCA(BaseEstimator, TransformerMixin):
 
     # ------------------------------------------------------------------ ajuste
     def _correcao(self) -> str:
-        correcao = str(self.correction).lower()
+        correcao = str(self.correction).strip().lower()
+        correcao = APELIDOS_CORRECAO.get(correcao, correcao)
         if correcao not in CORRECOES:
             raise ErroACM("erro.correcao", correcao=self.correction, validas=list(CORRECOES))
         return correcao

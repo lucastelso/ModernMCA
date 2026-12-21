@@ -2,4 +2,4 @@
 from .core.mca import ModernMCA
 
 __all__ = ["ModernMCA"]
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"

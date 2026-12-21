@@ -279,8 +279,18 @@ AJUDA = {
                            "By default each legend group gets a shape and a colour.", "", ""),
     "modo_rotulo": _e("Label mode", "Automatic (by the criterion), always show or always hide the label.", "", "",
                       ""),
-    "correcao": _e("Rate correction", "Rate used for explained variance and axis labels: none, Benzécri or "
-                   "Greenacre.", "Greenacre is the most conservative.", "", R_GREEN),
+    "correcao": _e(
+        "Inertia rate (raw, Benzécri or Greenacre)",
+        "Chooses the rate shown in the axis labels, in the eigenvalue chart and in the explained variance. Raw "
+        "inertia: λ divided by the sum of all eigenvalues. Benzécri: only axes with λ above 1/Q, with λ "
+        "re-evaluated, divided by the sum of those re-evaluated values. Greenacre: the same re-evaluated λ, divided "
+        "by the inertia of the off-diagonal blocks of the Burt table.",
+        "Raw inertia badly underestimates the first axes, because the indicator table creates artificial "
+        "dimensions; Benzécri tends to be optimistic; Greenacre lies in between and is the most used today. "
+        "Coordinates, contributions and the clustering do not change: only the reported percentage does.",
+        "Always state which rate was used. Specific MCA has no Greenacre adjusted inertia: the program uses the "
+        "modified rate (with the mean eigenvalue as threshold) and warns you. The eigenvalue table shows all three.",
+        R_GREEN),
     "n_eixos": _e("Number of axes", "How many axes appear in the tables.",
                   "Computations use every axis; this only limits the display.", "", ""),
     "plano": _e("Plane", "The two axes shown in the figures (e.g. 1 × 2, 3 × 4).", "", "", ""),
@@ -306,7 +316,7 @@ AJUDA = {
                  "10,000 gives p-values stable to the third decimal.", "More permutations take longer.", R_GOOD),
     "seed": _e("Seed", "Seed of the random generator used in permutations.",
                "With the same seed, p-values repeat exactly.", "", ""),
-    "preset": _e("Style", "Set of colours and shapes: 'Dissertation (colours)' or 'Greyscale'.", "", "", ""),
+    "preset": _e("Style", "Set of colours and shapes: 'Colours (default)' or 'Greyscale'.", "", "", ""),
     "fonte": _e("Font", "Figure font. DejaVu Serif ships with the program and gives identical figures on any "
                 "system.", "", "", ""),
     "idioma_figuras": _e("Figure language", "Language of axis and legend text and decimal separator; may differ "

@@ -96,3 +96,22 @@ def test_leitura_do_resultado():
     assert ajuda.chave_coluna("Contr 2") == "contribuicao"
     assert ajuda.chave_coluna("p_permutacao_1") == "p_permutacao_eixo"
     assert ajuda.tooltip("V_Cramer", "pt_BR").startswith("V de Cramér:")
+
+
+def test_toda_coluna_exibida_tem_cabecalho_traduzido(tabelas_completas):
+    """Cada coluna das tabelas tem cabeçalho nos dois idiomas (exceto o índice dos dados e as colunas que são
+    categorias do usuário, como as do perfil das classes)."""
+    from modernmca.i18n import CATALOGOS
+
+    faltam = set()
+    for nome, tab in tabelas_completas.items():
+        if nome == "cah_perfil":
+            continue
+        for col in tab.columns:
+            if isinstance(col, tuple) or col == "tabela":
+                continue
+            m = re.fullmatch(r"(.*?)[ _](\d+)", str(col))
+            for idioma, cat in CATALOGOS.items():
+                if f"col.{col}" not in cat and not (m and f"col.{m.group(1)}#" in cat):
+                    faltam.add((nome, str(col), idioma))
+    assert not faltam, sorted(faltam)

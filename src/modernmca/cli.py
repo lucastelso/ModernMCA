@@ -23,11 +23,12 @@ def _parser() -> argparse.ArgumentParser:
     g.add_argument("--formatos", default="png,svg,pdf", help=tr("cli.formatos"))
     g.add_argument("--sem-testes", action="store_true", help=tr("cli.sem_testes"))
     g.add_argument("--sem-html", action="store_true")
+    g.add_argument("--correcao", choices=["bruta", "benzecri", "greenacre"], help=tr("cli.correcao"))
     return p
 
 
 def gerar(caminho_projeto, saida, formatos=("png", "svg", "pdf"), testes: bool = True, html: bool = True,
-          idioma: str | None = None, silencioso: bool = False) -> list[Path]:
+          idioma: str | None = None, silencioso: bool = False, correcao: str | None = None) -> list[Path]:
     from .analise import Analise
     from .exportar import exportar_tudo
     from .projeto import Projeto
@@ -35,6 +36,8 @@ def gerar(caminho_projeto, saida, formatos=("png", "svg", "pdf"), testes: bool =
     projeto = Projeto.carregar(caminho_projeto)
     if idioma:
         projeto.dados["figuras"]["idioma"] = projeto.dados["figuras"].get("idioma") or idioma
+    if correcao:
+        projeto.dados["analise"]["correcao"] = "none" if correcao == "bruta" else correcao
 
     def progresso(etapa, feito, total):
         if not silencioso and total and (feito == total or feito == 0):
@@ -95,7 +98,8 @@ def main(argv=None) -> int:
     if args.comando == "gerar":
         try:
             arquivos = gerar(args.projeto, args.saida, tuple(f.strip() for f in args.formatos.split(",") if f.strip()),
-                             testes=not args.sem_testes, html=not args.sem_html, idioma=args.idioma)
+                             testes=not args.sem_testes, html=not args.sem_html, idioma=args.idioma,
+                             correcao=args.correcao)
         except ValueError as erro:
             print(tr("cli.erro", erro=str(erro)), file=sys.stderr)
             return 2

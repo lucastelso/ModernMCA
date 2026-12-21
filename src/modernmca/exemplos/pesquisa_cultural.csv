@@ -1,0 +1,241 @@
+id,Escolaridade,Renda,Música,Leitura,Museus,Férias,Esporte,Jornal,Sexo,Faixa etária,Idade
+E001,médio,média,MPB,nenhum livro,nunca,em casa,golfe ou tênis,portais,M,30-49,34
+E002,superior,média,erudita,5 ou mais,às vezes,em casa,futebol,portais,M,50+,52
+E003,médio,baixa,sertanejo,1 a 4 livros,às vezes,em casa,golfe ou tênis,TV aberta,M,30-49,40
+E004,médio,média,sertanejo,nenhum livro,às vezes,em casa,nenhum,TV aberta,M,30-49,41
+E005,superior,média,rock,nenhum livro,nunca,em casa,academia,TV aberta,M,30-49,38
+E006,fundamental,baixa,erudita,1 a 4 livros,às vezes,em casa,nenhum,portais,M,30-49,34
+E007,fundamental,alta,MPB,1 a 4 livros,nunca,no país,golfe ou tênis,TV aberta,F,30-49,37
+E008,médio,alta,sertanejo,1 a 4 livros,nunca,no exterior,golfe ou tênis,portais,F,50+,68
+E009,fundamental,baixa,rock,1 a 4 livros,às vezes,no país,futebol,TV aberta,M,50+,50
+E010,médio,média,sertanejo,nenhum livro,nunca,em casa,golfe ou tênis,TV aberta,F,50+,50
+E011,médio,alta,sertanejo,nenhum livro,nunca,no exterior,golfe ou tênis,TV aberta,M,50+,61
+E012,médio,média,MPB,nenhum livro,às vezes,no país,futebol,portais,F,30-49,39
+E013,médio,baixa,rock,5 ou mais,às vezes,em casa,nenhum,portais,F,30-49,41
+E014,fundamental,baixa,rock,nenhum livro,às vezes,em casa,nenhum,TV aberta,M,30-49,40
+E015,superior,alta,sertanejo,1 a 4 livros,nunca,no país,academia,TV aberta,M,30-49,48
+E016,fundamental,média,MPB,5 ou mais,nunca,no exterior,academia,TV aberta,M,30-49,47
+E017,médio,baixa,MPB,1 a 4 livros,com frequência,em casa,nenhum,portais,F,30-49,33
+E018,fundamental,baixa,rock,nenhum livro,com frequência,no país,nenhum,TV aberta,M,50+,67
+E019,fundamental,baixa,rock,nenhum livro,nunca,em casa,nenhum,TV aberta,M,18-29,24
+E020,fundamental,baixa,sertanejo,nenhum livro,nunca,em casa,nenhum,TV aberta,F,30-49,37
+E021,fundamental,baixa,sertanejo,nenhum livro,nunca,em casa,nenhum,TV aberta,M,30-49,32
+E022,médio,baixa,rock,5 ou mais,às vezes,no país,futebol,portais,M,18-29,18
+E023,fundamental,baixa,rock,1 a 4 livros,nunca,em casa,nenhum,jornal impresso,M,30-49,32
+E024,pós-graduação,média,MPB,1 a 4 livros,às vezes,no exterior,futebol,jornal impresso,M,30-49,39
+E025,superior,alta,rock,1 a 4 livros,nunca,no país,academia,TV aberta,M,50+,67
+E026,médio,alta,MPB,5 ou mais,às vezes,em casa,futebol,TV aberta,M,30-49,38
+E027,fundamental,baixa,sertanejo,nenhum livro,nunca,em casa,nenhum,TV aberta,M,18-29,18
+E028,fundamental,baixa,MPB,1 a 4 livros,às vezes,em casa,nenhum,TV aberta,M,30-49,32
+E029,médio,média,sertanejo,nenhum livro,às vezes,no exterior,futebol,portais,F,50+,53
+E030,superior,alta,MPB,1 a 4 livros,nunca,no exterior,academia,TV aberta,F,30-49,41
+E031,fundamental,baixa,rock,1 a 4 livros,nunca,em casa,nenhum,TV aberta,M,30-49,31
+E032,fundamental,média,sertanejo,nenhum livro,nunca,no exterior,academia,TV aberta,F,30-49,32
+E033,médio,baixa,MPB,5 ou mais,às vezes,em casa,nenhum,portais,M,18-29,25
+E034,médio,baixa,MPB,5 ou mais,com frequência,em casa,nenhum,jornal impresso,M,30-49,39
+E035,superior,alta,MPB,5 ou mais,nunca,no exterior,futebol,portais,M,50+,79
+E036,superior,baixa,rock,1 a 4 livros,às vezes,em casa,nenhum,portais,F,30-49,42
+E037,pós-graduação,baixa,erudita,nenhum livro,às vezes,no país,futebol,TV aberta,F,30-49,46
+E038,médio,alta,sertanejo,nenhum livro,nunca,no exterior,golfe ou tênis,TV aberta,M,50+,79
+E039,médio,alta,MPB,1 a 4 livros,nunca,em casa,futebol,TV aberta,F,50+,50
+E040,médio,média,rock,1 a 4 livros,nunca,no país,academia,TV aberta,M,50+,63
+E041,médio,média,MPB,5 ou mais,às vezes,em casa,nenhum,TV aberta,F,50+,57
+E042,médio,alta,rock,nenhum livro,nunca,no exterior,academia,TV aberta,F,50+,50
+E043,fundamental,média,sertanejo,nenhum livro,nunca,em casa,academia,TV aberta,F,30-49,38
+E044,médio,baixa,erudita,5 ou mais,nunca,no país,academia,jornal impresso,F,30-49,49
+E045,pós-graduação,média,erudita,5 ou mais,com frequência,em casa,futebol,jornal impresso,F,50+,55
+E046,fundamental,baixa,MPB,1 a 4 livros,nunca,em casa,nenhum,portais,F,30-49,32
+E047,superior,alta,erudita,5 ou mais,às vezes,no exterior,futebol,jornal impresso,M,30-49,44
+E048,superior,baixa,MPB,5 ou mais,com frequência,em casa,nenhum,portais,M,18-29,18
+E049,fundamental,alta,sertanejo,nenhum livro,com frequência,no país,nenhum,TV aberta,F,30-49,35
+E050,superior,alta,MPB,nenhum livro,com frequência,no país,golfe ou tênis,jornal impresso,F,30-49,43
+E051,médio,alta,sertanejo,nenhum livro,nunca,no exterior,academia,TV aberta,F,50+,62
+E052,médio,baixa,MPB,1 a 4 livros,às vezes,em casa,nenhum,jornal impresso,M,18-29,26
+E053,superior,média,MPB,1 a 4 livros,às vezes,no país,futebol,TV aberta,F,18-29,22
+E054,superior,baixa,rock,5 ou mais,às vezes,em casa,nenhum,jornal impresso,M,50+,53
+E055,médio,baixa,MPB,5 ou mais,às vezes,no país,nenhum,portais,F,30-49,49
+E056,superior,média,sertanejo,1 a 4 livros,às vezes,no país,academia,portais,F,50+,52
+E057,médio,média,MPB,1 a 4 livros,às vezes,no país,academia,portais,F,50+,62
+E058,superior,alta,rock,5 ou mais,às vezes,no país,academia,jornal impresso,M,50+,73
+E059,superior,alta,rock,1 a 4 livros,às vezes,no exterior,academia,jornal impresso,F,30-49,46
+E060,fundamental,baixa,rock,nenhum livro,nunca,no exterior,nenhum,portais,M,50+,50
+E061,superior,média,erudita,5 ou mais,às vezes,em casa,futebol,jornal impresso,F,30-49,44
+E062,médio,baixa,rock,1 a 4 livros,com frequência,em casa,futebol,TV aberta,F,30-49,43
+E063,superior,média,sertanejo,1 a 4 livros,às vezes,no país,futebol,jornal impresso,F,50+,57
+E064,fundamental,média,sertanejo,nenhum livro,às vezes,em casa,futebol,portais,M,18-29,29
+E065,fundamental,baixa,sertanejo,nenhum livro,nunca,no país,academia,portais,M,30-49,36
+E066,médio,baixa,MPB,1 a 4 livros,com frequência,no país,nenhum,jornal impresso,F,18-29,26
+E067,superior,média,erudita,5 ou mais,às vezes,no país,golfe ou tênis,portais,F,30-49,42
+E068,superior,média,rock,5 ou mais,com frequência,no país,golfe ou tênis,portais,F,50+,54
+E069,fundamental,baixa,rock,nenhum livro,às vezes,no país,nenhum,TV aberta,M,18-29,19
+E070,fundamental,média,sertanejo,nenhum livro,nunca,no país,futebol,TV aberta,M,30-49,32
+E071,superior,alta,MPB,1 a 4 livros,com frequência,no exterior,futebol,jornal impresso,M,50+,58
+E072,fundamental,baixa,rock,5 ou mais,às vezes,em casa,nenhum,TV aberta,M,18-29,22
+E073,médio,média,rock,nenhum livro,nunca,em casa,futebol,TV aberta,M,30-49,47
+E074,médio,baixa,MPB,1 a 4 livros,às vezes,no país,golfe ou tênis,TV aberta,M,18-29,24
+E075,pós-graduação,alta,erudita,1 a 4 livros,com frequência,no país,academia,portais,M,30-49,49
+E076,médio,média,MPB,1 a 4 livros,às vezes,em casa,nenhum,portais,F,30-49,45
+E077,médio,média,sertanejo,nenhum livro,nunca,no exterior,academia,TV aberta,M,50+,50
+E078,médio,média,sertanejo,1 a 4 livros,nunca,em casa,futebol,TV aberta,F,30-49,36
+E079,médio,média,rock,1 a 4 livros,nunca,no exterior,futebol,jornal impresso,F,50+,57
+E080,pós-graduação,baixa,erudita,5 ou mais,com frequência,no exterior,futebol,portais,M,50+,54
+E081,fundamental,média,rock,nenhum livro,nunca,em casa,futebol,TV aberta,F,30-49,45
+E082,médio,baixa,MPB,1 a 4 livros,às vezes,no país,futebol,TV aberta,M,30-49,40
+E083,pós-graduação,média,erudita,5 ou mais,com frequência,no país,nenhum,jornal impresso,M,30-49,48
+E084,superior,média,sertanejo,1 a 4 livros,nunca,no país,futebol,jornal impresso,M,30-49,40
+E085,médio,média,sertanejo,1 a 4 livros,às vezes,em casa,academia,portais,F,50+,59
+E086,fundamental,baixa,MPB,1 a 4 livros,às vezes,em casa,nenhum,TV aberta,M,30-49,39
+E087,superior,alta,rock,1 a 4 livros,às vezes,no exterior,futebol,TV aberta,M,30-49,47
+E088,médio,média,sertanejo,1 a 4 livros,nunca,no país,futebol,portais,F,30-49,46
+E089,pós-graduação,alta,MPB,5 ou mais,com frequência,no país,futebol,portais,M,50+,59
+E090,pós-graduação,média,erudita,5 ou mais,com frequência,no país,nenhum,jornal impresso,F,50+,52
+E091,fundamental,baixa,rock,nenhum livro,às vezes,no país,nenhum,jornal impresso,F,50+,56
+E092,pós-graduação,média,erudita,nenhum livro,nunca,no país,academia,portais,F,50+,56
+E093,médio,média,rock,1 a 4 livros,nunca,no país,academia,TV aberta,F,50+,57
+E094,médio,alta,rock,1 a 4 livros,com frequência,no país,futebol,jornal impresso,M,50+,54
+E095,médio,média,sertanejo,1 a 4 livros,nunca,no exterior,academia,portais,M,50+,65
+E096,fundamental,alta,sertanejo,1 a 4 livros,às vezes,no exterior,academia,TV aberta,F,50+,55
+E097,fundamental,baixa,erudita,5 ou mais,às vezes,em casa,nenhum,jornal impresso,F,18-29,18
+E098,médio,média,sertanejo,1 a 4 livros,nunca,no exterior,golfe ou tênis,TV aberta,M,50+,67
+E099,médio,baixa,rock,1 a 4 livros,com frequência,em casa,nenhum,TV aberta,F,18-29,26
+E100,fundamental,baixa,erudita,1 a 4 livros,nunca,em casa,nenhum,portais,F,18-29,18
+E101,superior,média,MPB,1 a 4 livros,às vezes,no país,nenhum,portais,M,30-49,39
+E102,superior,baixa,rock,1 a 4 livros,com frequência,em casa,futebol,TV aberta,M,18-29,24
+E103,pós-graduação,baixa,erudita,5 ou mais,com frequência,no país,futebol,portais,M,50+,60
+E104,pós-graduação,alta,rock,5 ou mais,às vezes,no exterior,golfe ou tênis,portais,M,50+,72
+E105,fundamental,média,sertanejo,1 a 4 livros,nunca,em casa,academia,portais,F,18-29,23
+E106,fundamental,média,sertanejo,nenhum livro,nunca,no país,futebol,portais,F,50+,52
+E107,médio,média,MPB,1 a 4 livros,com frequência,em casa,futebol,portais,M,30-49,42
+E108,pós-graduação,média,erudita,5 ou mais,com frequência,em casa,nenhum,jornal impresso,M,50+,63
+E109,superior,alta,erudita,5 ou mais,com frequência,no país,futebol,portais,F,18-29,27
+E110,médio,média,MPB,1 a 4 livros,nunca,no país,futebol,TV aberta,M,18-29,23
+E111,superior,alta,MPB,1 a 4 livros,às vezes,no exterior,golfe ou tênis,portais,F,50+,56
+E112,médio,média,sertanejo,1 a 4 livros,às vezes,no país,golfe ou tênis,TV aberta,F,30-49,48
+E113,médio,baixa,MPB,nenhum livro,nunca,em casa,nenhum,TV aberta,F,30-49,30
+E114,superior,baixa,MPB,1 a 4 livros,às vezes,em casa,nenhum,portais,F,18-29,22
+E115,superior,média,rock,1 a 4 livros,nunca,no país,futebol,portais,F,30-49,49
+E116,médio,baixa,sertanejo,1 a 4 livros,nunca,em casa,nenhum,TV aberta,F,50+,52
+E117,superior,média,rock,1 a 4 livros,com frequência,em casa,nenhum,portais,M,18-29,28
+E118,fundamental,baixa,sertanejo,nenhum livro,nunca,no país,futebol,TV aberta,F,50+,50
+E119,pós-graduação,média,erudita,1 a 4 livros,às vezes,no país,academia,jornal impresso,M,30-49,46
+E120,médio,baixa,sertanejo,1 a 4 livros,com frequência,em casa,futebol,portais,M,50+,73
+E121,médio,baixa,rock,5 ou mais,às vezes,no país,academia,portais,M,30-49,48
+E122,superior,baixa,erudita,5 ou mais,com frequência,em casa,nenhum,jornal impresso,F,18-29,28
+E123,superior,média,MPB,1 a 4 livros,às vezes,em casa,nenhum,portais,M,50+,53
+E124,fundamental,baixa,sertanejo,nenhum livro,nunca,em casa,nenhum,TV aberta,F,30-49,33
+E125,fundamental,baixa,sertanejo,nenhum livro,nunca,em casa,futebol,TV aberta,M,30-49,37
+E126,superior,média,MPB,5 ou mais,com frequência,no país,futebol,jornal impresso,M,50+,54
+E127,fundamental,média,sertanejo,nenhum livro,nunca,em casa,academia,TV aberta,F,30-49,30
+E128,médio,alta,sertanejo,nenhum livro,nunca,no exterior,golfe ou tênis,portais,M,30-49,40
+E129,fundamental,baixa,rock,nenhum livro,às vezes,em casa,nenhum,TV aberta,M,30-49,47
+E130,superior,média,MPB,5 ou mais,com frequência,no exterior,academia,portais,F,30-49,44
+E131,médio,média,rock,5 ou mais,nunca,em casa,futebol,TV aberta,M,30-49,31
+E132,superior,alta,sertanejo,1 a 4 livros,às vezes,no exterior,golfe ou tênis,TV aberta,F,50+,64
+E133,médio,média,sertanejo,1 a 4 livros,às vezes,no país,academia,TV aberta,F,30-49,31
+E134,fundamental,baixa,sertanejo,nenhum livro,nunca,em casa,futebol,TV aberta,M,18-29,20
+E135,pós-graduação,alta,erudita,1 a 4 livros,com frequência,no exterior,golfe ou tênis,jornal impresso,M,30-49,48
+E136,superior,média,erudita,5 ou mais,com frequência,no país,nenhum,jornal impresso,M,30-49,41
+E137,médio,média,rock,nenhum livro,às vezes,no país,academia,TV aberta,F,30-49,44
+E138,médio,média,MPB,nenhum livro,nunca,no exterior,futebol,portais,F,50+,59
+E139,médio,alta,MPB,nenhum livro,nunca,no país,academia,portais,M,30-49,44
+E140,superior,baixa,sertanejo,1 a 4 livros,nunca,em casa,nenhum,TV aberta,F,30-49,42
+E141,pós-graduação,alta,MPB,5 ou mais,nunca,no exterior,academia,jornal impresso,F,50+,62
+E142,médio,alta,MPB,nenhum livro,nunca,em casa,academia,TV aberta,M,30-49,34
+E143,superior,média,MPB,1 a 4 livros,às vezes,no país,academia,jornal impresso,M,30-49,46
+E144,médio,média,sertanejo,nenhum livro,nunca,no país,futebol,TV aberta,M,30-49,33
+E145,médio,baixa,MPB,1 a 4 livros,com frequência,em casa,nenhum,portais,M,30-49,46
+E146,médio,baixa,rock,1 a 4 livros,com frequência,em casa,nenhum,TV aberta,M,30-49,33
+E147,pós-graduação,alta,erudita,5 ou mais,com frequência,no país,futebol,jornal impresso,M,50+,51
+E148,superior,média,sertanejo,nenhum livro,nunca,no país,futebol,portais,M,30-49,31
+E149,superior,baixa,erudita,5 ou mais,com frequência,no país,academia,jornal impresso,M,50+,52
+E150,médio,média,rock,nenhum livro,às vezes,no país,nenhum,portais,M,30-49,37
+E151,médio,média,sertanejo,nenhum livro,nunca,em casa,futebol,TV aberta,M,30-49,48
+E152,superior,média,sertanejo,nenhum livro,às vezes,em casa,futebol,TV aberta,F,30-49,42
+E153,fundamental,alta,sertanejo,nenhum livro,nunca,no país,futebol,TV aberta,M,30-49,38
+E154,superior,alta,sertanejo,nenhum livro,nunca,no país,academia,TV aberta,M,50+,62
+E155,médio,média,MPB,5 ou mais,às vezes,em casa,nenhum,portais,F,30-49,46
+E156,médio,baixa,MPB,nenhum livro,nunca,em casa,academia,portais,M,30-49,37
+E157,fundamental,baixa,rock,nenhum livro,nunca,em casa,nenhum,TV aberta,F,30-49,44
+E158,superior,média,MPB,5 ou mais,às vezes,em casa,futebol,portais,F,18-29,29
+E159,pós-graduação,alta,rock,1 a 4 livros,nunca,no exterior,golfe ou tênis,portais,F,50+,65
+E160,fundamental,média,sertanejo,nenhum livro,nunca,em casa,futebol,TV aberta,F,30-49,44
+E161,fundamental,baixa,rock,1 a 4 livros,nunca,em casa,nenhum,TV aberta,F,18-29,26
+E162,superior,alta,MPB,1 a 4 livros,às vezes,no país,academia,portais,F,30-49,41
+E163,superior,alta,MPB,1 a 4 livros,às vezes,no país,golfe ou tênis,portais,M,50+,58
+E164,fundamental,baixa,rock,nenhum livro,às vezes,em casa,nenhum,portais,F,30-49,44
+E165,superior,média,erudita,1 a 4 livros,nunca,no país,futebol,portais,F,50+,59
+E166,médio,média,sertanejo,nenhum livro,nunca,no país,golfe ou tênis,TV aberta,M,30-49,43
+E167,fundamental,baixa,sertanejo,nenhum livro,nunca,no país,futebol,TV aberta,M,50+,52
+E168,superior,média,MPB,1 a 4 livros,com frequência,no país,academia,jornal impresso,F,30-49,47
+E169,superior,média,rock,5 ou mais,com frequência,em casa,nenhum,portais,F,30-49,47
+E170,médio,alta,sertanejo,nenhum livro,nunca,no exterior,golfe ou tênis,TV aberta,M,50+,65
+E171,superior,baixa,MPB,1 a 4 livros,às vezes,em casa,nenhum,jornal impresso,F,30-49,35
+E172,superior,baixa,erudita,5 ou mais,com frequência,no exterior,golfe ou tênis,jornal impresso,F,50+,73
+E173,médio,baixa,MPB,5 ou mais,às vezes,em casa,nenhum,portais,M,30-49,36
+E174,médio,média,sertanejo,nenhum livro,nunca,no exterior,nenhum,TV aberta,M,30-49,32
+E175,fundamental,baixa,sertanejo,nenhum livro,nunca,no país,nenhum,portais,F,50+,51
+E176,fundamental,baixa,sertanejo,nenhum livro,nunca,no país,futebol,TV aberta,M,30-49,35
+E177,pós-graduação,média,erudita,5 ou mais,com frequência,no país,futebol,jornal impresso,M,30-49,41
+E178,fundamental,baixa,MPB,nenhum livro,nunca,no país,futebol,jornal impresso,F,18-29,18
+E179,pós-graduação,baixa,erudita,5 ou mais,às vezes,em casa,nenhum,jornal impresso,F,50+,51
+E180,médio,média,sertanejo,1 a 4 livros,nunca,no país,academia,portais,F,50+,57
+E181,superior,média,rock,5 ou mais,nunca,no país,academia,TV aberta,M,30-49,49
+E182,fundamental,alta,rock,nenhum livro,nunca,no país,academia,portais,F,50+,60
+E183,superior,alta,MPB,5 ou mais,às vezes,no exterior,golfe ou tênis,portais,F,50+,71
+E184,superior,baixa,MPB,1 a 4 livros,às vezes,em casa,nenhum,jornal impresso,F,30-49,37
+E185,superior,alta,rock,1 a 4 livros,nunca,no exterior,academia,TV aberta,M,50+,60
+E186,pós-graduação,baixa,erudita,5 ou mais,com frequência,em casa,nenhum,TV aberta,M,30-49,32
+E187,pós-graduação,alta,erudita,5 ou mais,às vezes,no país,academia,portais,F,50+,50
+E188,superior,alta,rock,1 a 4 livros,nunca,no exterior,academia,portais,M,50+,68
+E189,pós-graduação,média,rock,nenhum livro,às vezes,no país,golfe ou tênis,portais,M,50+,55
+E190,médio,média,rock,1 a 4 livros,nunca,em casa,nenhum,TV aberta,F,18-29,28
+E191,fundamental,baixa,sertanejo,nenhum livro,nunca,em casa,futebol,TV aberta,M,30-49,37
+E192,superior,alta,sertanejo,nenhum livro,às vezes,no exterior,golfe ou tênis,TV aberta,F,50+,54
+E193,superior,alta,rock,5 ou mais,nunca,no exterior,golfe ou tênis,portais,M,30-49,49
+E194,médio,média,sertanejo,1 a 4 livros,às vezes,no país,futebol,TV aberta,F,50+,50
+E195,fundamental,alta,rock,1 a 4 livros,às vezes,no exterior,academia,portais,M,50+,51
+E196,médio,alta,sertanejo,nenhum livro,nunca,no país,golfe ou tênis,portais,M,30-49,41
+E197,pós-graduação,alta,erudita,5 ou mais,às vezes,no exterior,academia,jornal impresso,M,30-49,40
+E198,superior,média,MPB,5 ou mais,com frequência,no país,futebol,jornal impresso,M,50+,68
+E199,fundamental,média,sertanejo,1 a 4 livros,nunca,no exterior,golfe ou tênis,TV aberta,M,30-49,32
+E200,pós-graduação,média,MPB,5 ou mais,com frequência,no exterior,academia,portais,F,50+,61
+E201,fundamental,média,sertanejo,nenhum livro,nunca,em casa,futebol,TV aberta,F,30-49,44
+E202,superior,alta,MPB,1 a 4 livros,nunca,no exterior,academia,TV aberta,F,50+,65
+E203,pós-graduação,média,MPB,1 a 4 livros,às vezes,em casa,futebol,portais,M,30-49,32
+E204,médio,alta,rock,nenhum livro,com frequência,no exterior,academia,jornal impresso,M,50+,52
+E205,pós-graduação,alta,erudita,5 ou mais,com frequência,no país,futebol,jornal impresso,F,50+,56
+E206,superior,alta,rock,1 a 4 livros,às vezes,no país,golfe ou tênis,jornal impresso,F,50+,71
+E207,médio,baixa,MPB,1 a 4 livros,nunca,em casa,nenhum,portais,M,18-29,26
+E208,fundamental,baixa,sertanejo,nenhum livro,nunca,em casa,nenhum,TV aberta,F,18-29,18
+E209,médio,alta,sertanejo,5 ou mais,às vezes,no exterior,academia,jornal impresso,M,50+,67
+E210,médio,baixa,rock,5 ou mais,às vezes,em casa,nenhum,TV aberta,M,30-49,45
+E211,médio,alta,rock,1 a 4 livros,com frequência,no exterior,academia,TV aberta,F,50+,50
+E212,pós-graduação,média,erudita,5 ou mais,com frequência,no país,golfe ou tênis,portais,M,30-49,43
+E213,fundamental,baixa,sertanejo,nenhum livro,às vezes,em casa,nenhum,portais,F,30-49,35
+E214,fundamental,média,sertanejo,nenhum livro,nunca,no país,futebol,TV aberta,F,30-49,33
+E215,médio,média,sertanejo,1 a 4 livros,às vezes,no país,futebol,portais,F,50+,57
+E216,pós-graduação,baixa,rock,nenhum livro,nunca,no país,futebol,TV aberta,F,30-49,31
+E217,superior,baixa,erudita,1 a 4 livros,às vezes,em casa,futebol,portais,F,30-49,39
+E218,médio,alta,sertanejo,nenhum livro,nunca,no país,golfe ou tênis,TV aberta,F,30-49,48
+E219,médio,média,rock,1 a 4 livros,nunca,em casa,nenhum,TV aberta,M,18-29,25
+E220,médio,baixa,sertanejo,nenhum livro,nunca,em casa,golfe ou tênis,TV aberta,F,30-49,42
+E221,superior,média,MPB,1 a 4 livros,com frequência,no país,nenhum,portais,F,30-49,41
+E222,fundamental,média,sertanejo,nenhum livro,nunca,no país,academia,TV aberta,M,30-49,37
+E223,fundamental,baixa,sertanejo,nenhum livro,nunca,em casa,academia,TV aberta,M,30-49,44
+E224,superior,média,MPB,1 a 4 livros,às vezes,no país,academia,portais,M,30-49,34
+E225,superior,baixa,MPB,1 a 4 livros,às vezes,em casa,nenhum,portais,M,30-49,38
+E226,médio,alta,sertanejo,1 a 4 livros,nunca,no país,academia,TV aberta,M,50+,61
+E227,médio,baixa,sertanejo,1 a 4 livros,nunca,em casa,futebol,TV aberta,M,30-49,45
+E228,superior,média,sertanejo,nenhum livro,nunca,no país,futebol,portais,M,50+,55
+E229,fundamental,média,sertanejo,nenhum livro,nunca,em casa,academia,TV aberta,M,18-29,28
+E230,médio,baixa,rock,1 a 4 livros,às vezes,em casa,nenhum,portais,F,18-29,19
+E231,fundamental,média,rock,nenhum livro,nunca,no país,academia,TV aberta,F,50+,53
+E232,médio,média,rock,1 a 4 livros,nunca,no exterior,academia,TV aberta,F,30-49,47
+E233,superior,média,MPB,5 ou mais,às vezes,no exterior,futebol,jornal impresso,F,50+,69
+E234,superior,alta,MPB,1 a 4 livros,nunca,no exterior,academia,TV aberta,M,50+,59
+E235,pós-graduação,alta,erudita,5 ou mais,com frequência,no exterior,golfe ou tênis,jornal impresso,M,50+,51
+E236,fundamental,média,sertanejo,nenhum livro,nunca,no país,futebol,TV aberta,F,30-49,46
+E237,médio,alta,MPB,nenhum livro,às vezes,no exterior,golfe ou tênis,TV aberta,M,50+,50
+E238,médio,média,sertanejo,nenhum livro,nunca,no exterior,golfe ou tênis,TV aberta,F,30-49,37
+E239,superior,baixa,erudita,5 ou mais,com frequência,em casa,futebol,jornal impresso,M,50+,64
+E240,fundamental,baixa,rock,nenhum livro,nunca,em casa,nenhum,TV aberta,M,30-49,37

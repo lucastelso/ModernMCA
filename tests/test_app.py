@@ -197,3 +197,55 @@ def test_ajuda_e_guia(qtbot):
     visiveis = [guia.lista.item(i).text() for i in range(guia.lista.count()) if not guia.lista.item(i).isHidden()]
     assert visiveis and all(isinstance(v, str) for v in visiveis)
     assert "Referência" in html_ajuda("chi2")
+
+
+def test_seletor_de_inercia_na_barra(janela):
+    """Barra principal: Bruta | Benzécri | Greenacre, em sincronia com o painel Análise e com o rótulo dos eixos."""
+    acoes = janela.acoes_inercia
+    assert set(acoes) == {"none", "benzecri", "greenacre"}
+    assert acoes["greenacre"].isChecked()
+    for valor in ("none", "benzecri", "greenacre"):
+        acoes[valor].trigger()
+        assert janela.projeto.dados["analise"]["correcao"] == valor
+        assert janela.painel_analise.correcao.currentData() == valor
+        assert janela.timer.isActive()  # o recálculo foi agendado
+        janela.recalcular()
+        janela.esperar()
+        janela.esperar()
+        assert janela.analise.modelo.correction_effective_ == valor
+    janela.painel_analise.correcao.setCurrentIndex(janela.painel_analise.correcao.findData("benzecri"))
+    assert acoes["benzecri"].isChecked()
+
+
+def test_cabecalhos_traduzidos():
+    from modernmca.app.comum import cabecalho
+
+    definir_idioma("en")
+    assert cabecalho("massa") == "Mass"
+    assert cabecalho("Contr 2") == "Ctr 2"
+    assert cabecalho("v.teste 1") == "Test value 1"
+    assert cabecalho("pct_esperadas_menor_5") == "% expected < 5"
+    assert cabecalho("Renda_alta") == "Renda_alta"  # dados do usuário ficam como estão
+    definir_idioma("pt_BR")
+    assert cabecalho("massa") == "Massa"
+    assert cabecalho("p_permutacao_3") == "p perm. eixo 3"
+
+
+def test_abrir_exemplo(qtbot, tmp_path):
+    from modernmca.app.janela import JanelaPrincipal
+
+    definir_idioma("en")
+    j = JanelaPrincipal()
+    j.confirmar_ao_fechar = False
+    qtbot.addWidget(j)
+    j.projeto.dados["figuras"]["ajustar_rotulos"] = False
+    caminho = j.abrir_exemplo(tmp_path)
+    assert caminho.name == "cultural_survey.acm.json" and (tmp_path / "cultural_survey.csv").exists()
+    j.projeto.dados["figuras"]["ajustar_rotulos"] = False
+    j.recalcular()
+    j.esperar()
+    j.esperar()
+    assert j.analise.modelo.n_variables_ == 8
+    assert j.analise.classes.nunique() == 4
+    assert j.analise.nome_classe(3) == "Cultural pole"
+    j.esperar()

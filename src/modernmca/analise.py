@@ -339,6 +339,8 @@ class Analise:
         if tipo == "autovalores":
             return viz_auto.grafico_autovalores(self.modelo, **comum)
         if tipo == "associacoes":
+            if self.associacoes is None or not len(self.associacoes):
+                raise ErroACM("erro.sem_associacoes")
             nomes = {v: e.get("nome") for v, e in self.cfg["variaveis"].items() if e.get("nome")}
             return viz_assoc.mapa_associacoes(self.associacoes, nomes, **comum)
         raise ErroACM("erro.tipo_figura", tipo=tipo)
