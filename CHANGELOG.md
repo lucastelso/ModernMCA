@@ -4,6 +4,36 @@ All notable changes to ModernMCA (em português: [CHANGELOG.pt-BR.md](CHANGELOG.
 [Keep a Changelog](https://keepachangelog.com/) and the project uses [semantic versioning](https://semver.org/). Every
 version has a section in both files; the GitHub release notes are built from the two.
 
+## [0.2.0] - 2026-12-21
+
+Faster tests, a lighter app, a copyleft license and a new address: <https://github.com/lucastelso/ModernMCA>.
+
+### Changed
+
+- **License: GNU AGPL v3 or later** (it was MIT). ModernMCA stays free software, and any version that is distributed,
+  or offered to users over a network, must keep this license and come with its complete source code. Version 0.1.0
+  remains under the MIT License. The About window shows the license and a link to the source code.
+- **Repository renamed** to `lucastelso/ModernMCA` (the old address redirects).
+- **Python 3.12 or newer** (the packages ship Python 3.14); NumPy ≥ 2.0 and pandas ≥ 2.2.2. Tested on Python 3.12,
+  3.14 and 3.15, and with the oldest supported versions of the dependencies.
+- Dragging a label no longer moves the other labels: the automatic layout is computed for all labels, and a dragged
+  label stays exactly where it was dropped, also in the exported figures.
+
+### Performance
+
+- **Permutation tests about 20 times faster** (24.6 s → 1.1 s for the 55 pairs of the fictitious example, with 10,000
+  permutations): the χ² of all permuted tables is computed at once, with the same floating-point operations as SciPy,
+  and the permutations are shared by all pairs. The p-values are identical to those of version 0.1.0.
+- Redrawing a figure after dragging a label or changing a colour is instant (about 6 s → 0.15 s): the label layout is
+  kept in a cache.
+- The window opens in half the time: SciPy and adjustText are loaded in the background, at the first computation.
+
+### Packages
+
+- Smaller installation (381 MB → 291 MB on Linux): the GTK libraries, Qt plugins the app does not use, the Qt
+  translations of other languages and the Python part of Plotly are left out; `.deb` and `.rpm` use xz compression.
+- The interface is also tested in a virtual X11 display, on clean Ubuntu, Debian and Fedora installations.
+
 ## [0.1.0] - 2026-12-21
 
 First release of the desktop app.
