@@ -299,6 +299,19 @@ def disjuntiva_para_variaveis(df01: pd.DataFrame, grupos: Mapping[str, Mapping[s
     return pd.DataFrame(dados, index=df01.index).astype(object).where(lambda d: d.notna(), np.nan)
 
 
+def papel_sugerido(coluna: pd.Series, max_categorias: int = 15) -> str:
+    """Papel inicial de uma coluna: 'numerica' (números com mais de `max_categorias` valores distintos),
+    'ignorada' (um valor distinto por linha, como um código) ou 'ativa'."""
+    validos = coluna.dropna()
+    distintos = validos.nunique()
+    numeros = pd.to_numeric(validos.astype(str).str.replace(",", ".", regex=False), errors="coerce")
+    if len(validos) and numeros.notna().all() and distintos > max_categorias:
+        return "numerica"
+    if len(validos) > 2 and distintos == len(coluna):
+        return "ignorada"
+    return "ativa"
+
+
 # ------------------------------------------------------------------------------------------------ carga
 @dataclass
 class Leitura:

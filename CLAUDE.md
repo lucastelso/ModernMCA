@@ -33,8 +33,17 @@ O plano completo está em `docs/plano_app.md` (fases 1 a 5). As fases são feita
 - `src/modernmca/viz/`: figuras (matplotlib sem pyplot, dentro de `estilo.contexto`) e mapa interativo (Plotly);
 - `src/modernmca/projeto.py` (arquivo `.acm.json`), `analise.py` (executa um projeto: usada pela CLI e pela
   interface), `exportar.py` ("Exportar tudo"), `cli.py` (`modernmca gerar`, `modernmca --selftest`);
+- `src/modernmca/app/`: interface PySide6 (`modernmca-gui`): `janela.py` (janela, recálculo com atraso de 300 ms em
+  QThreadPool de uma thread só, porque o matplotlib não é seguro entre threads), `paineis.py`, `painel_testes.py`,
+  `assistente.py` (importação), `canvas.py` (rótulos arrastáveis), `comum.py` (botão "?", guia, tabelas);
+- `src/modernmca/ajuda/`: textos do botão "?" (`pt_BR.py`, `en.py`, mesmas chaves). Toda coluna de tabela, medida,
+  parâmetro e teste exibido precisa de verbete nos dois idiomas (`tests/test_ajuda.py`). Os textos são próprios e
+  gerais: não copiar frases nem exemplos do dossiê;
 - `src/modernmca/i18n/`: catálogos; `tests/`: públicos com dados sintéticos e `test_ouro.py` com as fixtures
   privadas (inclui `tests/dados_privados/dissertacao.acm.json`, o projeto de ouro); `legado/`: versões de jun. 2026.
+
+Testes da interface: `pytest-qt` em modo offscreen (`QT_QPA_PLATFORM=offscreen`); nas janelas criadas em teste,
+`confirmar_ao_fechar = False` (senão o diálogo "Salvar alterações?" trava o pytest).
 
 O ajuste automático dos rótulos (adjustText) usa 3000 iterações até 40 rótulos, como nas figuras da dissertação, e
 menos acima disso (`viz/rotulos.limite_iteracoes`), para não travar com nuvens grandes.

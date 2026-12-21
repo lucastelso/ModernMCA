@@ -1,0 +1,470 @@
+"""Janela principal: painéis à esquerda, figuras (abas) à direita e tabelas embaixo."""
+from __future__ import annotations
+
+import copy
+from pathlib import Path
+
+from PySide6.QtCore import QLocale, QSettings, Qt, QThreadPool, QTimer
+from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QLabel,
+                               QMainWindow, QMessageBox, QProgressBar, QScrollArea, QSplitter, QTabWidget, QVBoxLayout)
+
+from .. import __version__
+from ..analise import Analise
+from ..core import entradas
+from ..core.avisos import ErroACM
+from ..exportar import exportar_tudo
+from ..i18n import definir_idioma, idioma_de, tr
+from ..projeto import EXTENSAO, Projeto
+from .assistente import AssistenteImportacao
+from .canvas import CanvasFigura
+from .comum import GuiaMedidas, Ponte, Tarefa, tabela_pandas
+from .paineis import PainelAnalise, PainelCategorias, PainelClassificacao, PainelSuplementares, PainelVariaveis
+from .painel_testes import PainelTestes
+
+ATRASO_MS = 300
+FIGURAS_CONHECIDAS = {"nuvem_categorias", "nuvem_categorias_ativas", "nuvem_individuos", "individuos_suplementares",
+                      "dendrograma", "saltos", "autovalores", "associacoes"}
+
+
+class DialogoPreferencias(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("ui.pref.titulo"))
+        form = QFormLayout(self)
+        self.idioma = QComboBox()
+        self.idioma.addItem(tr("ui.pref.sistema"), "")
+        self.idioma.addItem("Português", "pt_BR")
+        self.idioma.addItem("English", "en")
+        atual = QSettings().value("idioma", "")
+        self.idioma.setCurrentIndex(max(self.idioma.findData(atual), 0))
+        form.addRow(tr("ui.pref.idioma"), self.idioma)
+        botoes = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        botoes.accepted.connect(self.accept)
+        botoes.rejected.connect(self.reject)
+        form.addRow(botoes)
+
+
+def idioma_inicial() -> str:
+    """Idioma salvo nas Preferências ou, se não houver, o do sistema (pt* → português; demais → inglês)."""
+    salvo = QSettings().value("idioma", "")
+    return idioma_de(salvo) if salvo else idioma_de(QLocale.system().name())
+
+
+class JanelaPrincipal(QMainWindow):
+    def __init__(self, projeto: Projeto | None = None, leitura=None):
+        super().__init__()
+        self.projeto = projeto or Projeto()
+        self.leitura = leitura
+        self.analise: Analise | None = None
+        self.geracao = 0
+        self.modificado = False
+        self.confirmar_ao_fechar = True
+        self.especs: list[dict] = []
+        self._pontes: set = set()
+        self.pool = QThreadPool(self)
+        self.pool.setMaxThreadCount(1)  # figuras e cálculos em série: o matplotlib não é seguro entre threads
+        self.timer = QTimer(self)
+        self.timer.setSingleShot(True)
+        self.timer.setInterval(ATRASO_MS)
+        self.timer.timeout.connect(self.recalcular)
+        self.setWindowTitle("ModernMCA")
+        self.resize(1440, 900)
+        self.setAcceptDrops(True)
+
+        self.painel_variaveis = PainelVariaveis(self)
+        self.painel_categorias = PainelCategorias(self)
+        self.painel_analise = PainelAnalise(self)
+        self.painel_classificacao = PainelClassificacao(self)
+        self.painel_suplementares = PainelSuplementares(self)
+        self.painel_testes = PainelTestes(self)
+        self.abas_paineis = QTabWidget()
+        for painel, chave in ((self.painel_variaveis, "ui.painel.variaveis"),
+                              (self.painel_categorias, "ui.painel.categorias"),
+                              (self.painel_analise, "ui.painel.analise"),
+                              (self.painel_classificacao, "ui.painel.classificacao"),
+                              (self.painel_suplementares, "ui.painel.suplementares"),
+                              (self.painel_testes, "ui.painel.testes")):
+            area = QScrollArea()
+            area.setWidgetResizable(True)
+            area.setWidget(painel)
+            self.abas_paineis.addTab(area, tr(chave))
+        self.painel_variaveis.alterado.connect(lambda: self.mudou(recarregar=True))
+        for p in (self.painel_categorias, self.painel_analise, self.painel_classificacao, self.painel_suplementares):
+            p.alterado.connect(self.mudou)
+        self.painel_testes.resultados_mudaram.connect(self.atualizar_tabelas)
+
+        self.abas_figuras = QTabWidget()
+        self.abas_figuras.currentChanged.connect(lambda _: self.renderizar_atual())
+        self.abas_tabelas = QTabWidget()
+        direita = QSplitter(Qt.Vertical)
+        direita.addWidget(self.abas_figuras)
+        direita.addWidget(self.abas_tabelas)
+        direita.setSizes([620, 280])
+        principal = QSplitter(Qt.Horizontal)
+        principal.addWidget(self.abas_paineis)
+        principal.addWidget(direita)
+        principal.setSizes([520, 920])
+        self.setCentralWidget(principal)
+
+        self.progresso = QProgressBar()
+        self.progresso.setMaximumWidth(260)
+        self.progresso.hide()
+        self.situacao = QLabel(tr("ui.situacao.inicio"))
+        self.statusBar().addWidget(self.situacao, 1)
+        self.statusBar().addPermanentWidget(self.progresso)
+        self._menus()
+        if self.projeto.dados["dados"].get("caminho"):
+            self.carregar_projeto_atual()
+
+    # ------------------------------------------------------------------ menus
+    def _menus(self):
+        arquivo = self.menuBar().addMenu(tr("ui.menu.arquivo"))
+        for chave, atalho, funcao in (("ui.acao.abrir_dados", QKeySequence.Open, self.abrir_dados),
+                                      ("ui.acao.abrir_projeto", "Ctrl+Shift+O", self.abrir_projeto),
+                                      ("ui.acao.salvar", QKeySequence.Save, self.salvar_projeto),
+                                      ("ui.acao.salvar_como", QKeySequence.SaveAs, self.salvar_como),
+                                      ("ui.acao.exportar", "Ctrl+E", self.exportar),
+                                      (None, None, None),
+                                      ("ui.acao.preferencias", QKeySequence.Preferences, self.preferencias),
+                                      ("ui.acao.sair", QKeySequence.Quit, self.close)):
+            if chave is None:
+                arquivo.addSeparator()
+                continue
+            acao = QAction(tr(chave), self)
+            acao.setShortcut(atalho)
+            acao.triggered.connect(lambda _=False, f=funcao: f())
+            arquivo.addAction(acao)
+        ajuda = self.menuBar().addMenu(tr("ui.menu.ajuda"))
+        guia = QAction(tr("ui.acao.guia"), self)
+        guia.setShortcut(QKeySequence.HelpContents)
+        guia.triggered.connect(self.guia)
+        ajuda.addAction(guia)
+        sobre = QAction(tr("ui.acao.sobre"), self)
+        sobre.triggered.connect(lambda: QMessageBox.about(self, "ModernMCA", tr("ui.sobre", versao=__version__)))
+        ajuda.addAction(sobre)
+
+    # ------------------------------------------------------------------ tarefas
+    def rodar(self, funcao, concluir, mensagem: str = "", falhar=None):
+        """Roda `funcao(progresso)` em segundo plano, com a barra de progresso."""
+        self.progresso.setRange(0, 0)
+        self.progresso.show()
+        if mensagem:
+            self.situacao.setText(mensagem)
+        tarefa = Tarefa(funcao)
+
+        def fim(resultado):
+            self._pontes.discard(ponte)
+            self.progresso.hide()
+            if mensagem and self.situacao.text() == mensagem:
+                self.situacao.setText(tr("ui.situacao.concluido"))
+            concluir(resultado)
+
+        def erro(texto):
+            self._pontes.discard(ponte)
+            self.progresso.hide()
+            (falhar or self.mostrar_erro)(texto)
+
+        def andamento(_etapa, feito, total):
+            if total:
+                self.progresso.setRange(0, total)
+                self.progresso.setValue(feito)
+
+        ponte = Ponte(fim, erro, andamento)
+        self._pontes.add(ponte)
+        tarefa.sinais.concluida.connect(ponte.concluida)
+        tarefa.sinais.falhou.connect(ponte.falhou)
+        tarefa.sinais.progresso.connect(ponte.progresso)
+        self.pool.start(tarefa)
+
+    def mostrar_erro(self, texto: str):
+        self.situacao.setText(f"<span style='color:#a00'>{texto.splitlines()[0]}</span>")
+        self.situacao.setToolTip(texto)
+
+    def mostrar_avisos(self, avisos):
+        avisos = list(avisos)
+        if avisos:
+            self.situacao.setText(tr("ui.situacao.avisos", n=len(avisos), primeiro=str(avisos[0])))
+            self.situacao.setToolTip("\n".join(str(a) for a in avisos))
+
+    def esperar(self, ms: int = 60_000) -> bool:
+        """Espera as tarefas em andamento (usado nos testes e antes de fechar)."""
+        ok = self.pool.waitForDone(ms)
+        QApplication.processEvents()
+        return ok
+
+    # ------------------------------------------------------------------ dados e projeto
+    def abrir_dados(self, caminho=None, configuracao: dict | None = None):
+        if caminho is None:
+            caminho, _ = QFileDialog.getOpenFileName(self, tr("ui.acao.abrir_dados"), "", tr("ui.filtro_dados"))
+            if not caminho:
+                return
+        if configuracao is None:
+            assistente = AssistenteImportacao(caminho, self)
+            if assistente.exec() != QDialog.Accepted:
+                return
+            configuracao, leitura = assistente.configuracao(), assistente.leitura
+        else:
+            leitura = None
+        projeto = Projeto()
+        projeto.definir_dados(caminho)
+        projeto.dados["dados"].update(configuracao)
+        self.projeto = projeto
+        self.leitura = leitura
+        self.carregar_projeto_atual(sugerir_papeis=True)
+
+    def abrir_projeto(self, caminho=None):
+        if caminho is None:
+            caminho, _ = QFileDialog.getOpenFileName(self, tr("ui.acao.abrir_projeto"), "",
+                                                     tr("ui.filtro_projeto"))
+            if not caminho:
+                return
+        try:
+            self.projeto = Projeto.carregar(caminho)
+        except (ErroACM, OSError, ValueError) as e:
+            QMessageBox.warning(self, "ModernMCA", str(e))
+            return
+        self.leitura = None
+        self.carregar_projeto_atual()
+        self.mostrar_avisos(self.projeto.avisos)
+
+    def carregar_projeto_atual(self, sugerir_papeis: bool = False):
+        d = self.projeto.dados["dados"]
+        if self.leitura is None:
+            try:
+                self.leitura = entradas.carregar(self.projeto.caminho_dados(), formato=d["formato"],
+                                                 coluna_id=d["coluna_id"], separador=d["separador"],
+                                                 posicao=d["posicao"], planilha=d["planilha"],
+                                                 agrupamento=d["agrupamento"])
+            except (ErroACM, OSError) as e:
+                self.mostrar_erro(str(e))
+                return
+        if sugerir_papeis:
+            for var in self.leitura.variaveis.columns:
+                papel = entradas.papel_sugerido(self.leitura.variaveis[var])
+                if papel != "ativa":
+                    self.projeto.dados["variaveis"].setdefault(var, {}).setdefault("papel", papel)
+        self.setWindowTitle(f"ModernMCA — {Path(self.projeto.caminho or self.projeto.caminho_dados()).name}")
+        self.carregar_paineis()
+        self.modificado = False
+        self.recalcular()
+
+    def carregar_paineis(self):
+        for p in (self.painel_variaveis, self.painel_categorias, self.painel_analise, self.painel_classificacao,
+                  self.painel_suplementares):
+            p.carregar()
+
+    def mudou(self, recarregar: bool = False):
+        self.modificado = True
+        if recarregar:
+            self.painel_categorias.carregar()
+            self.painel_analise.carregar()
+            self.painel_suplementares.carregar()
+        self.timer.start()
+
+    def salvar_projeto(self) -> bool:
+        if self.projeto.caminho is None:
+            return self.salvar_como()
+        self.projeto.salvar()
+        self.modificado = False
+        self.situacao.setText(tr("ui.situacao.salvo", arquivo=str(self.projeto.caminho)))
+        return True
+
+    def salvar_como(self, caminho=None) -> bool:
+        if caminho is None:
+            caminho, _ = QFileDialog.getSaveFileName(self, tr("ui.acao.salvar_como"), "", tr("ui.filtro_projeto"))
+            if not caminho:
+                return False
+        caminho = str(caminho)
+        if not caminho.endswith(EXTENSAO):
+            caminho = caminho.removesuffix(".json") + EXTENSAO
+        self.projeto.salvar(caminho)
+        return self.salvar_projeto()
+
+    # ------------------------------------------------------------------ cálculo
+    def recalcular(self):
+        if self.leitura is None:
+            return
+        self.timer.stop()
+        self.geracao += 1
+        g = self.geracao
+        dados, caminho, leitura = copy.deepcopy(self.projeto.dados), self.projeto.caminho, self.leitura
+
+        def tarefa(progresso):
+            a = Analise(Projeto(dados, caminho))
+            a.leitura = leitura
+            a.executar(testes_estatisticos=False, progresso=progresso)
+            return a
+
+        def concluir(a):
+            if g != self.geracao:
+                return
+            self.analise = a
+            for p in (self.painel_analise, self.painel_classificacao):
+                p.resultado(a)
+            self.painel_testes.atualizar()
+            self.atualizar_tabelas()
+            self.atualizar_figuras()
+            if a.avisos:
+                self.mostrar_avisos(a.avisos)
+            else:
+                self.situacao.setText(tr("ui.situacao.pronto", n=len(a.modelo.row_index_), q=a.modelo.n_variables_,
+                                         k=len(a.modelo.categories_)))
+                self.situacao.setToolTip("")
+
+        def falhar(texto):
+            if g != self.geracao:
+                return
+            self.analise = None
+            self.painel_testes.atualizar()
+            self.mostrar_erro(texto)
+            for i in range(self.abas_figuras.count()):
+                self.abas_figuras.widget(i).mensagem(texto.splitlines()[0])
+
+        self.rodar(tarefa, concluir, tr("ui.situacao.calculando"), falhar)
+
+    def atualizar_tabelas(self):
+        if self.analise is None:
+            return
+        atual = self.abas_tabelas.tabText(self.abas_tabelas.currentIndex())
+        self.abas_tabelas.clear()
+        for nome, df in self.analise.tabelas().items():
+            vista = tabela_pandas(df)
+            vista.setObjectName(f"tabela_{nome}")
+            self.abas_tabelas.addTab(vista, tr(f"ui.tabela.{nome}"))
+            if tr(f"ui.tabela.{nome}") == atual:
+                self.abas_tabelas.setCurrentWidget(vista)
+
+    def titulo_figura(self, espec: dict) -> str:
+        if espec.get("titulo"):
+            return espec["titulo"]
+        fid = espec["id"]
+        if fid.startswith("destaque_classe_") and self.analise is not None:
+            c = int(fid.rsplit("_", 1)[1])
+            nome = self.analise.nome_classe(c)
+            return tr("ui.figura.destaque", nome=nome if nome != str(c) else tr("fig.classe", n=c))
+        return tr(f"ui.figura.{fid}") if fid in FIGURAS_CONHECIDAS else fid
+
+    def atualizar_figuras(self):
+        especs = self.analise.especificacoes_figuras()
+        if [e["id"] for e in especs] != [e["id"] for e in self.especs]:
+            atual = self.abas_figuras.currentIndex()
+            self.abas_figuras.blockSignals(True)
+            self.abas_figuras.clear()
+            for e in especs:
+                canvas = CanvasFigura()
+                canvas.rotulo_movido.connect(lambda el, dx, dy, fid=e["id"]: self.rotulo_movido(fid, el, dx, dy))
+                canvas.restaurar.connect(lambda el, fid=e["id"]: self.restaurar_rotulos(fid, el))
+                self.abas_figuras.addTab(canvas, self.titulo_figura(e))
+            self.abas_figuras.setCurrentIndex(max(0, min(atual, len(especs) - 1)))
+            self.abas_figuras.blockSignals(False)
+        else:
+            for i, e in enumerate(especs):
+                self.abas_figuras.setTabText(i, self.titulo_figura(e))
+        self.especs = especs
+        for i in range(self.abas_figuras.count()):
+            self.abas_figuras.widget(i).desatualizada = True
+        self.renderizar_atual()
+
+    def renderizar_atual(self):
+        i = self.abas_figuras.currentIndex()
+        if self.analise is None or i < 0 or i >= len(self.especs):
+            return
+        canvas = self.abas_figuras.widget(i)
+        if not canvas.desatualizada:
+            return
+        canvas.desatualizada = False
+        a, espec, g = self.analise, self.especs[i], self.geracao
+
+        def concluir(fig):
+            if g == self.geracao and a is self.analise:
+                canvas.mostrar(fig)
+
+        def falhar(texto):
+            canvas.mensagem(texto.splitlines()[0])
+
+        self.rodar(lambda _p: a.figura(espec), concluir, tr("ui.situacao.desenhando"), falhar)
+
+    def rotulo_movido(self, figura: str, elemento: str, dx: float, dy: float):
+        for p in (self.projeto, self.analise.projeto if self.analise else None):
+            if p is not None:
+                p.guardar_deslocamento(figura, elemento, dx, dy)
+        self.modificado = True
+        self._redesenhar(figura)
+
+    def restaurar_rotulos(self, figura: str, elemento=None):
+        for p in (self.projeto, self.analise.projeto if self.analise else None):
+            if p is not None:
+                p.restaurar_rotulos(figura, elemento)
+        self.modificado = True
+        self._redesenhar(figura)
+
+    def _redesenhar(self, figura: str):
+        for i, e in enumerate(self.especs):
+            if e["id"] == figura:
+                self.abas_figuras.widget(i).desatualizada = True
+        self.renderizar_atual()
+
+    # ------------------------------------------------------------------ exportar, preferências, ajuda
+    def exportar(self, pasta=None):
+        if self.analise is None:
+            return
+        if pasta is None:
+            pasta = QFileDialog.getExistingDirectory(self, tr("ui.acao.exportar"))
+            if not pasta:
+                return
+        a = self.analise
+
+        def concluir(arquivos):
+            self.situacao.setText(tr("ui.situacao.exportado", n=len(arquivos), pasta=str(pasta)))
+
+        self.rodar(lambda p: exportar_tudo(a, pasta, progresso=p), concluir, tr("ui.situacao.exportando"))
+
+    def preferencias(self):
+        dialogo = DialogoPreferencias(self)
+        if dialogo.exec() != QDialog.Accepted:
+            return
+        self.aplicar_idioma(dialogo.idioma.currentData())
+
+    def aplicar_idioma(self, idioma: str):
+        QSettings().setValue("idioma", idioma or "")
+        definir_idioma(idioma or idioma_de(QLocale.system().name()))
+        nova = JanelaPrincipal(self.projeto, self.leitura)
+        nova.modificado = self.modificado
+        nova.confirmar_ao_fechar = self.confirmar_ao_fechar
+        nova.resize(self.size())
+        app = QApplication.instance()
+        app._janelas = [j for j in getattr(app, "_janelas", []) if j is not self] + [nova]
+        nova.show()
+        self.modificado = False
+        self.close()
+        return nova
+
+    def guia(self):
+        self._guia = GuiaMedidas(self)
+        self._guia.show()
+
+    # ------------------------------------------------------------------ eventos
+    def dragEnterEvent(self, evento):
+        if evento.mimeData().hasUrls():
+            evento.acceptProposedAction()
+
+    def dropEvent(self, evento):
+        urls = evento.mimeData().urls()
+        if not urls:
+            return
+        caminho = urls[0].toLocalFile()
+        if caminho.endswith(".json"):
+            self.abrir_projeto(caminho)
+        else:
+            self.abrir_dados(caminho)
+
+    def closeEvent(self, evento):
+        if self.modificado and self.confirmar_ao_fechar:
+            resp = QMessageBox.question(self, "ModernMCA", tr("ui.pergunta.salvar"),
+                                        QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel)
+            if resp == QMessageBox.Cancel or (resp == QMessageBox.Save and not self.salvar_projeto()):
+                evento.ignore()
+                return
+        self.esperar(10_000)
+        evento.accept()

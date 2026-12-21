@@ -1,0 +1,199 @@
+"""Interface (pytest-qt, offscreen): abrir as duas formas da matriz, editar categoria, arrastar rótulo, salvar e
+reabrir o projeto, testes, exportar tudo e idiomas."""
+from __future__ import annotations
+
+import os
+import warnings
+
+import pandas as pd
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+pytest.importorskip("PySide6")
+pytest.importorskip("pytestqt")
+
+from PySide6.QtCore import QSettings  # noqa: E402
+
+from modernmca.i18n import definir_idioma  # noqa: E402
+
+CONFIG = {"formato": "auto", "coluna_id": "auto", "separador": "auto", "posicao": "auto", "agrupamento": None}
+
+
+@pytest.fixture(autouse=True)
+def _ambiente(tmp_path, qapp):
+    QSettings.setDefaultFormat(QSettings.IniFormat)
+    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path / "config"))
+    qapp.setOrganizationName("ModernMCA-testes")
+    warnings.simplefilter("ignore")
+    yield
+
+
+@pytest.fixture
+def arquivos(tmp_path, X_sint):
+    X_sint.assign(Nota=range(len(X_sint))).to_csv(tmp_path / "dados.csv")
+    pd.get_dummies(X_sint, prefix_sep="=").astype(int).to_csv(tmp_path / "disjuntiva.csv")
+    return tmp_path
+
+
+@pytest.fixture
+def janela(qtbot, arquivos):
+    from modernmca.app.janela import JanelaPrincipal
+
+    j = JanelaPrincipal()
+    j.confirmar_ao_fechar = False
+    qtbot.addWidget(j)
+    j.projeto.dados["figuras"]["ajustar_rotulos"] = False
+    j.abrir_dados(arquivos / "dados.csv", CONFIG)
+    j.projeto.dados["figuras"]["ajustar_rotulos"] = False
+    j.projeto.dados["testes"]["n_perm"] = 99
+    j.recalcular()
+    j.esperar()
+    j.esperar()
+    yield j
+    j.modificado = False
+    j.esperar()
+
+
+def test_abrir_tabela_de_variaveis(janela):
+    a = janela.analise
+    assert a is not None
+    assert janela.projeto.papel("Nota") == "numerica"  # papel sugerido: número com muitos valores
+    assert a.modelo.n_variables_ == 6
+    figuras = [janela.abas_figuras.tabText(i) for i in range(janela.abas_figuras.count())]
+    assert figuras[0] == "Categorias" and "Dendrograma" in figuras
+    assert janela.abas_figuras.widget(0).figura is not None
+    assert janela.abas_tabelas.count() >= 10
+
+
+def test_abrir_disjuntiva_da_o_mesmo_resultado(qtbot, arquivos, janela):
+    from modernmca.app.assistente import AssistenteImportacao
+    from modernmca.app.janela import JanelaPrincipal
+
+    assistente = AssistenteImportacao(arquivos / "disjuntiva.csv")
+    qtbot.addWidget(assistente)
+    assert assistente.leitura.formato == "disjuntiva"
+    assert assistente.grupos.rowCount() == 17
+    assistente.grupos.item(0, 1).setText("RendaX")  # editar o agrupamento
+    assert assistente.configuracao()["agrupamento"] is not None
+    assistente.grupos.item(0, 1).setText("Escola")
+    j2 = JanelaPrincipal()
+    j2.confirmar_ao_fechar = False
+    qtbot.addWidget(j2)
+    j2.abrir_dados(arquivos / "disjuntiva.csv", CONFIG)
+    j2.esperar()
+    j2.esperar()
+    import numpy as np
+
+    np.testing.assert_allclose(j2.analise.modelo.eigenvalues_raw_, janela.analise.modelo.eigenvalues_raw_)
+    j2.modificado = False
+
+
+def test_editar_forma_e_rotulo_de_categoria(janela):
+    pc = janela.painel_categorias
+    i = pc.linha("Renda_alta")
+    assert i >= 0
+    pc.tabela.item(i, 1).setText("Renda: alta")
+    forma = pc.tabela.cellWidget(i, 3)
+    forma.setCurrentIndex(forma.findData("h_vazado"))
+    modo = pc.tabela.cellWidget(i, 6)
+    modo.setCurrentIndex(modo.findData("mostrar"))
+    assert janela.projeto.categoria("Renda_alta") == {"rotulo": "Renda: alta", "marcador": "h_vazado",
+                                                       "modo_rotulo": "mostrar"}
+    janela.recalcular()
+    janela.esperar()
+    janela.esperar()
+    fig = janela.abas_figuras.widget(0).figura
+    assert fig.rotulos["Renda_alta"].texto.get_text() == "Renda: alta"
+    assert "Renda: alta" in janela.analise.tabelas()["categorias"]["rotulo"].values
+
+
+def test_arrastar_rotulo_salvar_e_reabrir(qtbot, janela, tmp_path):
+    from modernmca.app.janela import JanelaPrincipal
+
+    canvas = janela.abas_figuras.widget(0)
+    chave = next(k for k in canvas.figura.rotulos if not k.startswith("sup:"))
+    canvas.arrastar(chave, 0.25, -0.1)
+    janela.esperar()
+    assert janela.projeto.deslocamentos("nuvem_categorias")[chave] == pytest.approx((0.25, -0.1))
+    from modernmca.viz.rotulos import deslocamento_atual
+
+    assert deslocamento_atual(janela.abas_figuras.widget(0).figura.rotulos[chave]) == pytest.approx((0.25, -0.1))
+    janela.salvar_como(tmp_path / "projeto")
+    assert (tmp_path / "projeto.acm.json").exists() and not janela.modificado
+    j2 = JanelaPrincipal()
+    j2.confirmar_ao_fechar = False
+    qtbot.addWidget(j2)
+    j2.abrir_projeto(tmp_path / "projeto.acm.json")
+    j2.esperar()
+    j2.esperar()
+    assert j2.projeto.deslocamentos("nuvem_categorias")[chave] == pytest.approx((0.25, -0.1))
+    assert deslocamento_atual(j2.abas_figuras.widget(0).figura.rotulos[chave]) == pytest.approx((0.25, -0.1))
+    janela.restaurar_rotulos("nuvem_categorias", chave)
+    assert chave not in janela.projeto.deslocamentos("nuvem_categorias")
+    j2.modificado = False
+
+
+def test_painel_testes_e_exportar_tudo(janela, tmp_path):
+    pt = janela.painel_testes
+    pt.var_a.setCurrentText("Renda")
+    pt.var_b.setCurrentText("Escola")
+    pt.testar_par()
+    janela.esperar()
+    assert pt.valores["V_Cramer"].text() not in ("", "—")
+    assert "V = " in pt.leitura.text()
+    pt.todos_pares()
+    janela.esperar()
+    assert pt.tab_pares.model().rowCount() == 21  # 6 ativas + a classe: 7 variáveis, 21 pares
+    pt.robustez()
+    janela.esperar()
+    abas = [janela.abas_tabelas.tabText(i) for i in range(janela.abas_tabelas.count())]
+    assert "Associações" in abas and "Robustez" in abas
+    janela.exportar(tmp_path / "saida")
+    janela.esperar(120_000)
+    assert (tmp_path / "saida" / "tabelas.xlsx").exists()
+    assert "associacoes" in pd.ExcelFile(tmp_path / "saida" / "tabelas.xlsx").sheet_names
+    assert (tmp_path / "saida" / "figuras" / "nuvem_categorias.pdf").exists()
+
+
+def test_trocar_idioma(janela):
+    nova = janela.aplicar_idioma("en")
+    nova.esperar()
+    nova.esperar()
+    try:
+        assert nova.menuBar().actions()[0].text() == "File"
+        assert nova.abas_paineis.tabText(0) == "Variables"
+        assert QSettings().value("idioma") == "en"
+        assert "Axis 1" in nova.abas_figuras.widget(0).figura.ax.get_xlabel()
+    finally:
+        nova.modificado = False
+        nova.close()
+        definir_idioma("pt_BR")
+
+
+def test_idioma_inicial(monkeypatch):
+    from PySide6.QtCore import QLocale
+
+    from modernmca.app import janela as mod
+
+    monkeypatch.setattr(mod.QLocale, "system", staticmethod(lambda: QLocale("pt_BR")))
+    assert mod.idioma_inicial() == "pt_BR"
+    monkeypatch.setattr(mod.QLocale, "system", staticmethod(lambda: QLocale("de_DE")))
+    assert mod.idioma_inicial() == "en"
+    QSettings().setValue("idioma", "pt_BR")
+    assert mod.idioma_inicial() == "pt_BR"
+
+
+def test_ajuda_e_guia(qtbot):
+    from modernmca.app.comum import BotaoAjuda, GuiaMedidas, html_ajuda
+
+    botao = BotaoAjuda("V_Cramer", valor=lambda: 0.52)
+    qtbot.addWidget(botao)
+    botao.click()
+    assert "No seu resultado" in botao.janela.texto.toHtml()
+    assert "forte" in botao.janela.texto.toHtml()
+    guia = GuiaMedidas()
+    qtbot.addWidget(guia)
+    guia.busca.setText("Cramér")
+    visiveis = [guia.lista.item(i).text() for i in range(guia.lista.count()) if not guia.lista.item(i).isHidden()]
+    assert visiveis and all(isinstance(v, str) for v in visiveis)
+    assert "Referência" in html_ajuda("chi2")

@@ -18,10 +18,14 @@ dependencies = [
     "matplotlib>=3.11.2",
     "adjusttext>=1.4.0",
     "plotly>=7.2.0",
+    "pyside6-essentials>=6.12.1",
 ]
 
 [project.scripts]
 modernmca = "modernmca.cli:main"
+
+[project.gui-scripts]
+modernmca-gui = "modernmca.app.main:main"
 
 [project.optional-dependencies]
 sklearn = ["scikit-learn>=1.4"]
@@ -31,6 +35,7 @@ dev = [
     "pytest>=8",
     "prince>=0.13",
     "scikit-learn>=1.4",
+    "pytest-qt>=4.5.0",
 ]
 
 [tool.hatch.build.targets.wheel]
