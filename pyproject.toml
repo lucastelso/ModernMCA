@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "modernmca"
+version = "0.1.0.dev0"
+description = "Análise de Correspondências Múltiplas (ACM) e classificação, do núcleo estatístico às figuras / Multiple Correspondence Analysis, from the statistical core to the figures"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Lucas" }]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scipy>=1.15",
+    "openpyxl>=3.1",
+    "odfpy>=1.4",
+]
+
+[project.optional-dependencies]
+sklearn = ["scikit-learn>=1.4"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "prince>=0.13",
+    "scikit-learn>=1.4",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/modernmca"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "ouro: testes de regressão contra os resultados da dissertação (exigem tests/dados_privados/)",
+    "lento: testes demorados (muitas permutações)",
+]
