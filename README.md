@@ -13,7 +13,7 @@
   <a href="https://github.com/lucastelso/multiple-correspondence-analysis/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/lucastelso/multiple-correspondence-analysis?label=download&color=2ca02c"></a>
   <a href="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-1f77b4">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
+  <a href="LICENSE"><img alt="AGPL-3.0 license" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
   <img alt="English and Portuguese" src="https://img.shields.io/badge/interface-English%20%7C%20Portugu%C3%AAs-ff7f0e">
 </p>
 
@@ -214,5 +214,12 @@ Interface strings live in `src/modernmca/i18n/` and help texts in `src/modernmca
 
 ## License
 
-MIT (see [LICENSE](LICENSE)). The packages bundle Qt through PySide6 under the LGPL-3.0 and other open-source
-libraries; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Copyright © 2026 Lucas ([github.com/lucastelso](https://github.com/lucastelso)).
+
+ModernMCA is free software under the **GNU Affero General Public License, version 3 or (at your option) any later
+version** (see [LICENSE](LICENSE)). You may use, study, change and share it, also commercially, but any version you
+distribute, or offer to users over a network, must keep this license and come with its complete source code: the
+program and its derivatives cannot be turned into closed software. Version 0.1.0 was released under the MIT License.
+
+The packages bundle Qt through PySide6 under the LGPL-3.0 and other open-source libraries; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

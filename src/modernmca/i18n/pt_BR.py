@@ -269,7 +269,9 @@ TEXTOS: dict[str, str] = {
     "ui.situacao.inicio": "Abra uma tabela de dados (Arquivo › Abrir dados) ou arraste o arquivo para a janela.",
     "ui.situacao.pronto": "{n} indivíduos · {q} variáveis ativas · {k} categorias",
     "ui.situacao.salvo": "Projeto salvo em {arquivo}.",
-    "ui.sobre": "ModernMCA {versao}\nAnálise de Correspondências Múltiplas e classificação.",
+    "ui.sobre": ("<b>ModernMCA {versao}</b><br>Análise de Correspondências Múltiplas e classificação.<br><br>"
+                 "Software livre sob a licença GNU AGPL, versão 3 ou posterior, sem nenhuma garantia.<br>"
+                 "Código-fonte: <a href=\"{url}\">{url}</a><br><br>© 2026 Lucas"),
     "ui.sup.individuos": "Indivíduos suplementares",
     "ui.sup.legenda": "Legenda dos suplementares",
     "ui.sup.n_perm": "Permutações",

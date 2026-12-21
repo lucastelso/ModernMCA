@@ -59,3 +59,12 @@ def test_mensagem_segue_o_idioma_corrente():
     assert "excluded" in str(aviso)
     assert "not been fitted" in str(ErroACM("erro.nao_ajustado"))
     assert i18n.tr("chave.inexistente") == "chave.inexistente"
+
+
+def test_sobre_traz_a_licenca_e_o_codigo_fonte():
+    from modernmca import __url__
+    from modernmca.i18n import tr_em
+
+    for idioma in ("pt_BR", "en"):
+        texto = tr_em(idioma, "ui.sobre", versao="9.9", url=__url__)
+        assert "AGPL" in texto and f'href="{__url__}"' in texto and "9.9" in texto

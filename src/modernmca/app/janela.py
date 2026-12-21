@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBo
                                QMainWindow, QMessageBox, QProgressBar, QScrollArea, QSplitter, QStyle, QTabWidget,
                                QToolBar, QVBoxLayout)
 
-from .. import __version__
+from .. import __url__, __version__
 from ..analise import Analise
 from ..core import entradas
 from ..core.avisos import ErroACM
@@ -164,7 +164,7 @@ class JanelaPrincipal(QMainWindow):
         exemplo.triggered.connect(lambda: self.abrir_exemplo())
         ajuda.addAction(exemplo)
         sobre = QAction(tr("ui.acao.sobre"), self)
-        sobre.triggered.connect(lambda: QMessageBox.about(self, "ModernMCA", tr("ui.sobre", versao=__version__)))
+        sobre.triggered.connect(lambda: QMessageBox.about(self, "ModernMCA", tr("ui.sobre", versao=__version__, url=__url__)))
         ajuda.addAction(sobre)
 
     def _barra(self):

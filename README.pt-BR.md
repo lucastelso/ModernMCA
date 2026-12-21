@@ -13,7 +13,7 @@
   <a href="https://github.com/lucastelso/multiple-correspondence-analysis/releases/latest"><img alt="Versão mais recente" src="https://img.shields.io/github/v/release/lucastelso/multiple-correspondence-analysis?label=baixar&color=2ca02c"></a>
   <a href="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml"><img alt="Testes" src="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-1f77b4">
-  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey"></a>
+  <a href="LICENSE"><img alt="Licença AGPL-3.0" src="https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-blue"></a>
   <img alt="Português e inglês" src="https://img.shields.io/badge/interface-Portugu%C3%AAs%20%7C%20English-ff7f0e">
 </p>
 
@@ -216,5 +216,13 @@ interface ficam em `src/modernmca/i18n/` e os da ajuda em `src/modernmca/ajuda/`
 
 ## Licença
 
-MIT (ver [LICENSE](LICENSE)). Os pacotes incluem o Qt, via PySide6, sob a LGPL-3.0, e outras bibliotecas de código
-aberto; ver [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Copyright © 2026 Lucas ([github.com/lucastelso](https://github.com/lucastelso)).
+
+O ModernMCA é software livre sob a **GNU Affero General Public License, versão 3 ou (a seu critério) qualquer versão
+posterior** (ver [LICENSE](LICENSE)). Você pode usá-lo, estudá-lo, modificá-lo e compartilhá-lo, inclusive
+comercialmente, mas qualquer versão que distribuir, ou oferecer a usuários pela rede, precisa manter esta licença e
+vir acompanhada do código-fonte completo: o programa e seus derivados não podem virar software fechado. A versão 0.1.0
+foi publicada sob a licença MIT.
+
+Os pacotes incluem o Qt, via PySide6, sob a LGPL-3.0, e outras bibliotecas de código aberto; ver
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

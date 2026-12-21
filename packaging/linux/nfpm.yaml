@@ -10,7 +10,7 @@ priority: optional
 maintainer: Lucas <lucastelso@users.noreply.github.com>
 vendor: ModernMCA
 homepage: https://github.com/lucastelso/multiple-correspondence-analysis
-license: MIT
+license: AGPL-3.0-or-later
 description: |-
   Multiple Correspondence Analysis (MCA) desktop app.
   Standard, specific and fuzzy MCA, Ward clustering, supplementary elements,

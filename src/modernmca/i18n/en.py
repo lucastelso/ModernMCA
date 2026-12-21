@@ -269,7 +269,9 @@ TEXTOS: dict[str, str] = {
     "ui.situacao.inicio": "Open a data table (File › Open data) or drop the file onto the window.",
     "ui.situacao.pronto": "{n} individuals · {q} active variables · {k} categories",
     "ui.situacao.salvo": "Project saved to {arquivo}.",
-    "ui.sobre": "ModernMCA {versao}\nMultiple Correspondence Analysis and clustering.",
+    "ui.sobre": ("<b>ModernMCA {versao}</b><br>Multiple Correspondence Analysis and clustering.<br><br>"
+                 "Free software under the GNU AGPL, version 3 or later, with no warranty.<br>"
+                 "Source code: <a href=\"{url}\">{url}</a><br><br>© 2026 Lucas"),
     "ui.sup.individuos": "Supplementary individuals",
     "ui.sup.legenda": "Legend of supplementary elements",
     "ui.sup.n_perm": "Permutations",

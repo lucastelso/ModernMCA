@@ -1,10 +1,10 @@
 # Third-party software / Software de terceiros
 
-ModernMCA itself is released under the MIT License (see `LICENSE`). The installers and the AppImage bundle a Python
+ModernMCA itself is released under the GNU Affero General Public License, version 3 or later (see `LICENSE`). The installers and the AppImage bundle a Python
 interpreter and the libraries below, each under its own license. The full license texts ship inside the packages
 (`_internal/*.dist-info/` and `_internal/PySide6/`), and can also be read at each project's homepage.
 
-O ModernMCA é distribuído sob a licença MIT (ver `LICENSE`). Os instaladores e o AppImage incluem um interpretador
+O ModernMCA é distribuído sob a GNU Affero General Public License, versão 3 ou posterior (ver `LICENSE`). Os instaladores e o AppImage incluem um interpretador
 Python e as bibliotecas abaixo, cada uma com a sua licença.
 
 | Component | License |

@@ -9,7 +9,7 @@ description = "Análise de Correspondências Múltiplas (ACM) e classificação,
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "Lucas" }]
-license = "MIT"
+license = "AGPL-3.0-or-later"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 keywords = ["multiple correspondence analysis", "MCA", "ACM", "geometric data analysis", "clustering", "sociology"]
 classifiers = [
