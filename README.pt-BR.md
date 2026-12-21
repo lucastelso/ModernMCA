@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lucastelso/multiple-correspondence-analysis/releases/latest"><img alt="Versão mais recente" src="https://img.shields.io/github/v/release/lucastelso/multiple-correspondence-analysis?label=baixar&color=2ca02c"></a>
-  <a href="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml"><img alt="Testes" src="https://github.com/lucastelso/multiple-correspondence-analysis/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/lucastelso/ModernMCA/releases/latest"><img alt="Versão mais recente" src="https://img.shields.io/github/v/release/lucastelso/ModernMCA?label=baixar&color=2ca02c"></a>
+  <a href="https://github.com/lucastelso/ModernMCA/actions/workflows/ci.yml"><img alt="Testes" src="https://github.com/lucastelso/ModernMCA/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-1f77b4">
   <a href="LICENSE"><img alt="Licença AGPL-3.0" src="https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-blue"></a>
   <img alt="Português e inglês" src="https://img.shields.io/badge/interface-Portugu%C3%AAs%20%7C%20English-ff7f0e">
@@ -64,7 +64,7 @@ mudança é recalculada em segundo plano.
 
 ## Baixar
 
-Pegue os arquivos na **[versão mais recente](https://github.com/lucastelso/multiple-correspondence-analysis/releases/latest)**.
+Pegue os arquivos na **[versão mais recente](https://github.com/lucastelso/ModernMCA/releases/latest)**.
 
 | Sistema | Arquivo | Como instalar |
 |---|---|---|
@@ -82,12 +82,12 @@ experimentar todos os painéis. A interface segue o idioma do sistema (portuguê
 
 ```bash
 # com o uv (https://docs.astral.sh/uv/)
-uv tool install git+https://github.com/lucastelso/multiple-correspondence-analysis
+uv tool install git+https://github.com/lucastelso/ModernMCA
 modernmca-gui                # o aplicativo
 modernmca --selftest         # confere a instalação
 
 # ou com o pip, num ambiente virtual
-pip install git+https://github.com/lucastelso/multiple-correspondence-analysis
+pip install git+https://github.com/lucastelso/ModernMCA
 ```
 </details>
 

@@ -9,7 +9,7 @@ section: science
 priority: optional
 maintainer: Lucas <lucastelso@users.noreply.github.com>
 vendor: ModernMCA
-homepage: https://github.com/lucastelso/multiple-correspondence-analysis
+homepage: https://github.com/lucastelso/ModernMCA
 license: AGPL-3.0-or-later
 description: |-
   Multiple Correspondence Analysis (MCA) desktop app.
