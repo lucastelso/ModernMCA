@@ -11,12 +11,11 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import linear_sum_assignment
-from scipy.spatial import procrustes
 
 
 def similaridade_plano(A: pd.DataFrame, B: pd.DataFrame) -> dict:
     """RV e Procrustes (1 − disparidade) entre as duas primeiras colunas de A e B, nos indivíduos comuns."""
+    from scipy.spatial import procrustes
     comuns = A.index.intersection(B.index)
     X = A.loc[comuns].to_numpy()[:, :2]
     Y = B.loc[comuns].to_numpy()[:, :2]
@@ -43,6 +42,7 @@ def pareamento_classes(referencia: pd.Series, outra: pd.Series) -> dict:
     Devolve `pct_mesma_classe`, `mapa` ({classe de `outra`: classe de referência}) e `mudam` (lista de
     (indivíduo, classe de referência, classe pareada na outra partição)).
     """
+    from scipy.optimize import linear_sum_assignment
     comuns = outra.index.intersection(referencia.index)
     tab = pd.crosstab(referencia.loc[comuns], outra.loc[comuns])
     lin, col = linear_sum_assignment(-tab.values)

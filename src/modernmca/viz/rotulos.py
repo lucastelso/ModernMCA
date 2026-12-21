@@ -13,6 +13,7 @@ cor ou trocar de aba fica instantâneo.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import logging
 import threading
 from collections import OrderedDict
@@ -24,13 +25,20 @@ from matplotlib.text import Text
 
 log = logging.getLogger(__name__)
 
-try:
-    from adjustText import adjust_text
-
-    TEM_ADJUSTTEXT = True
-except ImportError:  # pragma: no cover - depende do ambiente
-    TEM_ADJUSTTEXT = False
+# O adjustText importa o pyplot e o scipy.spatial: carregado só no primeiro ajuste, para o app abrir mais rápido.
+adjust_text = None
+TEM_ADJUSTTEXT = importlib.util.find_spec("adjustText") is not None
+if not TEM_ADJUSTTEXT:  # pragma: no cover - depende do ambiente
     log.warning("adjustText não instalado: os rótulos podem se sobrepor.")
+
+
+def carregar_adjusttext():
+    global adjust_text
+    if adjust_text is None:
+        from adjustText import adjust_text as funcao
+
+        adjust_text = funcao
+    return adjust_text
 
 PARAMS_CATEGORIAS = dict(expand=(1.3, 2.4), force_static=(0.4, 0.8), force_text=(0.3, 0.8), iter_lim=3000,
                          arrowprops=dict(arrowstyle="-", color="#555555", lw=0.8, alpha=0.7))
@@ -90,7 +98,7 @@ def _ajustar(ax, textos: list[Text], obstaculos_x, obstaculos_y, params: dict, s
         if guardado is not None:
             _cache_layout.move_to_end(chave)
     if guardado is None:
-        _, patches = adjust_text(textos, x=list(obstaculos_x), y=list(obstaculos_y), ax=ax,
+        _, patches = carregar_adjusttext()(textos, x=list(obstaculos_x), y=list(obstaculos_y), ax=ax,
                                  **({"arrowprops": setas} if setas else {}), **params)
         indice = {id(t): i for i, t in enumerate(textos)}
         if any(id(getattr(p, "patchA", None)) not in indice for p in patches or []):

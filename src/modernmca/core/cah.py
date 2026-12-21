@@ -14,8 +14,6 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-from scipy.cluster.hierarchy import fcluster, linkage
-from scipy.stats import hypergeom
 
 from .avisos import ErroACM, avisar
 from .entradas import nome_categoria
@@ -94,6 +92,7 @@ def cah_ward(F, n_classes: int = 3, consolidar: bool = False, max_iter: int = 10
     O algoritmo (linkage de Ward do scipy, `fcluster` com 'maxclust' e o laço de consolidação) é o mesmo do código
     original, para reproduzir as partições já publicadas; `max_iter` só limita o laço.
     """
+    from scipy.cluster.hierarchy import fcluster, linkage
     if indice is None and isinstance(F, (pd.DataFrame, pd.Series)):
         indice = F.index
     Fk = np.asarray(F, dtype=float)
@@ -146,6 +145,7 @@ def caracterizar_classes(classes: pd.Series, ativas: pd.DataFrame, suplementares
     (n_j/n)(1 − n_j/n) é a variância hipergeométrica. |v| ≥ 2 serve de referência. `p_valor` é a probabilidade
     hipergeométrica exata (unilateral, no sentido do desvio).
     """
+    from scipy.stats import hypergeom
     rotulos = rotulos or {}
     linhas = []
     for tipo, base in (("ativa", ativas), ("suplementar", suplementares)):

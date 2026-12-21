@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.cluster.hierarchy import dendrogram
 
 from ..i18n import tr_em
 from . import estilo as est
@@ -23,6 +22,7 @@ def dendrograma(cah, k: int | None = None, nomes=None, idioma: str = "pt_BR", fo
                 tamanho_fonte: float = 12, figsize=(12, 7), max_folhas: int = 60) -> FiguraACM:
     """Dendrograma de Ward (em cinza) com a linha de corte em k classes. Com mais de `max_folhas` indivíduos, mostra
     só as últimas fusões."""
+    from scipy.cluster.hierarchy import dendrogram
     k = k or cah.n_classes
     nomes = list(map(str, nomes if nomes is not None else cah.classes.index))
     n = len(nomes)

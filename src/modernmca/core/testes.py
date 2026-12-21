@@ -26,7 +26,6 @@ from typing import Callable, Iterator
 
 import numpy as np
 import pandas as pd
-from scipy.stats import chi2_contingency, contingency, kruskal, pearsonr, rankdata, spearmanr
 
 from .avisos import avisar
 
@@ -47,6 +46,7 @@ def _codigos(valores: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _chi2(tabela: np.ndarray, correcao_yates: bool = True) -> float:
+    from scipy.stats import chi2_contingency
     return float(chi2_contingency(tabela, correction=correcao_yates)[0])
 
 
@@ -127,6 +127,7 @@ def residuos_ajustados(tabela: pd.DataFrame) -> pd.DataFrame:
 def chi2_permutacao(a: np.ndarray, b: np.ndarray, chi2_obs: float, n_perm: int = 10_000, seed: int = 42,
                     correcao_yates: bool = True, progresso: Callable[[int, int], None] | None = None) -> float:
     """p-valor do χ² por permutação de `b`: (nº de permutações com χ² ≥ observado + 1) / (n_perm + 1)."""
+    from scipy.stats import contingency
     cats_a, ca = _codigos(a)
     cats_b, cb = _codigos(b)
     na, nb = len(cats_a), len(cats_b)
@@ -159,6 +160,7 @@ def chi2_permutacao(a: np.ndarray, b: np.ndarray, chi2_obs: float, n_perm: int =
 
 def chi2_permutacao_ingenuo(a, b, chi2_obs: float, n_perm: int = 10_000, seed: int = 42) -> float:
     """O laço original (uma `pd.crosstab` por permutação). Lento; serve de referência nos testes."""
+    from scipy.stats import chi2_contingency
     rng = np.random.default_rng(seed)
     a, b = np.asarray(a), np.asarray(b)
     perm = np.array([chi2_contingency(pd.crosstab(a, rng.permutation(b)))[0] for _ in range(n_perm)])
@@ -201,6 +203,7 @@ def associacao(a: pd.Series, b: pd.Series, n_perm: int = 10_000, seed: int = 42,
     Os pares com faltante saem do teste (`dropna`). O V de Cramér usa o χ² sem correção de continuidade.
     Com uma só categoria em alguma das variáveis, o teste não se aplica (resultados NaN, com aviso).
     """
+    from scipy.stats import chi2_contingency, contingency
     nome_a = str(a.name) if a.name is not None else "a"
     nome_b = str(b.name) if b.name is not None else "b"
     d = pd.concat([a.rename("a"), b.rename("b")], axis=1).dropna()
@@ -304,6 +307,7 @@ def kruskal_wallis(classes: pd.Series, x: pd.Series, n_perm: int = 10_000, seed:
 
     A permutação embaralha os valores de `x` entre os indivíduos (H ≥ observado conta a favor da hipótese nula).
     """
+    from scipy.stats import kruskal, rankdata
     d = pd.concat([classes.rename("g"), pd.to_numeric(x, errors="coerce").rename("x")], axis=1).dropna()
     grupos = [g["x"].to_numpy() for _, g in d.groupby("g")]
     if len(grupos) < 2 or len(d) < 3:
@@ -344,6 +348,7 @@ def correlacoes_eixos(coordenadas: pd.DataFrame, x: pd.Series, n_perm: int = 10_
 
     p-valores assintóticos (scipy) e por permutação (bilateral: |r permutado| ≥ |r observado|).
     """
+    from scipy.stats import pearsonr, rankdata, spearmanr
     d = pd.concat([coordenadas, pd.to_numeric(x, errors="coerce").rename("__x__")], axis=1).dropna()
     xv = d.pop("__x__").to_numpy(dtype=float)
     linhas = {}

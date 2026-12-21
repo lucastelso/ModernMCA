@@ -20,7 +20,6 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
-from scipy.linalg import svd
 
 from ._base import BaseEstimator, TransformerMixin
 from .avisos import ErroACM, avisar
@@ -143,6 +142,7 @@ class ModernMCA(BaseEstimator, TransformerMixin):
         return [c for c in dict.fromkeys(pedidas + list(extras)) if c in set(categorias)]
 
     def _fit_indicator(self, Z, categorias, variaveis, Q, passivas=(), indice=None):
+        from scipy.linalg import svd
         if Q < 2:
             raise ErroACM("erro.poucas_variaveis", q=Q)
         N, J = Z.shape
