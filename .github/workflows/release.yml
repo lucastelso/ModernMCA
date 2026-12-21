@@ -6,7 +6,7 @@ on:
   push:
     tags: ["v*"]
     branches: [app]
-    paths: ["packaging/**", ".github/workflows/release.yml", "pyproject.toml", "uv.lock"]
+    paths: ["src/**", "packaging/**", ".github/workflows/release.yml", "pyproject.toml", "uv.lock"]
   workflow_dispatch:
 
 permissions:

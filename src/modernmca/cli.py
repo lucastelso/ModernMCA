@@ -81,7 +81,17 @@ def selftest() -> str:
         return f"{len(arquivos)} arquivos, λ1 = {m.eigenvalues_raw_[0]:.4f}, k = {analise.cah.n_classes}"
 
 
+def _saida_segura():
+    """Consoles que não são UTF-8 (cp1252 no Windows) não abortam com λ, χ² ou acentos: o que não couber vira '?'."""
+    for fluxo in (sys.stdout, sys.stderr):
+        try:
+            fluxo.reconfigure(errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv=None) -> int:
+    _saida_segura()
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--idioma" in argv:
         i = argv.index("--idioma")

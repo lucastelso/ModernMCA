@@ -153,3 +153,15 @@ def test_mapa_de_associacoes_sem_testes_avisa_o_que_fazer(tmp_path):
     with pytest.raises(ErroACM, match="All pairs"):
         a.figura({"id": "associacoes", "tipo": "associacoes"})
     definir_idioma("pt_BR")
+
+
+def test_linha_de_comando_nao_aborta_em_console_cp1252(monkeypatch):
+    import io
+
+    bruto = io.BytesIO()
+    saida = io.TextIOWrapper(bruto, encoding="cp1252")
+    monkeypatch.setattr("sys.stdout", saida)
+    cli._saida_segura()
+    print("λ1 = 0,41; χ² = 3,2; Música")
+    saida.flush()
+    assert "?1 = 0,41; ?² = 3,2".encode("cp1252") in bruto.getvalue() and "Música".encode("cp1252") in bruto.getvalue()
