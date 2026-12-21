@@ -30,9 +30,15 @@ Faster tests, a lighter app, a copyleft license and a new address: <https://gith
 
 ### Packages
 
-- Smaller installation (381 MB → 291 MB on Linux): the GTK libraries, Qt plugins the app does not use, the Qt
-  translations of other languages and the Python part of Plotly are left out; `.deb` and `.rpm` use xz compression.
+- **Downloads about 30% smaller** (Windows installer 101 → 71 MB, `.deb` and `.rpm` about 150 → 102 MB, AppImage
+  134 → 109 MB): the GTK libraries, Qt plugins the app does not use, the Qt translations of other languages and the
+  Python part of Plotly are left out; `.deb` and `.rpm` use xz compression.
 - The interface is also tested in a virtual X11 display, on clean Ubuntu, Debian and Fedora installations.
+
+### Fixed
+
+- The Linux packages now carry every X11 (xcb) library that Qt needs: in 0.1.0 the interface did not open on systems
+  without `libxcb-icccm4`, `libxcb-keysyms1` or `libxcb-shape0`.
 
 ## [0.1.0] - 2026-12-21
 

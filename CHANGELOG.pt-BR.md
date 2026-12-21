@@ -30,9 +30,15 @@ Testes mais rápidos, um app mais leve, uma licença copyleft e um novo endereç
 
 ### Pacotes
 
-- Instalação menor (381 MB → 291 MB no Linux): ficam de fora as bibliotecas do GTK, os plugins do Qt que o app não usa,
-  as traduções do Qt para outros idiomas e a parte Python do Plotly; `.deb` e `.rpm` usam compressão xz.
+- **Downloads cerca de 30% menores** (instalador do Windows 101 → 71 MB, `.deb` e `.rpm` de cerca de 150 → 102 MB,
+  AppImage 134 → 109 MB): ficam de fora as bibliotecas do GTK, os plugins do Qt que o app não usa, as traduções do Qt
+  para outros idiomas e a parte Python do Plotly; `.deb` e `.rpm` usam compressão xz.
 - A interface também é testada num X11 virtual, em instalações limpas de Ubuntu, Debian e Fedora.
+
+### Corrigido
+
+- Os pacotes Linux agora levam todas as bibliotecas X11 (xcb) de que o Qt precisa: na 0.1.0 a interface não abria em
+  sistemas sem `libxcb-icccm4`, `libxcb-keysyms1` ou `libxcb-shape0`.
 
 ## [0.1.0] - 2026-12-21
 
