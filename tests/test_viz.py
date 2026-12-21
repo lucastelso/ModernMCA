@@ -12,6 +12,7 @@ from modernmca.viz import estilo, marcadores
 from modernmca.viz.categorias import categorias_destacadas, nuvem_categorias
 from modernmca.viz.contornos import contorno_classe
 from modernmca.viz.individuos import nuvem_individuos
+from modernmca.viz import rotulos as mod_rotulos
 from modernmca.viz.rotulos import deslocamento_atual
 
 
@@ -85,6 +86,36 @@ def test_deslocamento_manual_nao_e_reajustado(m):
     cat = sorted(categorias_destacadas(m))[0]
     fig = nuvem_categorias(m, deslocamentos={cat: (0.2, -0.1)}, ajustar=True)
     assert deslocamento_atual(fig.rotulos[cat]) == pytest.approx((0.2, -0.1))
+
+
+def _pixels(fig):
+    fig.fig.canvas.draw()
+    return np.asarray(fig.fig.canvas.buffer_rgba()).copy()
+
+
+def test_layout_dos_rotulos_em_cache_da_a_mesma_figura(m, monkeypatch):
+    mod_rotulos.limpar_cache()
+    chamadas = []
+    original = mod_rotulos.adjust_text
+    monkeypatch.setattr(mod_rotulos, "adjust_text", lambda *a, **k: chamadas.append(1) or original(*a, **k))
+    calculada = nuvem_categorias(m, ajustar=True)
+    guardada = nuvem_categorias(m, ajustar=True)
+    assert len(chamadas) == 1
+    assert {k: r.texto.get_position() for k, r in calculada.rotulos.items()} == \
+        {k: r.texto.get_position() for k, r in guardada.rotulos.items()}
+    assert len(calculada.ax.patches) == len(guardada.ax.patches)
+    np.testing.assert_array_equal(_pixels(calculada), _pixels(guardada))
+
+
+def test_arrastar_um_rotulo_nao_move_os_outros(m):
+    antes = nuvem_categorias(m, ajustar=True)
+    cat = sorted(antes.rotulos)[0]
+    depois = nuvem_categorias(m, deslocamentos={cat: (0.3, 0.2)}, ajustar=True)
+    for k, r in antes.rotulos.items():
+        if k != cat:
+            assert depois.rotulos[k].texto.get_position() == r.texto.get_position()
+    assert deslocamento_atual(depois.rotulos[cat]) == pytest.approx((0.3, 0.2))
+    assert depois.rotulos[cat].texto.get_horizontalalignment() == "center"  # onde foi solto, como os demais
 
 
 def test_suplementares_e_individuos_ao_fundo(m):
