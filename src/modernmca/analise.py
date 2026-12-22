@@ -250,6 +250,11 @@ class Analise:
         return limites_comuns(coords, plano, margens)
 
     def especificacoes_figuras(self) -> list[dict]:
+        """Figuras do projeto (`figuras.lista`) ou a lista padrão, com as opções de cada figura (`figuras.opcoes`)."""
+        opcoes = self.cfg["figuras"].get("opcoes") or {}
+        return [{**e, **opcoes.get(e["id"], {})} for e in self._especificacoes_base()]
+
+    def _especificacoes_base(self) -> list[dict]:
         lista = self.cfg["figuras"].get("lista")
         if lista:
             return [dict(e) for e in lista]
@@ -269,6 +274,89 @@ class Analise:
         if self.associacoes is not None and len(self.associacoes):
             esp.append({"id": "associacoes", "tipo": "associacoes"})
         return esp
+
+    # ------------------------------------------------------------------ rótulos dos indivíduos
+    def config_individuos(self) -> dict:
+        from .projeto import padrao
+
+        return {**padrao()["figuras"]["individuos"], **(self.cfg["figuras"].get("individuos") or {})}
+
+    def colunas_rotulo(self) -> list[str]:
+        """Colunas do arquivo que podem dar o texto do rótulo dos indivíduos (além do identificador)."""
+        return [str(c) for c in self.leitura.variaveis.columns] if self.leitura is not None else []
+
+    def textos_individuos(self) -> dict:
+        """Texto do rótulo de cada indivíduo: o identificador ou o valor da coluna escolhida (vazio → identificador)."""
+        coluna = self.config_individuos().get("coluna")
+        indice = self.modelo.row_index_
+        if not coluna or self.leitura is None or coluna not in self.leitura.variaveis.columns:
+            return {i: str(i) for i in indice}
+        valores = self.leitura.variaveis[coluna].reindex(indice)
+        return {i: (str(v) if pd.notna(v) and str(v).strip() else str(i)) for i, v in zip(indice, valores)}
+
+    def _rotulos_individuos(self, espec: dict) -> set:
+        """Indivíduos rotulados numa figura de indivíduos, pelo modo da figura (`espec["rotulos"]`) ou do painel.
+
+        Modos: 'auto' (todos até 200 indivíduos), 'todos', 'nenhum', 'foco' (só a classe destacada, nas figuras de
+        foco; nas demais, como 'auto'), 'tipicos' e 'fronteira' (os N mais perto do centro da própria classe, ou com a
+        maior razão própria/mais próxima), 'contribuicao' (os N de maior contribuição ou cos² no plano) e
+        'escolhidos' (nenhum além dos forçados). Depois do modo, valem os rótulos forçados de cada indivíduo."""
+        from .viz.individuos import LIMITE_ROTULOS
+
+        cfg = self.config_individuos()
+        modo = espec.get("rotulos", cfg["rotulos"])
+        modo = {True: "todos", False: "nenhum", None: "auto"}.get(modo, modo) if not isinstance(modo, str) else modo
+        n = max(1, int(espec.get("n_rotulos", cfg.get("n") or 5)))
+        m = self.modelo
+        indice = m.row_index_
+        plano = tuple(espec.get("plano", self.cfg["analise"]["plano"]))
+        destacar = espec.get("destacar")
+        if modo == "foco" and destacar is None:
+            modo = "auto"
+        if modo == "auto":
+            sel = set(indice) if len(indice) <= LIMITE_ROTULOS else set()
+        elif modo == "todos":
+            sel = set(indice)
+        elif modo == "foco":
+            sel = set(self.classes.index[self.classes == destacar]) if self.classes is not None else set()
+        elif modo in ("tipicos", "fronteira"):
+            sel = self._tipicos_ou_fronteira(modo, n)
+        elif modo == "contribuicao":
+            x, y = plano
+            k = max(plano) + 1
+            lam = m.eigenvalues_raw_
+            if cfg.get("medida") == "cos2":
+                cos2 = m.row_cos2(k)
+                valor = cos2.iloc[:, x] + cos2.iloc[:, y]
+            else:
+                ctr = m.row_contributions(k)
+                valor = (ctr.iloc[:, x] * lam[x] + ctr.iloc[:, y] * lam[y]) / (lam[x] + lam[y])
+            sel = set(valor.fillna(-np.inf).sort_values(ascending=False, kind="stable").index[:n])
+        else:  # 'nenhum', 'escolhidos'
+            sel = set()
+        por_texto = {str(i): i for i in indice}
+        for chave, forca in (cfg.get("forcar") or {}).items():
+            ind = por_texto.get(str(chave))
+            if ind is None:
+                continue
+            if forca == "mostrar":
+                sel.add(ind)
+            elif forca == "esconder":
+                sel.discard(ind)
+        return sel
+
+    def _tipicos_ou_fronteira(self, modo: str, n: int) -> set:
+        m = self.modelo
+        if self.classes is not None and self.cah is not None:
+            F = pd.DataFrame(m.F_[:, : self.cah.n_eixos], index=m.row_index_)
+            tab = cah_mod.tipicos_e_desviantes(F, self.classes)
+            if self.classes.nunique() > 1:
+                col, crescente = ("dist_centro_propria", True) if modo == "tipicos" else ("razao", False)
+                ordenada = tab.sort_values(col, ascending=crescente, kind="stable")
+                return set(ordenada.groupby("classe", sort=False).head(n).index)
+        F = m.F_[:, : m.n_eixos_interpretaveis()]
+        dist = pd.Series(np.sqrt(((F - F.mean(axis=0)) ** 2).sum(axis=1)), index=m.row_index_)
+        return set(dist.sort_values(ascending=modo == "tipicos", kind="stable").index[:n])
 
     def _suplementares_categorias(self, pedido) -> pd.DataFrame | None:
         if not pedido:
@@ -325,15 +413,21 @@ class Analise:
                 limites = self.limites_comuns()
             sup = self.sup_ponderados if espec.get("suplementares") else None
             usar_classes = espec.get("classes", True) and self.classes is not None
+            ind = self.config_individuos()
             return nuvem_individuos(
                 self.modelo, plano, classes=self.classes if usar_classes else None,
                 nomes_classes=self.nomes_classes(), contornos=espec.get("contornos", False) and usar_classes,
                 destacar=espec.get("destacar"), limites=limites, suplementares=sup,
-                rotulo_suplementares=self._legenda_suplementares(), rotulos=espec.get("rotulos", "auto"),
+                rotulo_suplementares=self._legenda_suplementares(), rotulos=self._rotulos_individuos(espec),
+                textos=self.textos_individuos(), tamanho_rotulo=float(ind.get("tamanho") or 10),
+                rotular_outras=bool(ind.get("outras_classes", True)),
                 figsize=figsize or (13, 11), deslocamentos=desloc, ajustar=ajustar, titulo=espec.get("titulo"),
                 **comum)
         if tipo == "dendrograma":
-            return viz_cah.dendrograma(self.cah, self.cah.n_classes, **comum)
+            textos = self.textos_individuos()
+            folhas = espec.get("folhas", self.config_individuos().get("folhas", 60))
+            return viz_cah.dendrograma(self.cah, self.cah.n_classes, nomes=[textos[i] for i in self.cah.classes.index],
+                                       max_folhas=int(folhas or 0), **comum)
         if tipo == "saltos":
             return viz_cah.grafico_saltos(self.cah, **comum)
         if tipo == "autovalores":

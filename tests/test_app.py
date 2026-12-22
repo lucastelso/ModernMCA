@@ -249,3 +249,64 @@ def test_abrir_exemplo(qtbot, tmp_path):
     assert j.analise.classes.nunique() == 4
     assert j.analise.nome_classe(3) == "Cultural pole"
     j.esperar()
+
+
+def _mostrar_figura(janela, fid):
+    janela.recalcular()
+    janela.esperar()
+    janela.esperar()
+    i = [e["id"] for e in janela.especs].index(fid)
+    janela.abas_figuras.setCurrentIndex(i)
+    janela.esperar()
+    janela.esperar()
+    return janela.abas_figuras.widget(i).figura
+
+
+def test_rotulos_dos_individuos_no_painel_e_no_menu_da_figura(janela):
+    from modernmca.i18n import tr
+
+    p = janela.painel_classificacao
+    p.modo_rotulos.setCurrentIndex(p.modo_rotulos.findData("nenhum"))
+    assert janela.projeto.dados["figuras"]["individuos"]["rotulos"] == "nenhum"
+    assert not p.n_rotulos.isEnabled()
+    assert _mostrar_figura(janela, "nuvem_individuos").rotulos == {}
+
+    menu = janela.montar_menu_figura("nuvem_individuos", "fundo")
+    sub = menu.actions()[-1].menu()
+    next(a for a in sub.actions() if a.text() == tr("ui.rotulos_ind.todos")).trigger()
+    assert janela.projeto.opcoes_figura("nuvem_individuos") == {"rotulos": "todos"}
+    fig = _mostrar_figura(janela, "nuvem_individuos")
+    assert len(fig.rotulos) > 0
+
+    ind = str(janela.analise.modelo.row_index_[0])
+    menu = janela.montar_menu_figura("nuvem_individuos", "ponto", ind)
+    next(a for a in menu.actions() if a.text() == tr("ui.figura.esconder_ind", nome=ind)).trigger()
+    assert janela.projeto.dados["figuras"]["individuos"]["forcar"] == {ind: "esconder"}
+    assert ind not in _mostrar_figura(janela, "nuvem_individuos").rotulos
+
+    from modernmca.app.paineis import DialogoIndividuos
+
+    dialogo = DialogoIndividuos(janela.analise, janela.projeto.dados["figuras"]["individuos"]["forcar"])
+    dialogo.busca.setText(ind)
+    visiveis = [i for i in range(dialogo.tabela.rowCount()) if not dialogo.tabela.isRowHidden(i)]
+    assert visiveis and all(ind in dialogo.tabela.item(i, 0).text() for i in visiveis)
+    dialogo.todos_automatico()
+    dialogo.busca.setText("")
+    dialogo.tabela.selectRow(1)
+    dialogo.definir_selecionados("mostrar")
+    p.definir_forcados(dialogo.forcados())
+    assert janela.projeto.dados["figuras"]["individuos"]["forcar"] == {str(janela.analise.modelo.row_index_[1]): "mostrar"}
+
+
+def test_clique_direito_acha_rotulo_ponto_e_fundo(janela):
+    from matplotlib.backend_bases import MouseEvent
+
+    janela.projeto.dados["figuras"]["individuos"]["rotulos"] = "nenhum"
+    fig = _mostrar_figura(janela, "nuvem_individuos")
+    canvas = janela.abas_figuras.widget(janela.abas_figuras.currentIndex())
+    colecao, ids = fig.pontos[0]
+    x, y = fig.ax.transData.transform(colecao.get_offsets()[0])
+    evento = MouseEvent("button_press_event", canvas.canvas, x, y, button=3)
+    assert canvas.alvo(evento) == ("ponto", ids[0])
+    x0, y0 = fig.ax.transAxes.transform((0.999, 0.999))
+    assert canvas.alvo(MouseEvent("button_press_event", canvas.canvas, x0, y0, button=3))[0] == "fundo"

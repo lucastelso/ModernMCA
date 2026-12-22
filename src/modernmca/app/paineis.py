@@ -8,9 +8,10 @@ import io
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QImage, QPixmap
-from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout,
-                               QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QSpinBox, QTableWidget,
-                               QTableWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox,
+                               QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit,
+                               QMenu, QPushButton, QSpinBox, QStyledItemDelegate, QTableWidget, QTableWidgetItem,
+                               QVBoxLayout, QWidget)
 
 from ..i18n import tr
 from ..viz.categorias import CRITERIOS
@@ -377,6 +378,10 @@ class PainelAnalise(Painel):
 
 
 # -------------------------------------------------------------------------------------------- classificação
+MODOS_ROTULOS = ("auto", "todos", "nenhum", "foco", "tipicos", "fronteira", "contribuicao", "escolhidos")
+MODOS_COM_N = ("tipicos", "fronteira", "contribuicao")
+
+
 class PainelClassificacao(Painel):
     def __init__(self, janela):
         super().__init__(janela)
@@ -391,14 +396,46 @@ class PainelClassificacao(Painel):
         self.k.setRange(0, 30)
         self.k.setSpecialValueText(tr("ui.classif.auto_k"))
         self.sugerido = QLabel()
+        self.sugerido.setWordWrap(True)
         self.contornos = QCheckBox()
         form.addRow(tr("ui.classif.ativa"), com_ajuda(self.ativa, "cah"))
         form.addRow(tr("ui.classif.n_eixos"), com_ajuda(self.n_eixos, "n_eixos_cah"))
         form.addRow(tr("ui.classif.consolidar"), com_ajuda(self.consolidar, "consolidar"))
         form.addRow(tr("ui.classif.k"), com_ajuda(self.k, "k"))
         form.addRow("", self.sugerido)
-        form.addRow(tr("ui.classif.contornos"), com_ajuda(self.contornos, "contornos"))
         lay.addLayout(form)
+
+        # rótulos dos indivíduos e demais opções das figuras de indivíduos
+        self.grupo_individuos = QGroupBox(tr("ui.classif.grupo_individuos"))
+        fi = QFormLayout(self.grupo_individuos)
+        self.modo_rotulos = _combo([(m, tr(f"ui.rotulos_ind.{m}")) for m in MODOS_ROTULOS])
+        self.n_rotulos = QSpinBox()
+        self.n_rotulos.setRange(1, 1000)
+        self.medida = _combo([(m, tr(f"ui.medida.{m}")) for m in ("contribuicao", "cos2")])
+        self.coluna_rotulo = QComboBox()
+        self.tamanho_rotulo = QSpinBox()
+        self.tamanho_rotulo.setRange(5, 30)
+        self.outras_classes = QCheckBox()
+        self.folhas = _combo([(60, tr("ui.folhas.60")), (0, tr("ui.folhas.0"))])
+        self.bt_escolher = QPushButton(tr("ui.classif.escolher"))
+        self.bt_escolher.clicked.connect(self.escolher_individuos)
+        self.escolhidos = QLabel()
+        caixa = QWidget()
+        hl = QHBoxLayout(caixa)
+        hl.setContentsMargins(0, 0, 0, 0)
+        hl.addWidget(self.bt_escolher)
+        hl.addWidget(self.escolhidos, 1)
+        fi.addRow(tr("ui.classif.rotulos"), com_ajuda(self.modo_rotulos, "rotulos_individuos"))
+        fi.addRow(tr("ui.classif.n_rotulos"), com_ajuda(self.n_rotulos, "n_rotulos"))
+        fi.addRow(tr("ui.classif.medida"), com_ajuda(self.medida, "medida_rotulos"))
+        fi.addRow("", com_ajuda(caixa, "escolher_individuos"))
+        fi.addRow(tr("ui.classif.coluna_rotulo"), com_ajuda(self.coluna_rotulo, "coluna_rotulo"))
+        fi.addRow(tr("ui.classif.tamanho_rotulo"), com_ajuda(self.tamanho_rotulo, "tamanho_rotulo"))
+        fi.addRow(tr("ui.classif.outras_classes"), com_ajuda(self.outras_classes, "outras_classes"))
+        fi.addRow(tr("ui.classif.folhas"), com_ajuda(self.folhas, "folhas_dendrograma"))
+        fi.addRow(tr("ui.classif.contornos"), com_ajuda(self.contornos, "contornos"))
+        lay.addWidget(self.grupo_individuos)
+
         lay.addWidget(QLabel(tr("ui.classif.classes")))
         self.tabela = QTableWidget(0, 4)
         self.tabela.setHorizontalHeader(CabecalhoAjuda(lambda s: ["classe", "nomes_classes", "nomes_classes", "n"][s]))
@@ -408,8 +445,13 @@ class PainelClassificacao(Painel):
         lay.addWidget(self.tabela)
         for ch in (self.ativa, self.consolidar, self.contornos):
             ch.toggled.connect(self._ler)
-        for s in (self.n_eixos, self.k):
-            s.valueChanged.connect(self._ler)
+        for sp in (self.n_eixos, self.k):
+            sp.valueChanged.connect(self._ler)
+        for c in (self.modo_rotulos, self.medida, self.coluna_rotulo, self.folhas):
+            c.currentIndexChanged.connect(self._ler_individuos)
+        for sp in (self.n_rotulos, self.tamanho_rotulo):
+            sp.valueChanged.connect(self._ler_individuos)
+        self.outras_classes.toggled.connect(self._ler_individuos)
 
     def carregar(self):
         self._bloq = True
@@ -419,7 +461,28 @@ class PainelClassificacao(Painel):
         self.consolidar.setChecked(bool(c.get("consolidar", True)))
         self.k.setValue(int(c.get("k") or 0))
         self.contornos.setChecked(bool(c.get("contornos", True)))
+        ind = self.cfg["figuras"]["individuos"]
+        self.modo_rotulos.setCurrentIndex(max(self.modo_rotulos.findData(ind.get("rotulos", "auto")), 0))
+        self.n_rotulos.setValue(int(ind.get("n") or 5))
+        self.medida.setCurrentIndex(max(self.medida.findData(ind.get("medida", "contribuicao")), 0))
+        self.coluna_rotulo.clear()
+        self.coluna_rotulo.addItem(tr("ui.classif.identificador"), None)
+        leitura = self.janela.leitura
+        for col in (leitura.variaveis.columns if leitura is not None else []):
+            self.coluna_rotulo.addItem(str(col), str(col))
+        self.coluna_rotulo.setCurrentIndex(max(self.coluna_rotulo.findData(ind.get("coluna")), 0))
+        self.tamanho_rotulo.setValue(int(ind.get("tamanho") or 10))
+        self.outras_classes.setChecked(bool(ind.get("outras_classes", True)))
+        self.folhas.setCurrentIndex(max(self.folhas.findData(int(ind.get("folhas") or 0) and 60), 0))
+        self._estado_individuos()
         self._bloq = False
+
+    def _estado_individuos(self):
+        modo = self.modo_rotulos.currentData()
+        self.n_rotulos.setEnabled(modo in MODOS_COM_N)
+        self.medida.setEnabled(modo == "contribuicao")
+        n = len(self.cfg["figuras"]["individuos"].get("forcar") or {})
+        self.escolhidos.setText(tr("ui.classif.escolhidos", n=n) if n else "")
 
     def _ler(self, *_):
         if self._bloq:
@@ -430,6 +493,33 @@ class PainelClassificacao(Painel):
         c["consolidar"] = self.consolidar.isChecked()
         c["k"] = self.k.value() or None
         c["contornos"] = self.contornos.isChecked()
+        self._emitir()
+
+    def _ler_individuos(self, *_):
+        if self._bloq:
+            return
+        ind = self.cfg["figuras"]["individuos"]
+        ind["rotulos"] = self.modo_rotulos.currentData()
+        ind["n"] = self.n_rotulos.value()
+        ind["medida"] = self.medida.currentData()
+        ind["coluna"] = self.coluna_rotulo.currentData()
+        ind["tamanho"] = self.tamanho_rotulo.value()
+        ind["outras_classes"] = self.outras_classes.isChecked()
+        ind["folhas"] = self.folhas.currentData()
+        self._estado_individuos()
+        self._emitir()
+
+    def escolher_individuos(self):
+        analise = self.janela.analise
+        if analise is None:
+            return
+        dialogo = DialogoIndividuos(analise, self.cfg["figuras"]["individuos"].get("forcar") or {}, self)
+        if dialogo.exec() == QDialog.Accepted:
+            self.definir_forcados(dialogo.forcados())
+
+    def definir_forcados(self, forcar: dict):
+        self.cfg["figuras"]["individuos"]["forcar"] = dict(forcar)
+        self._estado_individuos()
         self._emitir()
 
     def resultado(self, analise):
@@ -474,6 +564,102 @@ class PainelClassificacao(Painel):
         numero = self.tabela.cellWidget(item.row(), 1).value()
         self.cfg["classificacao"].setdefault("nomes", {})[str(numero)] = item.text().strip() or None
         self._emitir()
+
+
+class _DelegadoModo(QStyledItemDelegate):
+    """Editor (lista) do rótulo forçado de um indivíduo: automático, sempre mostrar ou sempre esconder."""
+
+    def createEditor(self, parent, option, index):
+        combo = QComboBox(parent)
+        for m in ("auto", "mostrar", "esconder"):
+            combo.addItem(tr(f"ui.modo.{m}"), m)
+        return combo
+
+    def setEditorData(self, editor, index):
+        editor.setCurrentIndex(max(editor.findData(index.data(Qt.UserRole) or "auto"), 0))
+
+    def setModelData(self, editor, model, index):
+        modo = editor.currentData()
+        model.setData(index, modo, Qt.UserRole)
+        model.setData(index, tr(f"ui.modo.{modo}"), Qt.DisplayRole)
+
+
+class DialogoIndividuos(QDialog):
+    """Lista dos indivíduos, com busca, para forçar o rótulo de cada um (mostrar/esconder) em todas as figuras."""
+
+    def __init__(self, analise, forcar: dict, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("ui.escolher.titulo"))
+        self.resize(640, 560)
+        lay = QVBoxLayout(self)
+        instrucao = QLabel(tr("ui.escolher.instrucao"))
+        instrucao.setWordWrap(True)
+        lay.addWidget(instrucao)
+        self.busca = QLineEdit()
+        self.busca.setPlaceholderText(tr("ui.escolher.busca"))
+        self.busca.textChanged.connect(self.filtrar)
+        lay.addWidget(self.busca)
+        textos = analise.textos_individuos()
+        classes = analise.classes.map(analise.nome_classe) if analise.classes is not None else None
+        self.tabela = QTableWidget(0, 4)
+        self.tabela.setHorizontalHeaderLabels([tr("ui.escolher.individuo"), tr("ui.escolher.texto"),
+                                               tr("ui.escolher.classe"), tr("ui.escolher.rotulo")])
+        self.tabela.setItemDelegateForColumn(3, _DelegadoModo(self.tabela))
+        self.tabela.setEditTriggers(QAbstractItemView.AllEditTriggers)
+        self.tabela.setSelectionBehavior(QAbstractItemView.SelectRows)
+        indice = list(analise.modelo.row_index_)
+        self.tabela.setRowCount(len(indice))
+        for i, ind in enumerate(indice):
+            self.tabela.setItem(i, 0, _item_fixo(str(ind)))
+            self.tabela.setItem(i, 1, _item_fixo(textos.get(ind, str(ind))))
+            self.tabela.setItem(i, 2, _item_fixo(str(classes.get(ind, "")) if classes is not None else ""))
+            modo = forcar.get(str(ind), "auto")
+            item = QTableWidgetItem(tr(f"ui.modo.{modo}"))
+            item.setData(Qt.UserRole, modo)
+            self.tabela.setItem(i, 3, item)
+        self.tabela.resizeColumnsToContents()
+        lay.addWidget(self.tabela, 1)
+        botoes_lote = QHBoxLayout()
+        for modo in ("mostrar", "esconder", "auto"):
+            bt = QPushButton(tr(f"ui.modo.{modo}"))
+            bt.clicked.connect(lambda _=False, m=modo: self.definir_selecionados(m))
+            botoes_lote.addWidget(bt)
+        todos = QPushButton(tr("ui.escolher.todos_auto"))
+        todos.clicked.connect(self.todos_automatico)
+        botoes_lote.addStretch(1)
+        botoes_lote.addWidget(todos)
+        lay.addLayout(botoes_lote)
+        botoes = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        botoes.accepted.connect(self.accept)
+        botoes.rejected.connect(self.reject)
+        lay.addWidget(botoes)
+
+    def _definir(self, linha: int, modo: str):
+        item = self.tabela.item(linha, 3)
+        item.setData(Qt.UserRole, modo)
+        item.setText(tr(f"ui.modo.{modo}"))
+
+    def definir_selecionados(self, modo: str):
+        for linha in {i.row() for i in self.tabela.selectedIndexes()}:
+            self._definir(linha, modo)
+
+    def todos_automatico(self):
+        for linha in range(self.tabela.rowCount()):
+            self._definir(linha, "auto")
+
+    def filtrar(self, termo: str):
+        termo = termo.strip().lower()
+        for linha in range(self.tabela.rowCount()):
+            texto = (self.tabela.item(linha, 0).text() + " " + self.tabela.item(linha, 1).text()).lower()
+            self.tabela.setRowHidden(linha, bool(termo) and termo not in texto)
+
+    def forcados(self) -> dict:
+        saida = {}
+        for linha in range(self.tabela.rowCount()):
+            modo = self.tabela.item(linha, 3).data(Qt.UserRole)
+            if modo in ("mostrar", "esconder"):
+                saida[self.tabela.item(linha, 0).text()] = modo
+        return saida
 
 
 # --------------------------------------------------------------------------------------------- suplementares
@@ -615,4 +801,4 @@ class PainelSuplementares(Painel):
 
 
 __all__ = ["PainelVariaveis", "PainelCategorias", "PainelAnalise", "PainelClassificacao", "PainelSuplementares",
-           "icone_marcador"]
+           "DialogoIndividuos", "MODOS_ROTULOS", "icone_marcador"]

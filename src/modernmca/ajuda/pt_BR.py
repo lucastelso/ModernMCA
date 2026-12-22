@@ -366,4 +366,70 @@ AJUDA = {
     "coluna_id": _e("Coluna de identificação", "Coluna com o nome de cada indivíduo.", "", "", ""),
     "separador": _e("Separador", "Como os nomes das colunas 0/1 separam a variável da categoria ('=', ':' ou '_').",
                     "Com '_', o agrupamento é validado: em cada bloco a soma de cada linha deve ser 1.", "", ""),
+    "rotulos_individuos": _e(
+        "Rótulos dos indivíduos",
+        ("Quais indivíduos recebem rótulo nas figuras de indivíduos (nuvem com as classes, figuras de foco e "
+         "indivíduos com suplementares)."),
+        ("Automático rotula todos até 200 indivíduos. Com mais, escolha um critério: a classe em foco, os típicos "
+         "(perto do centro da própria classe), os de fronteira (perto de outra classe), os de maior contribuição "
+         "ou cos² no plano, ou só os escolhidos à mão. Clique com o botão direito numa figura para mudar só ela."),
+        "Rotular todos numa nuvem grande cobre os pontos: prefira um critério e complete com os escolhidos à mão.",
+        "",
+    ),
+    "n_rotulos": _e(
+        "Quantos indivíduos",
+        "Número de indivíduos rotulados por classe (típicos e fronteira) ou no total (maior contribuição).",
+        "Indivíduos no mesmo ponto dividem um rótulo, por isso podem aparecer menos rótulos que o número pedido.",
+        "",
+        "",
+    ),
+    "medida_rotulos": _e(
+        "Medida para rotular",
+        ("Contribuição: o peso do indivíduo na formação dos dois eixos do plano. Qualidade (cos²): o quanto a "
+         "posição do indivíduo é bem representada pelo plano."),
+        ("A contribuição destaca quem define os eixos; o cos² destaca quem está bem posicionado no plano, mesmo "
+         "sem pesar nos eixos."),
+        "",
+        "",
+    ),
+    "coluna_rotulo": _e(
+        "Texto do rótulo",
+        ("Texto mostrado no rótulo de cada indivíduo: o identificador ou o valor de uma coluna do arquivo (por "
+         "exemplo, um nome curto)."),
+        ("Uma coluna com um valor por linha recebe o papel 'ignorada' ao abrir os dados: ela não entra na "
+         "análise, mas pode dar o texto dos rótulos."),
+        "Valores vazios voltam ao identificador.",
+        "",
+    ),
+    "tamanho_rotulo": _e(
+        "Tamanho dos rótulos",
+        "Tamanho da fonte, em pontos, dos rótulos dos indivíduos.",
+        "Os rótulos das outras classes nas figuras de foco saem um ponto menores.",
+        "",
+        "",
+    ),
+    "outras_classes": _e(
+        "Rótulos das outras classes",
+        "Nas figuras de foco, se os indivíduos das demais classes também recebem rótulo (em cinza).",
+        "Desligue para deixar a figura de foco só com os nomes da classe destacada.",
+        "",
+        "",
+    ),
+    "folhas_dendrograma": _e(
+        "Folhas do dendrograma",
+        ("Com até 60 folhas, um dendrograma grande mostra só as últimas fusões (cada folha é um grupo, com o "
+         "número de indivíduos entre parênteses). Com todas, cada indivíduo vira uma folha, com o texto do "
+         "rótulo."),
+        "A figura fica mais larga com muitas folhas.",
+        "",
+        "",
+    ),
+    "escolher_individuos": _e(
+        "Escolher indivíduos",
+        "Lista dos indivíduos com busca, para forçar o rótulo de cada um: sempre mostrar ou sempre esconder.",
+        ("Os rótulos forçados valem em qualquer modo e em todas as figuras de indivíduos. No modo 'só os "
+         "escolhidos à mão', aparecem apenas os marcados para mostrar."),
+        "",
+        "",
+    ),
 }

@@ -7,8 +7,8 @@ from pathlib import Path
 from PySide6.QtCore import QLocale, QSettings, Qt, QThreadPool, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QLabel,
-                               QMainWindow, QMessageBox, QProgressBar, QScrollArea, QSplitter, QStyle, QTabWidget,
-                               QToolBar, QVBoxLayout)
+                               QMainWindow, QMenu, QMessageBox, QProgressBar, QScrollArea, QSplitter, QStyle,
+                               QTabWidget, QToolBar, QVBoxLayout)
 
 from .. import __url__, __version__
 from ..analise import Analise
@@ -434,6 +434,7 @@ class JanelaPrincipal(QMainWindow):
                 canvas = CanvasFigura()
                 canvas.rotulo_movido.connect(lambda el, dx, dy, fid=e["id"]: self.rotulo_movido(fid, el, dx, dy))
                 canvas.restaurar.connect(lambda el, fid=e["id"]: self.restaurar_rotulos(fid, el))
+                canvas.menu_pedido.connect(lambda tipo, chave, fid=e["id"]: self.menu_figura(fid, tipo, chave))
                 self.abas_figuras.addTab(canvas, self.titulo_figura(e))
             self.abas_figuras.setCurrentIndex(max(0, min(atual, len(especs) - 1)))
             self.abas_figuras.blockSignals(False)
@@ -483,6 +484,62 @@ class JanelaPrincipal(QMainWindow):
             if e["id"] == figura:
                 self.abas_figuras.widget(i).desatualizada = True
         self.renderizar_atual()
+
+    # ------------------------------------------------------------------ menu da figura
+    def montar_menu_figura(self, figura: str, tipo: str, chave=None) -> QMenu:
+        """Menu do botão direito numa figura: restaurar rótulos, rótulo de um indivíduo e rótulos desta figura."""
+        from .paineis import MODOS_ROTULOS
+
+        menu = QMenu(self)
+        espec = next((e for e in self.especs if e["id"] == figura), {})
+        individuos = espec.get("tipo") == "individuos"
+        if tipo == "rotulo":
+            menu.addAction(tr("ui.figura.restaurar_um"), lambda: self.restaurar_rotulos(figura, chave))
+            menu.addAction(tr("ui.figura.restaurar_todos"), lambda: self.restaurar_rotulos(figura, None))
+        if individuos and tipo in ("rotulo", "ponto") and not str(chave).startswith("sup:"):
+            if not menu.isEmpty():
+                menu.addSeparator()
+            textos = self.analise.textos_individuos() if self.analise is not None else {}
+            nome = next((t for i, t in textos.items() if str(i) == str(chave)), str(chave))
+            atual = (self.projeto.dados["figuras"]["individuos"].get("forcar") or {}).get(str(chave))
+            for modo, rotulo in (("mostrar", "ui.figura.mostrar_ind"), ("esconder", "ui.figura.esconder_ind"),
+                                 (None, "ui.figura.auto_ind")):
+                acao = menu.addAction(tr(rotulo, nome=nome), lambda m=modo: self.forcar_rotulo(chave, m))
+                acao.setCheckable(True)
+                acao.setChecked(atual == modo)
+        if individuos:
+            if not menu.isEmpty():
+                menu.addSeparator()
+            sub = menu.addMenu(tr("ui.figura.rotulos_figura"))
+            atual = self.projeto.opcoes_figura(figura).get("rotulos")
+            grupo = QActionGroup(sub)
+            for modo in (None, *MODOS_ROTULOS):
+                texto = tr("ui.figura.padrao_painel") if modo is None else tr(f"ui.rotulos_ind.{modo}")
+                acao = sub.addAction(texto, lambda m=modo: self.rotulos_da_figura(figura, m))
+                acao.setCheckable(True)
+                acao.setChecked(atual == modo)
+                grupo.addAction(acao)
+                if modo is None:
+                    sub.addSeparator()
+        return menu
+
+    def menu_figura(self, figura: str, tipo: str, chave=None):
+        from PySide6.QtGui import QCursor
+
+        menu = self.montar_menu_figura(figura, tipo, chave)
+        if not menu.isEmpty():
+            menu.exec(QCursor.pos())
+
+    def forcar_rotulo(self, individuo, modo):
+        """Mostrar, esconder ou devolver ao modo escolhido o rótulo de um indivíduo (em todas as figuras)."""
+        self.projeto.forcar_rotulo_individuo(individuo, modo)
+        self.painel_classificacao._estado_individuos()
+        self.mudou()
+
+    def rotulos_da_figura(self, figura: str, modo):
+        """Modo dos rótulos dos indivíduos só desta figura (None: o padrão do painel Classificação)."""
+        self.projeto.definir_opcao_figura(figura, "rotulos", modo)
+        self.mudou()
 
     # ------------------------------------------------------------------ exportar, preferências, ajuda
     def exportar(self, pasta=None):

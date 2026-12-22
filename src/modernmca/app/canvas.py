@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from PySide6.QtCore import Signal
-from PySide6.QtGui import QColor, QCursor, QPalette
-from PySide6.QtWidgets import QLabel, QMenu, QVBoxLayout, QWidget
+from PySide6.QtGui import QColor, QPalette
+from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from ..i18n import tr
 from ..viz.rotulos import deslocamento_atual
@@ -82,6 +82,7 @@ class MolduraProporcional(QWidget):
 class CanvasFigura(QWidget):
     rotulo_movido = Signal(str, float, float)  # elemento, dx, dy
     restaurar = Signal(object)  # elemento ou None (todos)
+    menu_pedido = Signal(str, object)  # 'rotulo' (chave), 'ponto' (id do indivíduo) ou 'fundo' (None)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -113,6 +114,7 @@ class CanvasFigura(QWidget):
             r.texto.set_picker(True)
             self._por_texto[id(r.texto)] = chave
         self.canvas.mpl_connect("pick_event", self._pegar)
+        self.canvas.mpl_connect("button_press_event", self._apertar)
         self.canvas.mpl_connect("motion_notify_event", self._mover)
         self.canvas.mpl_connect("button_release_event", self._soltar)
         self.canvas.draw_idle()
@@ -125,10 +127,7 @@ class CanvasFigura(QWidget):
     # ------------------------------------------------------------------ arrasto
     def _pegar(self, evento):
         chave = self._por_texto.get(id(evento.artist))
-        if chave is None or evento.mouseevent.xdata is None:
-            return
-        if evento.mouseevent.button == 3:
-            self._menu(chave)
+        if chave is None or evento.mouseevent.xdata is None or evento.mouseevent.button != 1:
             return
         x, y = evento.artist.get_position()
         self._arrastando = (chave, x - evento.mouseevent.xdata, y - evento.mouseevent.ydata)
@@ -154,12 +153,20 @@ class CanvasFigura(QWidget):
         r.texto.set_position((r.x + dx, r.y + dy))
         self.rotulo_movido.emit(chave, dx, dy)
 
-    def _menu(self, chave: str):
-        menu = QMenu(self)
-        um = menu.addAction(tr("ui.figura.restaurar_um"))
-        todos = menu.addAction(tr("ui.figura.restaurar_todos"))
-        escolha = menu.exec(QCursor.pos())
-        if escolha is um:
-            self.restaurar.emit(chave)
-        elif escolha is todos:
-            self.restaurar.emit(None)
+    def alvo(self, evento) -> tuple[str, object]:
+        """O que está sob o mouse: ('rotulo', chave), ('ponto', id do indivíduo) ou ('fundo', None)."""
+        for chave, r in self.figura.rotulos.items():
+            if r.texto.get_visible() and r.texto.contains(evento)[0]:
+                return "rotulo", chave
+        for colecao, ids in self.figura.pontos:
+            achou, info = colecao.contains(evento)
+            if achou and len(info.get("ind", [])):
+                return "ponto", ids[int(info["ind"][0])]
+        return "fundo", None
+
+    def _apertar(self, evento):
+        """Botão direito: a janela monta o menu (restaurar rótulos, rótulo do indivíduo, rótulos da figura)."""
+        if evento.button != 3 or self.figura is None or evento.inaxes is None:
+            return
+        tipo, chave = self.alvo(evento)
+        self.menu_pedido.emit(tipo, chave)

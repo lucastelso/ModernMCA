@@ -29,6 +29,12 @@ class FiguraACM:
     ax: object
     tipo: str
     rotulos: dict[str, Rotulo] = field(default_factory=dict)
+    #: (coleção de pontos, ids dos indivíduos) das figuras de indivíduos, para o clique direito sobre um ponto
+    pontos: list = field(default_factory=list)
+    #: estilo das setas dos rótulos deslocados à mão (o mesmo de `rotulos.posicionar`)
+    setas: dict | None = None
+    #: o ajuste automático dos rótulos ficou para depois (a figura saiu com os rótulos nas posições de partida)
+    pendente: bool = False
 
 
 def categorias_destacadas(modelo, eixos=(0, 1), criterio: str = "contrib_eixos", valor=None) -> set[str]:
@@ -185,4 +191,4 @@ def nuvem_categorias(modelo, eixos=(0, 1), *, rotulos: Mapping[str, str] | None 
         ax.legend(handles=proxies, title=titulo_legenda or tr_em(idioma, "fig.legenda.variaveis"),
                   loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=True, fontsize=10)
         fig.tight_layout()
-    return FiguraACM(fig, ax, "categorias", artistas)
+    return FiguraACM(fig, ax, "categorias", artistas, setas=PARAMS_CATEGORIAS["arrowprops"])

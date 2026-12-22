@@ -40,7 +40,12 @@ def padrao() -> dict:
                    "circularidade": [], "robustez": True, "limiar_redundancia": 0.7},
         "figuras": {"preset": "dissertacao", "fonte": "DejaVu Serif", "tamanho_fonte": 12, "idioma": None,
                     "titulo_legenda": None, "legenda_suplementares": None, "ajustar_rotulos": True,
-                    "limites_comuns": {"margens": [0.09, 0.18, 0.09, 0.09], "relativas": True}, "lista": None},
+                    "limites_comuns": {"margens": [0.09, 0.18, 0.09, 0.09], "relativas": True}, "lista": None,
+                    # rótulos dos indivíduos nas figuras de indivíduos e no dendrograma (padrão de todas as figuras)
+                    "individuos": {"rotulos": "auto", "n": 5, "medida": "contribuicao", "coluna": None,
+                                   "tamanho": 10, "outras_classes": True, "forcar": {}, "folhas": 60},
+                    # id da figura -> opções que valem só para ela (ex.: {"rotulos": "todos"})
+                    "opcoes": {}},
         # figura -> {elemento: [dx, dy]}
         "deslocamentos": {},
     }
@@ -50,7 +55,8 @@ def _mesclar(base: dict, novo: dict) -> dict:
     for k, v in novo.items():
         if isinstance(v, dict) and isinstance(base.get(k), dict) and k not in ("variaveis", "categorias",
                                                                                 "deslocamentos", "orientacao",
-                                                                                "renumerar", "nomes", "rotulos"):
+                                                                                "renumerar", "nomes", "rotulos",
+                                                                                "forcar", "opcoes"):
             _mesclar(base[k], v)
         else:
             base[k] = v
@@ -166,6 +172,27 @@ class Projeto:
 
     def guardar_deslocamento(self, figura: str, elemento: str, dx: float, dy: float):
         self.dados["deslocamentos"].setdefault(figura, {})[elemento] = [float(dx), float(dy)]
+
+    def opcoes_figura(self, figura: str) -> dict:
+        return self.dados["figuras"]["opcoes"].get(figura, {})
+
+    def definir_opcao_figura(self, figura: str, chave: str, valor):
+        """Opção que vale só para uma figura (None volta ao padrão do painel)."""
+        opcoes = self.dados["figuras"]["opcoes"]
+        if valor is None:
+            opcoes.get(figura, {}).pop(chave, None)
+            if not opcoes.get(figura):
+                opcoes.pop(figura, None)
+        else:
+            opcoes.setdefault(figura, {})[chave] = valor
+
+    def forcar_rotulo_individuo(self, individuo, modo: str | None):
+        """Rótulo de um indivíduo: 'mostrar', 'esconder' ou None (segue o modo escolhido)."""
+        forcar = self.dados["figuras"]["individuos"]["forcar"]
+        if modo is None:
+            forcar.pop(str(individuo), None)
+        else:
+            forcar[str(individuo)] = modo
 
     def restaurar_rotulos(self, figura: str, elemento: str | None = None):
         """Volta um rótulo (ou todos os da figura) à posição automática."""

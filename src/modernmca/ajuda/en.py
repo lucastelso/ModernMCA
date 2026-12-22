@@ -330,4 +330,70 @@ AJUDA = {
     "coluna_id": _e("Identifier column", "Column with each individual's name.", "", "", ""),
     "separador": _e("Separator", "How the names of 0/1 columns separate variable from category ('=', ':' or '_').",
                     "With '_', grouping is validated: in each block every row must sum to 1.", "", ""),
+    "rotulos_individuos": _e(
+        "Individual labels",
+        ("Which individuals get a label in the individuals figures (cloud with the clusters, highlight figures "
+         "and individuals with supplementary points)."),
+        ("Automatic labels everyone up to 200 individuals. Above that, pick a criterion: the highlighted cluster, "
+         "the typical ones (close to their cluster centre), the borderline ones (close to another cluster), the "
+         "highest contribution or cos² in the plane, or only those picked by hand. Right-click a figure to change "
+         "it alone."),
+        "Labelling everyone in a large cloud hides the points: prefer a criterion and add individuals by hand.",
+        "",
+    ),
+    "n_rotulos": _e(
+        "How many individuals",
+        "Number of labelled individuals per cluster (typical and borderline) or in total (highest contribution).",
+        "Individuals at the same point share one label, so fewer labels than requested may appear.",
+        "",
+        "",
+    ),
+    "medida_rotulos": _e(
+        "Measure for labelling",
+        ("Contribution: how much the individual weighs in building the two axes of the plane. Quality (cos²): how "
+         "well the plane represents the individual's position."),
+        ("Contribution highlights those who define the axes; cos² highlights those well placed in the plane, even "
+         "without weighing on the axes."),
+        "",
+        "",
+    ),
+    "coluna_rotulo": _e(
+        "Label text",
+        ("Text shown in each individual's label: the identifier or the value of a column of the file (for "
+         "instance, a short name)."),
+        ("A column with one value per row gets the 'ignored' role when the data are opened: it stays out of the "
+         "analysis but can provide the label text."),
+        "Empty values fall back to the identifier.",
+        "",
+    ),
+    "tamanho_rotulo": _e(
+        "Label size",
+        "Font size, in points, of the individual labels.",
+        "Labels of the other clusters in highlight figures are one point smaller.",
+        "",
+        "",
+    ),
+    "outras_classes": _e(
+        "Labels of the other clusters",
+        "In highlight figures, whether individuals of the other clusters are labelled too (in grey).",
+        "Turn it off to keep only the names of the highlighted cluster.",
+        "",
+        "",
+    ),
+    "folhas_dendrograma": _e(
+        "Dendrogram leaves",
+        ("With up to 60 leaves, a large dendrogram shows only the last merges (each leaf is a group, with its "
+         "number of individuals in parentheses). With all, each individual is a leaf, with its label text."),
+        "The figure gets wider with many leaves.",
+        "",
+        "",
+    ),
+    "escolher_individuos": _e(
+        "Pick individuals",
+        "Searchable list of individuals, to force each label: always show or always hide.",
+        ("Forced labels apply in any mode and in every individuals figure. In the 'only those picked by hand' "
+         "mode, only those marked to show appear."),
+        "",
+        "",
+    ),
 }

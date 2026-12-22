@@ -19,16 +19,21 @@ def altura_corte(cah, k: int) -> float:
 
 
 def dendrograma(cah, k: int | None = None, nomes=None, idioma: str = "pt_BR", fonte: str = "DejaVu Serif",
-                tamanho_fonte: float = 12, figsize=(12, 7), max_folhas: int = 60) -> FiguraACM:
+                tamanho_fonte: float = 12, figsize=None, max_folhas: int | None = 60) -> FiguraACM:
     """Dendrograma de Ward (em cinza) com a linha de corte em k classes. Com mais de `max_folhas` indivíduos, mostra
-    só as últimas fusões."""
+    só as últimas fusões; `max_folhas` 0 ou None mostra todas as folhas, com o nome de cada indivíduo (`nomes`, na
+    ordem de `cah.classes`; padrão: o identificador). A largura cresce com o número de folhas."""
     from scipy.cluster.hierarchy import dendrogram
     k = k or cah.n_classes
     nomes = list(map(str, nomes if nomes is not None else cah.classes.index))
     n = len(nomes)
+    truncar = bool(max_folhas) and n > max_folhas
+    if figsize is None:
+        folhas = max_folhas if truncar else n
+        figsize = (min(60.0, max(12.0, 0.2 * folhas)), 7)
     with est.contexto(fonte, tamanho_fonte):
         fig, ax = est.nova_figura(figsize)
-        kw = dict(truncate_mode="lastp", p=max_folhas) if n > max_folhas else dict(labels=nomes)
+        kw = dict(truncate_mode="lastp", p=max_folhas) if truncar else dict(labels=nomes)
         dendrogram(cah.linkage, ax=ax, color_threshold=0, above_threshold_color="#3A3A3A",
                    leaf_rotation=90, leaf_font_size=9, **kw)
         corte = altura_corte(cah, k)
