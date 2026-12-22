@@ -2,11 +2,20 @@
 
 Usada pela linha de comando (`modernmca gerar`) e pela interface. Cada etapa guarda o resultado num atributo, e as
 figuras são geradas sob demanda (`figura(espec)`), a partir da lista do projeto ou da lista padrão.
+
+Recálculo por etapas: `executar(anterior=...)` compara a assinatura de cada etapa (as partes do projeto de que ela
+depende) com a da análise anterior e reaproveita o resultado quando nada mudou. Mudar uma cor, um rótulo ou a fonte
+não refaz a ACM, a CAH nem as permutações dos ponderados; os resultados dos testes que já rodaram também continuam
+valendo enquanto os dados, os papéis e as classes forem os mesmos.
 """
 from __future__ import annotations
 
+import copy
+import json
+import os
 import warnings
 from collections.abc import Callable
+from contextlib import contextmanager
 from itertools import combinations
 
 import numpy as np
@@ -43,6 +52,11 @@ class Analise:
         self.sup_categoricas = self.sup_ponderados = self.individuos_sup = None
         self.associacoes = self.classe_x = self.circularidade = self.kruskal = self.correlacoes = None
         self.robustez = None
+        self._anterior: Analise | None = None
+        self._assinaturas: dict[str, str] = {}
+        self._avisos_etapas: dict[str, list] = {}
+        self._ponderados_brutos = None
+        self._tabelas_base = None
 
     # ------------------------------------------------------------------ dados
     @property
@@ -71,14 +85,62 @@ class Analise:
                     missing={v: self.projeto.variavel(v).get("faltantes", "raise") for v in ativas})
 
     # ------------------------------------------------------------------ execução
-    def executar(self, testes_estatisticos: bool | None = None, progresso: Progresso | None = None) -> "Analise":
-        """Roda todas as etapas. Os avisos de cada etapa ficam em `self.avisos`."""
+    def executar(self, testes_estatisticos: bool | None = None, progresso: Progresso | None = None,
+                 anterior: "Analise | None" = None) -> "Analise":
+        """Roda todas as etapas. Os avisos de cada etapa ficam em `self.avisos`. Com `anterior` (uma análise já
+        executada com os mesmos dados), as etapas cuja assinatura não mudou são reaproveitadas."""
+        self._anterior = anterior if anterior is not None and anterior.leitura is self.leitura else None
+        self._assinaturas, self._avisos_etapas = {}, {}
+        try:
+            with warnings.catch_warnings(record=True) as registro:
+                warnings.simplefilter("always", AvisoACM)
+                self._executar(testes_estatisticos, progresso)
+        finally:
+            self._anterior = None
+        novos = [a for lista in self._avisos_etapas.values() for a in lista]
+        novos += [w.message for w in registro if isinstance(w.message, AvisoACM)]
+        vistos = {id(a) for a in self.avisos}
+        for aviso in novos:
+            if id(aviso) not in vistos:
+                vistos.add(id(aviso))
+                self.avisos.append(aviso)
+        return self
+
+    # ------------------------------------------------------------------ etapas
+    @staticmethod
+    def _assinatura(obj) -> str:
+        return json.dumps(obj, sort_keys=True, default=str, ensure_ascii=False)
+
+    def assinatura(self, etapa: str) -> str | None:
+        """Assinatura de uma etapa já executada ('acm', 'cah', 'suplementares', 'ponderados', 'individuos', 'testes',
+        'classes', 'tabelas'): muda quando muda alguma entrada da etapa."""
+        return self._assinaturas.get(etapa)
+
+    def _reaproveitar(self, etapa: str, assinatura: str) -> bool:
+        """Guarda a assinatura da etapa; True se a análise anterior tem a mesma (os avisos dela são copiados)."""
+        self._assinaturas[etapa] = assinatura
+        ant = self._anterior
+        if ant is None or ant._assinaturas.get(etapa) != assinatura:
+            return False
+        self._avisos_etapas[etapa] = list(ant._avisos_etapas.get(etapa, []))
+        return True
+
+    @contextmanager
+    def _registrar(self, etapa: str):
+        """Guarda os avisos emitidos dentro da etapa (para copiá-los quando ela for reaproveitada)."""
         with warnings.catch_warnings(record=True) as registro:
             warnings.simplefilter("always", AvisoACM)
-            self._executar(testes_estatisticos, progresso)
-        vistos = {id(a) for a in self.avisos}
-        self.avisos += [w.message for w in registro if isinstance(w.message, AvisoACM) and id(w.message) not in vistos]
-        return self
+            yield
+        self._avisos_etapas[etapa] = [w.message for w in registro if isinstance(w.message, AvisoACM)]
+
+    @staticmethod
+    def _arquivo(projeto, secao: dict) -> dict:
+        caminho = projeto.caminho_dados(secao)
+        try:
+            mtime = os.path.getmtime(caminho)
+        except OSError:
+            mtime = None
+        return {"caminho": str(caminho), "sha256": secao.get("sha256"), "mtime": mtime}
 
     def _etapa(self, progresso, nome, i, n):
         if progresso is not None:
@@ -90,54 +152,106 @@ class Analise:
         ativas = self.variaveis_por_papel("ativa")
         if len(ativas) < 2:
             raise ErroACM("erro.poucas_variaveis", q=len(ativas))
-        self._etapa(progresso, "acm", 0, 1)
-        self.modelo = ModernMCA(**self.parametros_acm()).fit(V[ativas])
-        if a.get("orientacao"):
-            self.modelo.orientar({int(k): (v[0], int(v[1])) for k, v in a["orientacao"].items()})
-        if a.get("inverter"):
-            self.modelo.inverter(a["inverter"])
+        ant = self._anterior
+        params = self.parametros_acm()
+        sig_acm = self._assinatura({"leitura": id(self.leitura), "ativas": ativas, "params": params,
+                                    "orientacao": a.get("orientacao") or {}, "inverter": a.get("inverter") or []})
+        if self._reaproveitar("acm", sig_acm):
+            self.modelo = copy.copy(ant.modelo)  # os arrays não mudam; atributos novos (cah_) ficam só na cópia
+            self.modelo.avisos_ = list(ant.modelo.avisos_)
+        else:
+            self._etapa(progresso, "acm", 0, 1)
+            with self._registrar("acm"):
+                self.modelo = ModernMCA(**params).fit(V[ativas])
+                if a.get("orientacao"):
+                    self.modelo.orientar({int(k): (v[0], int(v[1])) for k, v in a["orientacao"].items()})
+                if a.get("inverter"):
+                    self.modelo.inverter(a["inverter"])
         plano = tuple(a["plano"])
         if max(plano) >= self.modelo.n_dims_:
             raise ErroACM("erro.eixo_inexistente", eixo=max(plano) + 1, n=self.modelo.n_dims_)
 
         if c.get("ativa", True):
-            self._etapa(progresso, "cah", 0, 1)
-            n_eixos = c.get("n_eixos")
-            k = c.get("k")
-            if not k:
-                self.modelo.hierarchical_clustering(2, n_eixos, False)
-                k = self.modelo.cah_.k_sugerido
-            self.classes_brutas = self.modelo.hierarchical_clustering(int(k), n_eixos, c.get("consolidar", True))
-            self.cah = self.modelo.cah_
+            sig_cah = self._assinatura({"acm": sig_acm, "n_eixos": c.get("n_eixos"), "k": c.get("k"),
+                                        "consolidar": c.get("consolidar", True)})
+            if self._reaproveitar("cah", sig_cah):
+                self.classes_brutas, self.cah = ant.classes_brutas, ant.cah
+                self.modelo.cah_, self.modelo.linkage_ = ant.cah, ant.cah.linkage
+            else:
+                self._etapa(progresso, "cah", 0, 1)
+                with self._registrar("cah"):
+                    n_eixos = c.get("n_eixos")
+                    k = c.get("k")
+                    if not k:
+                        self.modelo.hierarchical_clustering(2, n_eixos, False)
+                        k = self.modelo.cah_.k_sugerido
+                    self.classes_brutas = self.modelo.hierarchical_clustering(int(k), n_eixos,
+                                                                              c.get("consolidar", True))
+                    self.cah = self.modelo.cah_
             renum = {str(k_): int(v) for k_, v in (c.get("renumerar") or {}).items()}
             self.classes = self.classes_brutas.map(lambda x: renum.get(str(x), int(x))).rename("classe")
             if self.classes.nunique() != self.classes_brutas.nunique():
                 raise ErroACM("erro.renumerar_classes")
+        self._assinaturas["classes"] = self._assinatura({"cah": self._assinaturas.get("cah"),
+                                                         "renumerar": c.get("renumerar") or {},
+                                                         "nomes": c.get("nomes") or {}})
 
         n_plano = max(plano) + 1
         sup = self.variaveis_por_papel("suplementar")
         if sup:
-            self._etapa(progresso, "suplementares", 0, 1)
-            self.sup_categoricas = self.modelo.project_supplementary_categorical(V[sup], n=n_plano)
+            if self._reaproveitar("suplementares", self._assinatura({"acm": sig_acm, "sup": sup, "n": n_plano})):
+                self.sup_categoricas = ant.sup_categoricas
+            else:
+                self._etapa(progresso, "suplementares", 0, 1)
+                with self._registrar("suplementares"):
+                    self.sup_categoricas = self.modelo.project_supplementary_categorical(V[sup], n=n_plano)
         s = self.cfg["suplementares"]
         if s.get("ponderados"):
             pond = s["ponderados"]
-            W = ler_pesos(self.projeto.caminho_dados(pond))
-            if pd.api.types.is_integer_dtype(V.index):
-                W.index = W.index.astype(int)
-            def passo(i, n):
-                self._etapa(progresso, "ponderados", i, n)
-            self.sup_ponderados = self.modelo.project_supplementary_weighted(
-                W, n=n_plano, n_perm=int(s["n_perm"]), seed=int(s["seed"]), progresso=passo)
+            sig = self._assinatura({"acm": sig_acm, "arquivo": self._arquivo(self.projeto, pond), "n": n_plano,
+                                    "n_perm": int(s["n_perm"]), "seed": int(s["seed"])})
+            if self._reaproveitar("ponderados", sig):
+                self._ponderados_brutos = ant._ponderados_brutos
+            else:
+                with self._registrar("ponderados"):
+                    W = ler_pesos(self.projeto.caminho_dados(pond))
+                    if pd.api.types.is_integer_dtype(V.index):
+                        W.index = W.index.astype(int)
+
+                    def passo(i, n):
+                        self._etapa(progresso, "ponderados", i, n)
+                    self._ponderados_brutos = self.modelo.project_supplementary_weighted(
+                        W, n=n_plano, n_perm=int(s["n_perm"]), seed=int(s["seed"]), progresso=passo)
             rot = pond.get("rotulos") or {}
+            self.sup_ponderados = self._ponderados_brutos.copy()
             self.sup_ponderados.insert(0, "rotulo", [rot.get(str(i), str(i)) for i in self.sup_ponderados.index])
         if s.get("individuos"):
-            ind = entradas.carregar(self.projeto.caminho_dados(s["individuos"]))
-            self.individuos_sup = self.modelo.transform(ind.variaveis)
+            sig = self._assinatura({"acm": sig_acm, "arquivo": self._arquivo(self.projeto, s["individuos"])})
+            if self._reaproveitar("individuos", sig):
+                self.individuos_sup = ant.individuos_sup
+            else:
+                with self._registrar("individuos"):
+                    ind = entradas.carregar(self.projeto.caminho_dados(s["individuos"]))
+                    self.individuos_sup = self.modelo.transform(ind.variaveis)
 
         t = self.cfg["testes"]
+        self._assinaturas["testes"] = self._assinatura({
+            "acm": sig_acm, "sup": sup, "numericas": self.variaveis_por_papel("numerica"),
+            "n_perm": t.get("n_perm"), "seed": t.get("seed"), "limiar": t.get("limiar_redundancia")})
         if (t.get("ativo", True) if testes_estatisticos is None else testes_estatisticos):
             self._testes(V, ativas, sup, progresso)
+        elif ant is not None:
+            self._herdar_testes(ant, plano)
+
+    def _herdar_testes(self, ant: "Analise", plano):
+        """Resultados dos testes que já rodaram na análise anterior e continuam válidos."""
+        if ant._assinaturas.get("testes") != self._assinaturas.get("testes"):
+            return
+        self.associacoes = ant.associacoes
+        if (ant._assinaturas.get("classes") == self._assinaturas.get("classes")
+                and tuple(ant.cfg["analise"]["plano"]) == plano):
+            for nome in ("classe_x", "circularidade", "kruskal", "correlacoes", "robustez"):
+                setattr(self, nome, getattr(ant, nome))
 
     def _testes(self, V, ativas, sup, progresso):
         t, c = self.cfg["testes"], self.cfg["classificacao"]
@@ -204,7 +318,23 @@ class Analise:
                                                        "correlacoes", "robustez") if getattr(self, nome) is not None}
 
     def tabelas_base(self) -> dict[str, pd.DataFrame]:
-        """As tabelas da ACM, dos suplementares e da CAH (as que exigem cálculo; a interface as faz em 2º plano)."""
+        """As tabelas da ACM, dos suplementares e da CAH (as que exigem cálculo; a interface as faz em 2º plano).
+        Guardadas: só são refeitas quando muda alguma entrada (etapas, rótulos, nomes das classes ou plano)."""
+        sig = self._assinatura({k: v for k, v in self._assinaturas.items() if k != "tabelas"}
+                               | {"rotulos": self.projeto.rotulos(), "plano": self.cfg["analise"]["plano"],
+                                  "pond": (self.cfg["suplementares"].get("ponderados") or {}).get("rotulos")})
+        if self._tabelas_base is not None and self._tabelas_base[0] == sig:
+            return self._tabelas_base[1]
+        tabs = self._calcular_tabelas_base()
+        self._tabelas_base = (sig, tabs)
+        return tabs
+
+    def herdar_tabelas(self, anterior: "Analise | None"):
+        """Reaproveita as tabelas já calculadas de outra análise, se as entradas forem as mesmas."""
+        if anterior is not None and anterior._tabelas_base is not None and self._tabelas_base is None:
+            self._tabelas_base = anterior._tabelas_base
+
+    def _calcular_tabelas_base(self) -> dict[str, pd.DataFrame]:
         m = self.modelo
         n = max(max(self.cfg["analise"]["plano"]) + 1, 2)
         rot = self.projeto.rotulos()

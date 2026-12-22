@@ -116,17 +116,33 @@ class PainelTestes(QWidget):
         return dados
 
     def atualizar(self):
-        """Chamado depois de cada recálculo: os resultados anteriores deixam de valer."""
+        """Chamado depois de cada recálculo. Os resultados continuam na tela enquanto valem (mesmos dados, papéis e
+        classes: a análise os herda da anterior); senão, são limpos."""
         habil = self.analise is not None
         for b in (self.bt_par, self.bt_todos, self.bt_classe, self.bt_circ, self.bt_num, self.bt_rob):
             b.setEnabled(habil)
-        self.ultimo = None
-        for r in self.valores.values():
-            r.setText("—")
-        self.leitura.setText("")
-        for t in (self.tab_cruzada, self.tab_residuos, self.tab_pares, self.tab_classe, self.tab_circ, self.tab_kw,
-                  self.tab_corr, self.tab_rob):
-            t.model().definir(pd.DataFrame())
+        sig = self.analise.assinatura("testes") if habil else None
+        if sig is None or sig != getattr(self, "_sig_par", None):
+            self.ultimo = None
+            for r in self.valores.values():
+                r.setText("—")
+            self.leitura.setText("")
+            for t in (self.tab_cruzada, self.tab_residuos):
+                t.model().definir(pd.DataFrame())
+        a = self.analise
+        for t, nome, sem in ((self.tab_pares, "associacoes", "tabela"), (self.tab_classe, "classe_x", None),
+                             (self.tab_circ, "circularidade", None), (self.tab_kw, "kruskal", None),
+                             (self.tab_corr, "correlacoes", None), (self.tab_rob, "robustez", None)):
+            valor = getattr(a, nome, None) if habil else None
+            if valor is None:
+                t.model().definir(pd.DataFrame())
+            else:
+                t.model().definir(valor.drop(columns=sem) if sem and sem in valor else valor)
+        if not habil or a.associacoes is None:
+            self.mapa.mensagem("")
+            if self.mapa.canvas is not None:
+                self.mapa.moldura.hide()
+                self.mapa.barra.hide()
         if not habil:
             return
         dados = self._dados()
@@ -159,6 +175,7 @@ class PainelTestes(QWidget):
 
     def _mostrar_par(self, r):
         self.ultimo = r
+        self._sig_par = self.analise.assinatura("testes") if self.analise is not None else None
         for chave, rotulo in self.valores.items():
             rotulo.setText(formatar(getattr(r, chave)))
         linhas = [ajuda.leitura_resultado(k, getattr(r, k)) for k in ("p_permutacao", "V_Cramer",
@@ -189,6 +206,8 @@ class PainelTestes(QWidget):
             self.analise.associacoes = tab
             self.tab_pares.model().definir(tab.drop(columns="tabela"))
             self.mapa.mostrar(fig)
+            self.mapa.moldura.show()
+            self.mapa.barra.show()
             self.abas.setCurrentWidget(self.tab_pares)
             self.janela.mostrar_avisos(avisos)
             self.resultados_mudaram.emit()

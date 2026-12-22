@@ -361,11 +361,13 @@ class JanelaPrincipal(QMainWindow):
         self.geracao += 1
         g = self.geracao
         dados, caminho, leitura = copy.deepcopy(self.projeto.dados), self.projeto.caminho, self.leitura
+        anterior = self.analise
 
         def tarefa(progresso):
             a = Analise(Projeto(dados, caminho))
             a.leitura = leitura
-            a.executar(testes_estatisticos=False, progresso=progresso)
+            a.executar(testes_estatisticos=False, progresso=progresso, anterior=anterior)
+            a.herdar_tabelas(anterior)
             return a, a.tabelas_base()
 
         def concluir(resultado):

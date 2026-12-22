@@ -335,3 +335,23 @@ def test_icones_de_marcador_rapidos():
     icones = [paineis.icone_marcador(c, "#123456") for c in CATALOGO]
     assert time.perf_counter() - inicio < 0.5
     assert all(not i.isNull() for i in icones)
+
+
+def test_resultados_dos_testes_continuam_depois_de_mudar_uma_cor(janela):
+    pt = janela.painel_testes
+    pt.todos_pares()
+    janela.esperar()
+    janela.esperar()
+    assert len(pt.tab_pares.model().df)
+    modelo = janela.analise.modelo
+    janela.projeto.dados["categorias"].setdefault("Renda_alta", {})["cor"] = "#ff0000"
+    janela.recalcular()
+    janela.esperar()
+    janela.esperar()
+    assert janela.analise.associacoes is not None and len(pt.tab_pares.model().df)
+    assert janela.analise.modelo.F_ is modelo.F_  # a ACM não foi refeita
+    janela.projeto.dados["variaveis"].setdefault("Midia", {})["papel"] = "ignorada"
+    janela.recalcular()
+    janela.esperar()
+    janela.esperar()
+    assert janela.analise.associacoes is None and not len(pt.tab_pares.model().df)
