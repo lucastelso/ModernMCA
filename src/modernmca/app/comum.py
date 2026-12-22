@@ -8,8 +8,9 @@ import traceback
 
 import numpy as np
 import pandas as pd
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, QObject, QRect, QRunnable, Qt, Signal, Slot
-from PySide6.QtGui import QFont
+from PySide6.QtCore import (QAbstractTableModel, QModelIndex, QObject, QRect, QRunnable, QSortFilterProxyModel, Qt,
+                            Signal, Slot)
+from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QTableView, QTextBrowser, QToolButton, QVBoxLayout,
                                QWidget)
@@ -147,17 +148,65 @@ def cabecalho(coluna) -> str:
     return nome
 
 
+AZUL, VERMELHO = QColor("#1a5fb4"), QColor("#a51d2d")
+_P_VALORES = ("p_valor", "p_assintotico", "p_permutacao", "pearson_p", "spearman_p")
+
+
+def _numero(valor) -> float | None:
+    if isinstance(valor, (bool, np.bool_)) or valor is None:
+        return None
+    if isinstance(valor, (int, float, np.integer, np.floating)):
+        v = float(valor)
+        return None if math.isnan(v) else v
+    return None
+
+
 class ModeloPandas(QAbstractTableModel):
-    """DataFrame (somente leitura) para QTableView, com a dica de cada coluna vinda da ajuda."""
+    """DataFrame (somente leitura) para QTableView, com a dica de cada coluna vinda da ajuda e destaques:
+    contribuição acima da média em negrito, |valor-teste| ≥ 2 em negrito e cor (azul > 0, vermelho < 0) e p < 0,05
+    em negrito. `Qt.UserRole` devolve o valor bruto (para ordenar números como números)."""
 
     def __init__(self, df: pd.DataFrame | None = None, parent=None):
         super().__init__(parent)
         self.df = df if df is not None else pd.DataFrame()
+        self._preparar()
 
     def definir(self, df: pd.DataFrame):
         self.beginResetModel()
         self.df = df
+        self._preparar()
         self.endResetModel()
+
+    def _preparar(self):
+        """Tipo de destaque de cada coluna e, para as contribuições, a média (100/K)."""
+        self._destaque: dict[int, tuple] = {}
+        media_attrs = self.df.attrs.get("media_contribuicao") if hasattr(self.df, "attrs") else None
+        for j, col in enumerate(self.df.columns):
+            nome = str(col)
+            if nome.startswith("Contr "):
+                validos = pd.to_numeric(self.df.iloc[:, j], errors="coerce").notna().sum()
+                media = media_attrs if media_attrs is not None else (100 / validos if validos else None)
+                if media:
+                    self._destaque[j] = ("contribuicao", media)
+            elif nome.startswith("v.teste") or nome == "v_teste":
+                self._destaque[j] = ("vteste", 2.0)
+            elif nome.startswith(_P_VALORES):
+                self._destaque[j] = ("p", 0.05)
+
+    def destaque(self, linha: int, coluna: int) -> str | None:
+        """'acima', 'positivo', 'negativo' ou 'significativo' (ou None) para a casela."""
+        regra = self._destaque.get(coluna)
+        if regra is None:
+            return None
+        v = _numero(self.df.iat[linha, coluna])
+        if v is None:
+            return None
+        tipo, limite = regra
+        if tipo == "contribuicao":
+            return "acima" if v > limite else None
+        if tipo == "vteste":
+            return ("positivo" if v > 0 else "negativo") if abs(v) >= limite else None
+        return "significativo" if v < limite else None
 
     def rowCount(self, parent=QModelIndex()):
         return 0 if parent.isValid() else len(self.df)
@@ -171,8 +220,22 @@ class ModeloPandas(QAbstractTableModel):
         valor = self.df.iat[index.row(), index.column()]
         if role == Qt.DisplayRole:
             return formatar(valor)
+        if role == Qt.UserRole:
+            v = _numero(valor)
+            return v if v is not None else ("" if valor is None or (isinstance(valor, float) and math.isnan(valor))
+                                            else str(valor))
         if role == Qt.TextAlignmentRole and isinstance(valor, (int, float, np.number)) and not isinstance(valor, bool):
             return int(Qt.AlignRight | Qt.AlignVCenter)
+        if role in (Qt.FontRole, Qt.ForegroundRole) and self._destaque:
+            d = self.destaque(index.row(), index.column())
+            if d is None:
+                return None
+            if role == Qt.FontRole:
+                fonte = QFont()
+                fonte.setBold(True)
+                return fonte
+            if d in ("positivo", "negativo"):
+                return QBrush(AZUL if d == "positivo" else VERMELHO)
         return None
 
     def headerData(self, secao, orientacao, role=Qt.DisplayRole):
@@ -245,12 +308,97 @@ class CabecalhoAjuda(QHeaderView):
         super().mousePressEvent(evento)
 
 
-def tabela_pandas(df: pd.DataFrame | None = None) -> QTableView:
-    vista = QTableView()
-    vista.setModel(ModeloPandas(df))
+class FiltroPandas(QSortFilterProxyModel):
+    """Ordena pelos valores brutos (números como números, vazios no fim) e filtra pelo texto de qualquer coluna.
+    Repassa `definir`, `df` e `chave_ajuda` ao modelo de origem (o código chama `vista.model().definir(df)`)."""
+
+    def __init__(self, origem: ModeloPandas, parent=None):
+        super().__init__(parent)
+        self.setSourceModel(origem)
+        self.setSortRole(Qt.UserRole)
+        self.setFilterKeyColumn(-1)
+        self.setFilterCaseSensitivity(Qt.CaseInsensitive)
+        self.setDynamicSortFilter(False)
+
+    @property
+    def df(self) -> pd.DataFrame:
+        return self.sourceModel().df
+
+    def definir(self, df: pd.DataFrame):
+        self.sourceModel().definir(df)
+
+    def chave_ajuda(self, secao: int) -> str:
+        return self.sourceModel().chave_ajuda(secao)
+
+    def buscar(self, texto: str):
+        """Mostra só as linhas em que algum texto (rótulo da linha ou casela) contém `texto` (sem diferenciar
+        maiúsculas)."""
+        self._termo = texto.strip().lower()
+        self.invalidateFilter()
+
+    def lessThan(self, esquerda, direita):
+        a, b = esquerda.data(Qt.UserRole), direita.data(Qt.UserRole)
+        if isinstance(a, str) and isinstance(b, str):
+            return a.lower() < b.lower()
+        if isinstance(a, float) and isinstance(b, float):
+            return a < b
+        return isinstance(a, float)  # números antes do texto e dos vazios
+
+    def filterAcceptsRow(self, linha, pai):
+        termo = getattr(self, "_termo", "")
+        if not termo:
+            return True
+        origem = self.sourceModel()
+        if termo in str(origem.headerData(linha, Qt.Vertical)).lower():
+            return True
+        return any(termo in formatar(origem.df.iat[linha, j]).lower() for j in range(origem.df.shape[1]))
+
+
+class TabelaPandas(QTableView):
+    """Tabela de um DataFrame: ordenável pelo cabeçalho, com busca (`buscar`) e Ctrl+C (TSV, com o cabeçalho)."""
+
+    def keyPressEvent(self, evento):
+        if evento.matches(QKeySequence.Copy):
+            self.copiar()
+            return
+        super().keyPressEvent(evento)
+
+    def texto_tsv(self, so_selecao: bool = True) -> str:
+        """As caselas selecionadas (ou a tabela visível inteira) como texto separado por tabulações."""
+        modelo = self.model()
+        indices = self.selectionModel().selectedIndexes() if so_selecao else []
+        if indices:
+            linhas = sorted({i.row() for i in indices})
+            colunas = sorted({i.column() for i in indices})
+        else:
+            linhas, colunas = list(range(modelo.rowCount())), list(range(modelo.columnCount()))
+        saida = ["\t".join([""] + [str(modelo.headerData(c, Qt.Horizontal)) for c in colunas])]
+        for r in linhas:
+            celulas = [str(modelo.headerData(r, Qt.Vertical))]
+            celulas += [str(modelo.index(r, c).data(Qt.DisplayRole) or "") for c in colunas]
+            saida.append("\t".join(celulas))
+        return "\n".join(saida)
+
+    def copiar(self, so_selecao: bool = True):
+        from PySide6.QtWidgets import QApplication
+
+        QApplication.clipboard().setText(self.texto_tsv(so_selecao))
+
+    def df_visivel(self) -> pd.DataFrame:
+        """O DataFrame na ordem e com o filtro da tela."""
+        modelo = self.model()
+        origem = modelo.sourceModel()
+        linhas = [modelo.mapToSource(modelo.index(r, 0)).row() for r in range(modelo.rowCount())]
+        return origem.df.iloc[linhas] if origem.df.shape[1] else origem.df
+
+
+def tabela_pandas(df: pd.DataFrame | None = None) -> TabelaPandas:
+    vista = TabelaPandas()
+    vista.setModel(FiltroPandas(ModeloPandas(df), vista))
     vista.setHorizontalHeader(CabecalhoAjuda())
     vista.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive)
-    vista.setSortingEnabled(False)
+    vista.setSortingEnabled(True)
+    vista.horizontalHeader().setSortIndicator(-1, Qt.AscendingOrder)
     vista.setAlternatingRowColors(True)
     return vista
 
@@ -309,7 +457,13 @@ class Tarefa(QRunnable):
     def _progresso(self, etapa, i, n):
         if self.cancelar:
             raise Cancelado
-        self.sinais.progresso.emit(etapa, int(i), int(n))
+        self._emitir(self.sinais.progresso, etapa, int(i), int(n))
+
+    def _emitir(self, sinal, *args):
+        try:
+            sinal.emit(*args)
+        except RuntimeError:  # a janela foi fechada enquanto a tarefa rodava: não há mais quem receba o resultado
+            pass
 
     def run(self):
         try:
@@ -317,13 +471,13 @@ class Tarefa(QRunnable):
                 raise Cancelado
             resultado = self.funcao(self._progresso)
         except Cancelado:
-            self.sinais.cancelada.emit()
+            self._emitir(self.sinais.cancelada)
             return
         except Exception as erro:  # noqa: BLE001 - qualquer falha vai para a interface
             mensagem = str(erro) if isinstance(erro, ValueError) else f"{erro!r}\n{traceback.format_exc()}"
-            self.sinais.falhou.emit(mensagem)
+            self._emitir(self.sinais.falhou, mensagem)
             return
-        self.sinais.concluida.emit(resultado)
+        self._emitir(self.sinais.concluida, resultado)
 
 
 def rotulo_negrito(texto: str) -> QLabel:

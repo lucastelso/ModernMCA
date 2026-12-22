@@ -437,4 +437,128 @@ TEXTOS: dict[str, str] = {
     "ui.filtro_figura": "PNG 300 dpi (*.png);;SVG (*.svg);;PDF (*.pdf)",
     "ui.cancelar": "Cancelar",
     "ui.situacao.cancelado": "Tarefa cancelada.",
+    "ui.tabelas.buscar": "Buscar na tabela…",
+    "ui.tabelas.copiar": "Copiar tabela",
+    "ui.tabelas.salvar": "Salvar tabela…",
+    "ui.tabelas.legenda": ("Negrito: contribuição acima da média · |valor-teste| ≥ 2 (azul: acima do esperado, "
+                           "vermelho: abaixo) · p < 0,05. Clique num cabeçalho para ordenar."),
+    "ui.tabelas.copiada": "Tabela copiada ({n} linhas): cole numa planilha ou num editor de texto.",
+    "ui.tabelas.salva": "Tabela salva em {arquivo}.",
+    "ui.filtro_tabela": "CSV (*.csv);;Excel (*.xlsx)",
+    "ui.inicio.titulo": "Bem-vindo ao ModernMCA",
+    "ui.inicio.subtitulo": "Análise de Correspondências Múltiplas, da planilha às figuras prontas para publicação.",
+    "ui.inicio.passos": ("<ol><li><b>Abra os dados</b>: uma tabela com os indivíduos nas linhas e as variáveis "
+                         "categóricas nas colunas (CSV, XLSX ou ODS), ou uma tabela disjuntiva 0/1. O assistente "
+                         "mostra o que foi detectado.</li><li><b>Defina os papéis</b> no painel Variáveis: quais "
+                         "variáveis formam os eixos (ativas) e quais só são projetadas "
+                         "(suplementares).</li><li><b>Leia os resultados</b>: as figuras e as tabelas aparecem à "
+                         "direita e são refeitas a cada mudança. Cada medida tem um botão <b>?</b> que explica o "
+                         "que ela mede e como ler.</li><li><b>Salve e exporte</b>: o projeto (.acm.json) guarda "
+                         "tudo para refazer a análise; <b>Exportar tudo</b> grava figuras, tabelas e um mapa "
+                         "interativo.</li></ol>"),
+    "ui.inicio.abrir_dados": "Abrir dados…",
+    "ui.inicio.abrir_projeto": "Abrir projeto…",
+    "ui.inicio.exemplo": "Abrir o exemplo",
+    "ui.inicio.exemplo_dica": ("Uma pesquisa fictícia de práticas culturais, já configurada: bom para conhecer os "
+                               "painéis."),
+    "ui.inicio.recentes": "Recentes",
+    "ui.inicio.sem_recentes": "Nenhum arquivo aberto ainda.",
+    "ui.inicio.arrastar": "Você também pode arrastar um arquivo de dados ou de projeto para esta janela.",
+    "ui.menu.recentes": "Abrir recente",
+    "ui.menu.limpar_recentes": "Limpar a lista",
+    "ui.menu.editar": "Editar",
+    "ui.menu.exibir": "Exibir",
+    "ui.acao.desfazer": "Desfazer",
+    "ui.acao.refazer": "Refazer",
+    "ui.acao.instrucoes": "Instruções nos painéis",
+    "ui.acao.proxima_figura": "Próxima figura",
+    "ui.acao.figura_anterior": "Figura anterior",
+    "ui.acao.avisos": "Avisos da análise…",
+    "ui.acao.recalcular": "Recalcular agora",
+    "ui.avisos.titulo": "Avisos da análise",
+    "ui.avisos.nenhum": "Nenhum aviso: a análise rodou sem ressalvas.",
+    "ui.avisos.botao": "⚠ {n} aviso(s)",
+    "ui.avisos.o_que_fazer": "O que fazer:",
+    "ui.avisos.instrucao": ("Avisos não impedem a análise: indicam o que o programa fez por conta própria ou o "
+                            "que merece atenção."),
+    "ui.situacao.desfeito": "Desfeito.",
+    "ui.situacao.refeito": "Refeito.",
+    "ui.instr.variaveis": ("Defina o papel de cada coluna: <b>ativa</b> forma os eixos; <b>suplementar</b> é "
+                           "projetada depois, sem pesar nos eixos; <b>numérica</b> entra nos testes; "
+                           "<b>ignorada</b> fica de fora (mas pode dar o texto dos rótulos dos indivíduos). O "
+                           "nome e o grupo aparecem nas figuras."),
+    "ui.instr.categorias": ("Cada categoria das variáveis ativas e suplementares. Edite o rótulo das figuras, "
+                            "marque as <b>passivas</b> (fora do cálculo dos eixos: faltantes, categorias raras) e "
+                            "mude forma, cor e tamanho. Selecione várias linhas e use o botão direito para editar "
+                            "todas de uma vez."),
+    "ui.instr.analise": ("Escolha a taxa de inércia, o plano mostrado, o sentido dos eixos e quais categorias "
+                         "recebem rótulo. A taxa de inércia muda só as porcentagens: as coordenadas e as classes "
+                         "continuam as mesmas."),
+    "ui.instr.classificacao": ("Classificação ascendente hierárquica (Ward) nos primeiros eixos. Confira o k "
+                               "sugerido, escolha o número de classes e dê nomes a elas. Em <b>Figuras dos "
+                               "indivíduos</b>, escolha quais indivíduos recebem rótulo."),
+    "ui.instr.suplementares": ("Elementos que não constroem os eixos e são posicionados depois: as variáveis "
+                               "suplementares (papel no painel Variáveis), um arquivo de pesos, com teste de "
+                               "permutação, e indivíduos novos."),
+    "ui.instr.testes": ("Testes de associação com p-valor por permutação, adequados a amostras pequenas. Os "
+                        "resultados continuam aqui enquanto os dados, os papéis e as classes não mudarem; o botão "
+                        "<b>Cancelar</b>, na barra de status, interrompe um teste longo."),
+    "ui.instr.fechar": "Esconder esta instrução (Exibir › Instruções nos painéis traz de volta)",
+    "ui.cat.buscar": "Buscar categoria…",
+    "ui.cat.lote_forma": "Forma das selecionadas",
+    "ui.cat.lote_cor": "Cor das selecionadas…",
+    "ui.cat.lote_modo": "Rótulo na figura das selecionadas",
+    "ui.cat.lote_passiva": "Marcar as selecionadas como passivas",
+    "ui.cat.lote_ativa": "Desmarcar passivas nas selecionadas",
+    "ui.cat.lote_padrao": "Voltar ao padrão (forma, cor e tamanho)",
+    "ui.col.pct": "%",
+    "ui.figura.dica_ponto": "{nome}\nEixo {x}: {vx} · Eixo {y}: {vy}",
+    "acao.aviso.linhas_excluidas": ("Esses indivíduos têm valor faltante numa variável com a política 'excluir a "
+                                    "linha'. Para mantê-los, mude a política de faltantes da variável no painel "
+                                    "Variáveis (categoria passiva costuma ser a melhor escolha)."),
+    "acao.aviso.faltantes_categoria": ("Os faltantes viraram uma categoria ativa, que ajuda a formar os eixos. Se "
+                                       "não quiser que a ausência de resposta pese na análise, use 'categoria "
+                                       "passiva' no painel Variáveis."),
+    "acao.aviso.faltantes_passiva": ("Nada a fazer: os faltantes ficam fora do cálculo dos eixos (ACM específica) "
+                                     "e aparecem como categoria passiva."),
+    "acao.aviso.variavel_constante": ("Uma variável com uma só categoria não diferencia ninguém e foi retirada. "
+                                      "Confira os dados ou mude o papel dela para 'ignorada'."),
+    "acao.aviso.coluna_vazia": ("Categorias sem nenhum indivíduo foram retiradas. Confira se o nome da coluna "
+                                "está certo no arquivo."),
+    "acao.aviso.linhas_sem_categoria": ("Na tabela 0/1, esses indivíduos não têm nenhuma categoria marcada na "
+                                        "variável; viraram faltantes. Defina a política de faltantes da variável "
+                                        "no painel Variáveis."),
+    "acao.aviso.binaria_como_variaveis": ("As colunas 0/1 não formaram blocos válidos e foram lidas como "
+                                          "variáveis com as categorias '0' e '1'. Se forem categorias de uma "
+                                          "mesma variável, reabra os dados e ajuste o agrupamento no assistente."),
+    "acao.aviso.passiva_desconhecida": ("O projeto marca como passiva uma categoria que não existe mais nos "
+                                        "dados. Confira o painel Categorias."),
+    "acao.aviso.greenacre_especifica": ("Na ACM específica não existe a inércia ajustada de Greenacre; o programa "
+                                        "usou a taxa modificada (Benzécri). Para evitar o aviso, escolha Benzécri "
+                                        "na barra de ferramentas."),
+    "acao.aviso.sem_taxa_modificada": ("Nenhum eixo passa do limiar: as taxas corrigidas não se aplicam e as "
+                                       "porcentagens são as brutas. Isso indica uma estrutura fraca; confira as "
+                                       "variáveis ativas."),
+    "acao.aviso.suplementar_sem_linhas": ("O arquivo suplementar não tem linhas para alguns indivíduos da "
+                                          "análise. Confira se os identificadores são os mesmos nos dois "
+                                          "arquivos."),
+    "acao.aviso.pesos_faltantes": "Pesos vazios foram tratados como zero. Confira o arquivo de pesos.",
+    "acao.aviso.categoria_desconhecida": ("Os indivíduos suplementares têm categorias que não existem na análise; "
+                                          "elas foram ignoradas na projeção. Confira a grafia das categorias."),
+    "acao.aviso.faltantes_ignorados": "Valores faltantes dos indivíduos suplementares foram ignorados na projeção.",
+    "acao.aviso.consolidacao_sem_convergir": ("A consolidação não estabilizou. Tente desligar a consolidação ou "
+                                              "mudar o número de classes no painel Classificação."),
+    "acao.aviso.classe_esvaziada": ("A consolidação esvaziou uma classe. Diminua o número de classes ou desligue "
+                                    "a consolidação."),
+    "acao.aviso.associacao_degenerada": ("Uma das variáveis do par tem uma só categoria entre os casos válidos; o "
+                                         "teste não se aplica a esse par."),
+    "acao.aviso.redundancia": ("Essas duas variáveis ativas medem quase a mesma coisa e pesam em dobro nos eixos. "
+                               "Considere deixar uma delas como suplementar."),
+    "acao.aviso.projeto_arquivo_ausente": ("O arquivo de dados não está no caminho guardado no projeto. Mova o "
+                                           "arquivo para junto do projeto ou reabra os dados."),
+    "acao.aviso.projeto_arquivo_mudou": ("O arquivo de dados foi alterado depois que o projeto foi salvo: os "
+                                         "resultados podem diferir dos anteriores. Salve o projeto de novo para "
+                                         "registrar a versão atual."),
+    "ui.cat.rara": ("Categoria rara (menos de {pct}% dos indivíduos): pesa muito nos eixos. Considere juntá-la a "
+                    "outra ou marcá-la como passiva."),
 }

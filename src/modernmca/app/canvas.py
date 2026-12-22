@@ -113,6 +113,7 @@ class CanvasFigura(QWidget):
     menu_pedido = Signal(str, object)  # 'rotulo' (chave), 'ponto' (id do indivíduo) ou 'fundo' (None)
     pedido_salvar = Signal()
     pedido_copiar = Signal()
+    ponto_clicado = Signal(object)  # id da categoria ou do indivíduo (para selecionar a linha na tabela)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -200,7 +201,46 @@ class CanvasFigura(QWidget):
         else:  # seta automática (FancyArrowPatch): a ponta de origem acompanha o rótulo
             r.seta.set_positions((x, y), (r.x, r.y))
 
+    def ponto_sob(self, evento):
+        """(id, índice, coleção) do ponto sob o mouse, ou None."""
+        if self.figura is None:
+            return None
+        for colecao, ids in self.figura.pontos:
+            achou, info = colecao.contains(evento)
+            if achou and len(info.get("ind", [])):
+                k = int(info["ind"][0])
+                return ids[k], k, colecao
+        return None
+
+    def dica(self, evento) -> str | None:
+        """Texto da dica do ponto sob o mouse: o nome e as coordenadas no plano."""
+        from ..i18n import idioma_atual
+
+        achado = self.ponto_sob(evento)
+        if achado is None:
+            return None
+        chave, k, colecao = achado
+        vx, vy = colecao.get_offsets()[k]
+        x, y = self.figura.eixos
+
+        def num(v):
+            texto = f"{v:.3f}"
+            return texto.replace(".", ",") if idioma_atual() == "pt_BR" else texto
+
+        nome = self.figura.nomes.get(chave, str(chave).removeprefix("sup:").removeprefix("ind:"))
+        return tr("ui.figura.dica_ponto", nome=nome, x=x + 1, y=y + 1, vx=num(vx), vy=num(vy))
+
     def _mover(self, evento):
+        if self._arrastando is None and evento.inaxes is not None and evento.button is None:
+            from PySide6.QtGui import QCursor
+            from PySide6.QtWidgets import QToolTip
+
+            texto = self.dica(evento)
+            if texto:
+                QToolTip.showText(QCursor.pos(), texto, self.canvas)
+            else:
+                QToolTip.hideText()
+            return
         if self._arrastando is None or evento.xdata is None:
             return
         chave, ox, oy = self._arrastando
@@ -249,8 +289,14 @@ class CanvasFigura(QWidget):
         return "fundo", None
 
     def _apertar(self, evento):
-        """Botão direito: a janela monta o menu (restaurar rótulos, rótulo do indivíduo, rótulos da figura)."""
-        if evento.button != 3 or self.figura is None or evento.inaxes is None:
+        """Botão direito: a janela monta o menu (restaurar rótulos, rótulo do indivíduo, rótulos da figura).
+        Botão esquerdo sobre um ponto (fora de um rótulo): seleciona a linha dele na tabela."""
+        if self.figura is None or evento.inaxes is None:
             return
-        tipo, chave = self.alvo(evento)
-        self.menu_pedido.emit(tipo, chave)
+        if evento.button == 3:
+            tipo, chave = self.alvo(evento)
+            self.menu_pedido.emit(tipo, chave)
+        elif evento.button == 1 and not (self.barra is not None and self.barra.mode):
+            tipo, chave = self.alvo(evento)
+            if tipo == "ponto":
+                self.ponto_clicado.emit(chave)

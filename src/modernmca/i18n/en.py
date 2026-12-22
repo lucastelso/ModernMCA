@@ -436,4 +436,127 @@ TEXTOS: dict[str, str] = {
     "ui.filtro_figura": "PNG 300 dpi (*.png);;SVG (*.svg);;PDF (*.pdf)",
     "ui.cancelar": "Cancel",
     "ui.situacao.cancelado": "Task cancelled.",
+    "ui.tabelas.buscar": "Search the table…",
+    "ui.tabelas.copiar": "Copy table",
+    "ui.tabelas.salvar": "Save table…",
+    "ui.tabelas.legenda": ("Bold: contribution above average · |test value| ≥ 2 (blue: above expected, red: "
+                           "below) · p < 0.05. Click a header to sort."),
+    "ui.tabelas.copiada": "Table copied ({n} rows): paste it into a spreadsheet or a text editor.",
+    "ui.tabelas.salva": "Table saved to {arquivo}.",
+    "ui.filtro_tabela": "CSV (*.csv);;Excel (*.xlsx)",
+    "ui.inicio.titulo": "Welcome to ModernMCA",
+    "ui.inicio.subtitulo": "Multiple Correspondence Analysis, from the spreadsheet to publication-ready figures.",
+    "ui.inicio.passos": ("<ol><li><b>Open the data</b>: a table with individuals in rows and categorical "
+                         "variables in columns (CSV, XLSX or ODS), or a 0/1 disjunctive table. The wizard shows "
+                         "what was detected.</li><li><b>Set the roles</b> in the Variables panel: which variables "
+                         "build the axes (active) and which are only projected (supplementary).</li><li><b>Read "
+                         "the results</b>: figures and tables appear on the right and are redone after each "
+                         "change. Every measure has a <b>?</b> button explaining what it measures and how to read "
+                         "it.</li><li><b>Save and export</b>: the project (.acm.json) keeps everything needed to "
+                         "redo the analysis; <b>Export everything</b> writes figures, tables and an interactive "
+                         "map.</li></ol>"),
+    "ui.inicio.abrir_dados": "Open data…",
+    "ui.inicio.abrir_projeto": "Open project…",
+    "ui.inicio.exemplo": "Open the example",
+    "ui.inicio.exemplo_dica": ("A fictitious survey of cultural practices, already set up: a good way to get to "
+                               "know the panels."),
+    "ui.inicio.recentes": "Recent",
+    "ui.inicio.sem_recentes": "No file opened yet.",
+    "ui.inicio.arrastar": "You can also drag a data or project file onto this window.",
+    "ui.menu.recentes": "Open recent",
+    "ui.menu.limpar_recentes": "Clear the list",
+    "ui.menu.editar": "Edit",
+    "ui.menu.exibir": "View",
+    "ui.acao.desfazer": "Undo",
+    "ui.acao.refazer": "Redo",
+    "ui.acao.instrucoes": "Instructions in the panels",
+    "ui.acao.proxima_figura": "Next figure",
+    "ui.acao.figura_anterior": "Previous figure",
+    "ui.acao.avisos": "Analysis warnings…",
+    "ui.acao.recalcular": "Recalculate now",
+    "ui.avisos.titulo": "Analysis warnings",
+    "ui.avisos.nenhum": "No warnings: the analysis ran without caveats.",
+    "ui.avisos.botao": "⚠ {n} warning(s)",
+    "ui.avisos.o_que_fazer": "What to do:",
+    "ui.avisos.instrucao": ("Warnings do not stop the analysis: they say what the program did on its own or what "
+                            "deserves attention."),
+    "ui.situacao.desfeito": "Undone.",
+    "ui.situacao.refeito": "Redone.",
+    "ui.instr.variaveis": ("Set the role of each column: <b>active</b> builds the axes; <b>supplementary</b> is "
+                           "projected afterwards, without weighing on the axes; <b>numeric</b> goes into the "
+                           "tests; <b>ignored</b> stays out (but can provide the individuals' label text). Name "
+                           "and group appear in the figures."),
+    "ui.instr.categorias": ("Every category of the active and supplementary variables. Edit the figure label, "
+                            "mark the <b>passive</b> ones (left out of the axes: missing values, rare categories) "
+                            "and change shape, colour and size. Select several rows and right-click to edit them "
+                            "all at once."),
+    "ui.instr.analise": ("Choose the inertia rate, the plane shown, the direction of the axes and which "
+                         "categories get labels. The inertia rate only changes the percentages: coordinates and "
+                         "clusters stay the same."),
+    "ui.instr.classificacao": ("Ward's hierarchical clustering on the first axes. Check the suggested k, choose "
+                               "the number of clusters and name them. In <b>Individuals figures</b>, choose which "
+                               "individuals get labels."),
+    "ui.instr.suplementares": ("Elements that do not build the axes and are placed afterwards: supplementary "
+                               "variables (role in the Variables panel), a weights file with a permutation test, "
+                               "and new individuals."),
+    "ui.instr.testes": ("Association tests with permutation p-values, suited to small samples. Results stay here "
+                        "while data, roles and clusters do not change; the <b>Cancel</b> button in the status bar "
+                        "stops a long test."),
+    "ui.instr.fechar": "Hide this instruction (View › Instructions in the panels brings it back)",
+    "ui.cat.buscar": "Search category…",
+    "ui.cat.lote_forma": "Shape of the selected",
+    "ui.cat.lote_cor": "Colour of the selected…",
+    "ui.cat.lote_modo": "Figure label of the selected",
+    "ui.cat.lote_passiva": "Mark the selected as passive",
+    "ui.cat.lote_ativa": "Unmark passive in the selected",
+    "ui.cat.lote_padrao": "Back to the default (shape, colour and size)",
+    "ui.col.pct": "%",
+    "ui.figura.dica_ponto": "{nome}\nAxis {x}: {vx} · Axis {y}: {vy}",
+    "acao.aviso.linhas_excluidas": ("These individuals have a missing value in a variable whose policy is 'drop "
+                                    "the row'. To keep them, change the variable's missing-value policy in the "
+                                    "Variables panel (passive category is usually the best choice)."),
+    "acao.aviso.faltantes_categoria": ("Missing values became an active category, which helps build the axes. If "
+                                       "non-response should not weigh on the analysis, use 'passive category' in "
+                                       "the Variables panel."),
+    "acao.aviso.faltantes_passiva": ("Nothing to do: missing values stay out of the axes (specific MCA) and "
+                                     "appear as a passive category."),
+    "acao.aviso.variavel_constante": ("A variable with a single category does not distinguish anyone and was "
+                                      "removed. Check the data or set its role to 'ignored'."),
+    "acao.aviso.coluna_vazia": "Categories with no individual were removed. Check the column name in the file.",
+    "acao.aviso.linhas_sem_categoria": ("In the 0/1 table these individuals have no category marked for the "
+                                        "variable; they became missing values. Set the variable's missing-value "
+                                        "policy in the Variables panel."),
+    "acao.aviso.binaria_como_variaveis": ("The 0/1 columns did not form valid blocks and were read as variables "
+                                          "with categories '0' and '1'. If they are categories of one variable, "
+                                          "reopen the data and fix the grouping in the wizard."),
+    "acao.aviso.passiva_desconhecida": ("The project marks as passive a category that no longer exists in the "
+                                        "data. Check the Categories panel."),
+    "acao.aviso.greenacre_especifica": ("Greenacre's adjusted inertia does not exist in specific MCA; the program "
+                                        "used the modified rate (Benzécri). To avoid the warning, choose Benzécri "
+                                        "in the toolbar."),
+    "acao.aviso.sem_taxa_modificada": ("No axis passes the threshold: corrected rates do not apply and the "
+                                       "percentages are the raw ones. This indicates a weak structure; check the "
+                                       "active variables."),
+    "acao.aviso.suplementar_sem_linhas": ("The supplementary file has no rows for some individuals of the "
+                                          "analysis. Check that the identifiers match in both files."),
+    "acao.aviso.pesos_faltantes": "Empty weights were treated as zero. Check the weights file.",
+    "acao.aviso.categoria_desconhecida": ("The supplementary individuals have categories that do not exist in the "
+                                          "analysis; they were ignored in the projection. Check the spelling of "
+                                          "the categories."),
+    "acao.aviso.faltantes_ignorados": ("Missing values of the supplementary individuals were ignored in the "
+                                       "projection."),
+    "acao.aviso.consolidacao_sem_convergir": ("Consolidation did not settle. Try turning consolidation off or "
+                                              "changing the number of clusters in the Clustering panel."),
+    "acao.aviso.classe_esvaziada": ("Consolidation emptied a cluster. Reduce the number of clusters or turn "
+                                    "consolidation off."),
+    "acao.aviso.associacao_degenerada": ("One variable of the pair has a single category among the valid cases; "
+                                         "the test does not apply to this pair."),
+    "acao.aviso.redundancia": ("These two active variables measure almost the same thing and weigh twice on the "
+                               "axes. Consider making one of them supplementary."),
+    "acao.aviso.projeto_arquivo_ausente": ("The data file is not at the path stored in the project. Move the file "
+                                           "next to the project or reopen the data."),
+    "acao.aviso.projeto_arquivo_mudou": ("The data file changed after the project was saved: results may differ "
+                                         "from before. Save the project again to record the current version."),
+    "ui.cat.rara": ("Rare category (fewer than {pct}% of individuals): it weighs heavily on the axes. Consider "
+                    "merging it with another one or marking it passive."),
 }

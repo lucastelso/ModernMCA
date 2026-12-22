@@ -35,6 +35,9 @@ class FiguraACM:
     setas: dict | None = None
     #: o ajuste automático dos rótulos ficou para depois (a figura saiu com os rótulos nas posições de partida)
     pendente: bool = False
+    #: nome mostrado na dica de cada ponto (pelo id da categoria ou do indivíduo) e os eixos do plano
+    nomes: dict = field(default_factory=dict)
+    eixos: tuple = (0, 1)
 
 
 def categorias_destacadas(modelo, eixos=(0, 1), criterio: str = "contrib_eixos", valor=None) -> set[str]:
@@ -72,11 +75,10 @@ def categorias_destacadas(modelo, eixos=(0, 1), criterio: str = "contrib_eixos",
 def _scatter(ax, x, y, mk: str, cor: str, tamanho: float, alpha: float, zorder: float, borda="white"):
     forma, vazado = marcador(mk)
     if vazado:
-        ax.scatter(x, y, marker=forma, s=tamanho, facecolors="none", edgecolors=cor, linewidth=1.8,
-                   alpha=alpha, zorder=zorder)
-    else:
-        ax.scatter(x, y, marker=forma, s=tamanho, color=cor, edgecolors=borda, linewidth=1.5, alpha=alpha,
-                   zorder=zorder)
+        return ax.scatter(x, y, marker=forma, s=tamanho, facecolors="none", edgecolors=cor, linewidth=1.8,
+                          alpha=alpha, zorder=zorder)
+    return ax.scatter(x, y, marker=forma, s=tamanho, color=cor, edgecolors=borda, linewidth=1.5, alpha=alpha,
+                      zorder=zorder)
 
 
 def _proxy(mk: str, cor: str, tamanho: float, rotulo: str) -> Line2D:
@@ -122,11 +124,14 @@ def nuvem_categorias(modelo, eixos=(0, 1), *, rotulos: Mapping[str, str] | None 
         ax.set_aspect("equal")
         est.limpar_eixos(ax, idioma)
         lista_rotulos, gx, gy = [], [], []
+        pontos, nomes = [], {}
 
         if mostrar_individuos:
             F = modelo.row_coordinates(n)
             rx, ry = F.iloc[:, x].to_numpy(), F.iloc[:, y].to_numpy()
-            ax.scatter(rx, ry, alpha=0.6, s=30, c="#C0C0C0", marker=".", zorder=2)
+            col = ax.scatter(rx, ry, alpha=0.6, s=30, c="#C0C0C0", marker=".", zorder=2)
+            pontos.append((col, [f"ind:{i}" for i in F.index]))
+            nomes.update({f"ind:{i}": str(i) for i in F.index})
             gx += list(rx)
             gy += list(ry)
             if rotulos_individuos and len(F) <= 200:
@@ -146,8 +151,10 @@ def nuvem_categorias(modelo, eixos=(0, 1), *, rotulos: Mapping[str, str] | None 
             if not relevante and abaixo == "ocultar":
                 continue
             esmaecida = not relevante
-            _scatter(ax, [_x], [_y], e["marcador"], e["cor"], e["tamanho"], 0.25 if esmaecida else 1.0,
-                     4 if esmaecida else 5.5)
+            col = _scatter(ax, [_x], [_y], e["marcador"], e["cor"], e["tamanho"], 0.25 if esmaecida else 1.0,
+                           4 if esmaecida else 5.5)
+            pontos.append((col, [cat]))
+            nomes[cat] = rotulos.get(cat, cat)
             gx.append(_x)
             gy.append(_y)
             if g not in usados:
@@ -163,9 +170,11 @@ def nuvem_categorias(modelo, eixos=(0, 1), *, rotulos: Mapping[str, str] | None 
         if tem_sup:
             sx = suplementares[f"Dim {x + 1}"].to_numpy(dtype=float)
             sy = suplementares[f"Dim {y + 1}"].to_numpy(dtype=float)
-            ax.scatter(sx, sy, marker="D", s=170, facecolors="white", edgecolors="black", linewidth=1.8, zorder=6)
-            nomes = suplementares["rotulo"] if "rotulo" in suplementares else suplementares.index
-            for chave, nome, _x, _y in zip(suplementares.index, nomes, sx, sy):
+            col = ax.scatter(sx, sy, marker="D", s=170, facecolors="white", edgecolors="black", linewidth=1.8, zorder=6)
+            nomes_sup = suplementares["rotulo"] if "rotulo" in suplementares else suplementares.index
+            pontos.append((col, [f"sup:{k}" for k in suplementares.index]))
+            nomes.update({f"sup:{k}": str(n) for k, n in zip(suplementares.index, nomes_sup)})
+            for chave, nome, _x, _y in zip(suplementares.index, nomes_sup, sx, sy):
                 if forcar.get(f"sup:{chave}") == "esconder":
                     continue
                 t = ax.text(_x, _y, str(nome), fontsize=10, color="black", fontstyle="italic", zorder=7,
@@ -192,4 +201,4 @@ def nuvem_categorias(modelo, eixos=(0, 1), *, rotulos: Mapping[str, str] | None 
                   loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=True, fontsize=10)
         fig.tight_layout()
     return FiguraACM(fig, ax, "categorias", artistas, setas=PARAMS_CATEGORIAS["arrowprops"],
-                     pendente=getattr(ax, "_rotulos_pendentes", False))
+                     pendente=getattr(ax, "_rotulos_pendentes", False), pontos=pontos, nomes=nomes, eixos=(x, y))

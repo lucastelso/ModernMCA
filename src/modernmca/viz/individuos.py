@@ -98,6 +98,7 @@ def nuvem_individuos(modelo, eixos=(0, 1), *, classes: pd.Series | None = None, 
         for colecao in ax.collections:
             if getattr(colecao, "_ids_individuos", None) is not None:
                 pontos.append((colecao, colecao._ids_individuos))
+        nomes_pontos = {i: str(textos.get(i, i)) for i in coords.index}
         if rotulados:
             grupos: dict[tuple, list] = {}
             for nome, _x, _y in zip(coords.index, px, py):
@@ -117,9 +118,11 @@ def nuvem_individuos(modelo, eixos=(0, 1), *, classes: pd.Series | None = None, 
         if suplementares is not None and len(suplementares):
             sx = suplementares[f"Ponto médio {x + 1}"].to_numpy(dtype=float)
             sy = suplementares[f"Ponto médio {y + 1}"].to_numpy(dtype=float)
-            ax.scatter(sx, sy, marker="D", s=120, facecolors="white", edgecolors="black", linewidth=1.6, zorder=5,
-                       label=rotulo_suplementares or tr_em(idioma, "fig.suplementares"))
+            col = ax.scatter(sx, sy, marker="D", s=120, facecolors="white", edgecolors="black", linewidth=1.6,
+                             zorder=5, label=rotulo_suplementares or tr_em(idioma, "fig.suplementares"))
             nomes = suplementares["rotulo"] if "rotulo" in suplementares else suplementares.index
+            pontos.append((col, [f"sup:{k}" for k in suplementares.index]))
+            nomes_pontos.update({f"sup:{k}": str(n) for k, n in zip(suplementares.index, nomes)})
             for chave, nome, _x, _y in zip(suplementares.index, nomes, sx, sy):
                 t = ax.text(_x, _y, str(nome), fontsize=10, fontstyle="italic", zorder=6)
                 lista.append(Rotulo(f"sup:{chave}", _x, _y, t))
@@ -138,4 +141,4 @@ def nuvem_individuos(modelo, eixos=(0, 1), *, classes: pd.Series | None = None, 
         ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False, fontsize=10)
         fig.tight_layout()
     return FiguraACM(fig, ax, "individuos", artistas, pontos=pontos, setas=PARAMS_INDIVIDUOS["arrowprops"],
-                     pendente=getattr(ax, "_rotulos_pendentes", False))
+                     pendente=getattr(ax, "_rotulos_pendentes", False), nomes=nomes_pontos, eixos=(x, y))

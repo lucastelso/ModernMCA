@@ -8,7 +8,7 @@ from PySide6.QtCore import QLocale, QSettings, Qt, QThreadPool, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QLabel,
                                QMainWindow, QMenu, QMessageBox, QProgressBar, QPushButton, QScrollArea, QSplitter,
-                               QStyle, QTabWidget, QToolBar, QVBoxLayout)
+                               QStackedWidget, QStyle, QTabWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import __url__, __version__
 from ..analise import Analise
@@ -20,6 +20,8 @@ from ..projeto import EXTENSAO, Projeto
 from .assistente import AssistenteImportacao
 from .canvas import CanvasFigura
 from .comum import GuiaMedidas, Ponte, Tarefa, tabela_pandas
+from .interface import (BarraTabelas, DialogoAvisos, Historico, TelaInicial, com_instrucao, lembrar, limpar_recentes,
+                        mostrar_instrucoes, recentes)
 from .paineis import PainelAnalise, PainelCategorias, PainelClassificacao, PainelSuplementares, PainelVariaveis
 from .painel_testes import PainelTestes
 
@@ -105,16 +107,16 @@ class JanelaPrincipal(QMainWindow):
         self.painel_suplementares = PainelSuplementares(self)
         self.painel_testes = PainelTestes(self)
         self.abas_paineis = QTabWidget()
-        for painel, chave in ((self.painel_variaveis, "ui.painel.variaveis"),
-                              (self.painel_categorias, "ui.painel.categorias"),
-                              (self.painel_analise, "ui.painel.analise"),
-                              (self.painel_classificacao, "ui.painel.classificacao"),
-                              (self.painel_suplementares, "ui.painel.suplementares"),
-                              (self.painel_testes, "ui.painel.testes")):
+        self.faixas = []
+        for painel, chave in ((self.painel_variaveis, "variaveis"), (self.painel_categorias, "categorias"),
+                              (self.painel_analise, "analise"), (self.painel_classificacao, "classificacao"),
+                              (self.painel_suplementares, "suplementares"), (self.painel_testes, "testes")):
+            caixa, faixa = com_instrucao(painel, chave)
+            self.faixas.append(faixa)
             area = QScrollArea()
             area.setWidgetResizable(True)
-            area.setWidget(painel)
-            self.abas_paineis.addTab(area, tr(chave))
+            area.setWidget(caixa)
+            self.abas_paineis.addTab(area, tr(f"ui.painel.{chave}"))
         self.painel_variaveis.alterado.connect(lambda: self.mudou(recarregar=True))
         for p in (self.painel_categorias, self.painel_analise, self.painel_classificacao, self.painel_suplementares):
             p.alterado.connect(self.mudou)
@@ -123,15 +125,32 @@ class JanelaPrincipal(QMainWindow):
         self.abas_figuras = QTabWidget()
         self.abas_figuras.currentChanged.connect(lambda _: self.renderizar_atual())
         self.abas_tabelas = QTabWidget()
-        direita = QSplitter(Qt.Vertical)
-        direita.addWidget(self.abas_figuras)
-        direita.addWidget(self.abas_tabelas)
-        direita.setSizes([620, 280])
-        principal = QSplitter(Qt.Horizontal)
-        principal.addWidget(self.abas_paineis)
-        principal.addWidget(direita)
-        principal.setSizes([520, 920])
-        self.setCentralWidget(principal)
+        self.barra_tabelas = BarraTabelas(self.abas_tabelas)
+        self.barra_tabelas.mensagem.connect(self.situacao_texto)
+        tabelas = QWidget()
+        lay_tab = QVBoxLayout(tabelas)
+        lay_tab.setContentsMargins(0, 0, 0, 0)
+        lay_tab.addWidget(self.barra_tabelas)
+        lay_tab.addWidget(self.abas_tabelas, 1)
+        self.divisao_direita = QSplitter(Qt.Vertical)
+        self.divisao_direita.addWidget(self.abas_figuras)
+        self.divisao_direita.addWidget(tabelas)
+        self.divisao_direita.setSizes([620, 280])
+        self.tela_inicial = TelaInicial()
+        self.tela_inicial.abrir_dados.connect(lambda: self.abrir_dados())
+        self.tela_inicial.abrir_projeto.connect(lambda: self.abrir_projeto())
+        self.tela_inicial.abrir_exemplo.connect(lambda: self.abrir_exemplo())
+        self.tela_inicial.abrir_recente.connect(self.abrir_recente)
+        self.pilha_direita = QStackedWidget()
+        self.pilha_direita.addWidget(self.tela_inicial)
+        self.pilha_direita.addWidget(self.divisao_direita)
+        self.divisao = QSplitter(Qt.Horizontal)
+        self.divisao.addWidget(self.abas_paineis)
+        self.divisao.addWidget(self.pilha_direita)
+        self.divisao.setSizes([520, 920])
+        self.setCentralWidget(self.divisao)
+        self.historico = Historico()
+        self.avisos_atuais: list = []
 
         self.progresso = QProgressBar()
         self.progresso.setMaximumWidth(260)
@@ -141,11 +160,18 @@ class JanelaPrincipal(QMainWindow):
         self.bt_cancelar.clicked.connect(self.cancelar_tarefas)
         self.bt_cancelar.hide()
         self.situacao = QLabel(tr("ui.situacao.inicio"))
+        self.bt_avisos = QToolButton()
+        self.bt_avisos.setObjectName("avisos")
+        self.bt_avisos.setAutoRaise(True)
+        self.bt_avisos.clicked.connect(self.ver_avisos)
+        self.bt_avisos.hide()
         self.statusBar().addWidget(self.situacao, 1)
+        self.statusBar().addPermanentWidget(self.bt_avisos)
         self.statusBar().addPermanentWidget(self.progresso)
         self.statusBar().addPermanentWidget(self.bt_cancelar)
         self._menus()
         self._barra()
+        self._restaurar_estado()
         if self.projeto.dados["dados"].get("caminho"):
             self.carregar_projeto_atual()
 
@@ -167,6 +193,34 @@ class JanelaPrincipal(QMainWindow):
             acao.setShortcut(atalho)
             acao.triggered.connect(lambda _=False, f=funcao: f())
             arquivo.addAction(acao)
+            if chave == "ui.acao.abrir_projeto":
+                self.menu_recentes = arquivo.addMenu(tr("ui.menu.recentes"))
+                self.menu_recentes.aboutToShow.connect(self._montar_recentes)
+        editar = self.menuBar().addMenu(tr("ui.menu.editar"))
+        self.acao_desfazer = editar.addAction(tr("ui.acao.desfazer"), self.desfazer)
+        self.acao_desfazer.setShortcut(QKeySequence.Undo)
+        self.acao_refazer = editar.addAction(tr("ui.acao.refazer"), self.refazer)
+        self.acao_refazer.setShortcut(QKeySequence.Redo)
+        self._estado_desfazer()
+        exibir = self.menuBar().addMenu(tr("ui.menu.exibir"))
+        self.acao_instrucoes = exibir.addAction(tr("ui.acao.instrucoes"))
+        self.acao_instrucoes.setCheckable(True)
+        self.acao_instrucoes.setChecked(bool(QSettings().value("instrucoes/mostrar", True, type=bool)))
+        self.acao_instrucoes.toggled.connect(lambda ligar: mostrar_instrucoes(ligar, self.faixas))
+        exibir.addSeparator()
+        for chave, atalho, passo in (("ui.acao.proxima_figura", "Ctrl+PgDown", 1),
+                                     ("ui.acao.figura_anterior", "Ctrl+PgUp", -1)):
+            acao = exibir.addAction(tr(chave), lambda p=passo: self._trocar_figura(p))
+            acao.setShortcut(QKeySequence(atalho))
+        for i in range(self.abas_paineis.count()):
+            acao = QAction(self.abas_paineis.tabText(i), self)
+            acao.setShortcut(QKeySequence(f"Alt+{i + 1}"))
+            acao.triggered.connect(lambda _=False, k=i: self.abas_paineis.setCurrentIndex(k))
+            self.addAction(acao)
+        exibir.addSeparator()
+        exibir.addAction(tr("ui.acao.avisos"), self.ver_avisos)
+        recalcular = exibir.addAction(tr("ui.acao.recalcular"), self.recalcular)
+        recalcular.setShortcut(QKeySequence.Refresh)
         ajuda = self.menuBar().addMenu(tr("ui.menu.ajuda"))
         guia = QAction(tr("ui.acao.guia"), self)
         guia.setShortcut(QKeySequence.HelpContents)
@@ -284,11 +338,21 @@ class JanelaPrincipal(QMainWindow):
         self.situacao.setText(f"<span style='color:#a00'>{texto.splitlines()[0]}</span>")
         self.situacao.setToolTip(texto)
 
+    def situacao_texto(self, texto: str):
+        self.situacao.setText(texto)
+
     def mostrar_avisos(self, avisos):
         avisos = list(avisos)
+        self.avisos_atuais = avisos
+        self.bt_avisos.setVisible(bool(avisos))
+        self.bt_avisos.setText(tr("ui.avisos.botao", n=len(avisos)))
         if avisos:
             self.situacao.setText(tr("ui.situacao.avisos", n=len(avisos), primeiro=str(avisos[0])))
             self.situacao.setToolTip("\n".join(str(a) for a in avisos))
+
+    def ver_avisos(self):
+        self._dialogo_avisos = DialogoAvisos(self.avisos_atuais, self)
+        self._dialogo_avisos.show()
 
     def esperar(self, ms: int = 60_000) -> bool:
         """Espera as tarefas em andamento (usado nos testes e antes de fechar)."""
@@ -314,6 +378,7 @@ class JanelaPrincipal(QMainWindow):
         projeto.dados["dados"].update(configuracao)
         self.projeto = projeto
         self.leitura = leitura
+        lembrar(caminho)
         self.carregar_projeto_atual(sugerir_papeis=True)
 
     def abrir_projeto(self, caminho=None):
@@ -328,6 +393,7 @@ class JanelaPrincipal(QMainWindow):
             QMessageBox.warning(self, "ModernMCA", str(e))
             return
         self.leitura = None
+        lembrar(caminho)
         self.carregar_projeto_atual()
         self.mostrar_avisos(self.projeto.avisos)
 
@@ -349,6 +415,9 @@ class JanelaPrincipal(QMainWindow):
                     self.projeto.dados["variaveis"].setdefault(var, {}).setdefault("papel", papel)
         self.setWindowTitle(f"ModernMCA — {Path(self.projeto.caminho or self.projeto.caminho_dados()).name}")
         self.carregar_paineis()
+        self.pilha_direita.setCurrentWidget(self.divisao_direita)
+        self.historico.reiniciar(self.projeto.dados)
+        self._estado_desfazer()
         self.modificado = False
         self.recalcular()
 
@@ -363,7 +432,76 @@ class JanelaPrincipal(QMainWindow):
             self.painel_categorias.carregar()
             self.painel_analise.carregar()
             self.painel_suplementares.carregar()
+        self._registrar_historico()
         self.timer.start()
+
+    # ------------------------------------------------------------------ desfazer, recentes, estado da janela
+    def _registrar_historico(self):
+        self.historico.registrar(self.projeto.dados)
+        self._estado_desfazer()
+
+    def _estado_desfazer(self):
+        if hasattr(self, "acao_desfazer"):
+            self.acao_desfazer.setEnabled(self.historico.pode_desfazer)
+            self.acao_refazer.setEnabled(self.historico.pode_refazer)
+
+    def _aplicar_estado(self, estado, mensagem: str):
+        if estado is None:
+            return
+        self.projeto.dados = estado
+        self.carregar_paineis()
+        self._sincronizar_inercia()
+        self.modificado = True
+        self._estado_desfazer()
+        self.situacao.setText(tr(mensagem))
+        self.recalcular()
+
+    def desfazer(self):
+        self._aplicar_estado(self.historico.desfazer(self.projeto.dados), "ui.situacao.desfeito")
+
+    def refazer(self):
+        self._aplicar_estado(self.historico.refazer(self.projeto.dados), "ui.situacao.refeito")
+
+    def _montar_recentes(self):
+        self.menu_recentes.clear()
+        for caminho in recentes():
+            self.menu_recentes.addAction(Path(caminho).name, lambda c=caminho: self.abrir_recente(c)).setToolTip(caminho)
+        if not self.menu_recentes.isEmpty():
+            self.menu_recentes.addSeparator()
+        self.menu_recentes.addAction(tr("ui.menu.limpar_recentes"), self._limpar_recentes)
+
+    def _limpar_recentes(self):
+        limpar_recentes()
+        self.tela_inicial.atualizar()
+
+    def abrir_recente(self, caminho: str):
+        if caminho.endswith(".json"):
+            self.abrir_projeto(caminho)
+        else:
+            self.abrir_dados(caminho)
+
+    def _trocar_figura(self, passo: int):
+        n = self.abas_figuras.count()
+        if n:
+            self.abas_figuras.setCurrentIndex((self.abas_figuras.currentIndex() + passo) % n)
+
+    def _restaurar_estado(self):
+        cfg = QSettings()
+        geometria = cfg.value("janela/geometria")
+        if geometria is not None:
+            self.restoreGeometry(geometria)
+        for chave, divisao in (("janela/divisao", self.divisao), ("janela/divisao_direita", self.divisao_direita)):
+            estado = cfg.value(chave)
+            if estado is not None:
+                divisao.restoreState(estado)
+        self.abas_paineis.setCurrentIndex(int(cfg.value("janela/painel", 0) or 0))
+
+    def _guardar_estado(self):
+        cfg = QSettings()
+        cfg.setValue("janela/geometria", self.saveGeometry())
+        cfg.setValue("janela/divisao", self.divisao.saveState())
+        cfg.setValue("janela/divisao_direita", self.divisao_direita.saveState())
+        cfg.setValue("janela/painel", self.abas_paineis.currentIndex())
 
     def salvar_projeto(self) -> bool:
         if self.projeto.caminho is None:
@@ -382,6 +520,7 @@ class JanelaPrincipal(QMainWindow):
         if not caminho.endswith(EXTENSAO):
             caminho = caminho.removesuffix(".json") + EXTENSAO
         self.projeto.salvar(caminho)
+        lembrar(caminho)
         return self.salvar_projeto()
 
     # ------------------------------------------------------------------ cálculo
@@ -414,6 +553,7 @@ class JanelaPrincipal(QMainWindow):
             if a.avisos:
                 self.mostrar_avisos(a.avisos)
             else:
+                self.mostrar_avisos([])
                 self.situacao.setText(tr("ui.situacao.pronto", n=len(a.modelo.row_index_), q=a.modelo.n_variables_,
                                          k=len(a.modelo.categories_)))
                 self.situacao.setToolTip("")
@@ -488,6 +628,7 @@ class JanelaPrincipal(QMainWindow):
                 canvas.rotulo_movido.connect(lambda el, dx, dy, fid=e["id"]: self.rotulo_movido(fid, el, dx, dy))
                 canvas.restaurar.connect(lambda el, fid=e["id"]: self.restaurar_rotulos(fid, el))
                 canvas.menu_pedido.connect(lambda tipo, chave, fid=e["id"]: self.menu_figura(fid, tipo, chave))
+                canvas.ponto_clicado.connect(self.selecionar_na_tabela)
                 canvas.pedido_salvar.connect(lambda fid=e["id"]: self.salvar_figura(fid))
                 canvas.pedido_copiar.connect(lambda fid=e["id"]: self.copiar_figura(fid))
                 self.abas_figuras.addTab(canvas, self.titulo_figura(e))
@@ -579,12 +720,14 @@ class JanelaPrincipal(QMainWindow):
             if p is not None:
                 p.guardar_deslocamento(figura, elemento, dx, dy)
         self.modificado = True
+        self._registrar_historico()
 
     def restaurar_rotulos(self, figura: str, elemento=None):
         for p in (self.projeto, self.analise.projeto if self.analise else None):
             if p is not None:
                 p.restaurar_rotulos(figura, elemento)
         self.modificado = True
+        self._registrar_historico()
         self._redesenhar(figura)
 
     def _redesenhar(self, figura: str):
@@ -592,6 +735,33 @@ class JanelaPrincipal(QMainWindow):
             if e["id"] == figura:
                 self.abas_figuras.widget(i).desatualizada = True
         self.renderizar_atual()
+
+    def selecionar_na_tabela(self, chave) -> bool:
+        """Mostra e seleciona a linha de uma categoria, de um indivíduo ou de um suplementar nas tabelas."""
+        texto = str(chave)
+        if texto.startswith("sup:"):
+            alvos, texto = ("suplementares_categoricas", "suplementares_ponderados"), texto[4:]
+        elif texto.startswith("ind:"):
+            alvos, texto = ("individuos",), texto[4:]
+        else:
+            alvos = ("categorias", "individuos")
+        for nome in alvos:
+            for i in range(self.abas_tabelas.count()):
+                vista = self.abas_tabelas.widget(i)
+                if vista.objectName() != f"tabela_{nome}":
+                    continue
+                df = vista.model().df
+                posicoes = [k for k, v in enumerate(df.index) if str(v) == texto]
+                if not posicoes:
+                    continue
+                self.barra_tabelas.busca.clear()
+                self.abas_tabelas.setCurrentIndex(i)
+                modelo = vista.model()
+                linha = modelo.mapFromSource(modelo.sourceModel().index(posicoes[0], 0)).row()
+                vista.selectRow(linha)
+                vista.scrollTo(modelo.index(linha, 0))
+                return True
+        return False
 
     # ------------------------------------------------------------------ salvar e copiar uma figura
     def salvar_figura(self, figura: str, caminho=None):
@@ -781,5 +951,6 @@ class JanelaPrincipal(QMainWindow):
             if resp == QMessageBox.Cancel or (resp == QMessageBox.Save and not self.salvar_projeto()):
                 evento.ignore()
                 return
+        self._guardar_estado()
         self.esperar(10_000)
         evento.accept()

@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComb
                                QMenu, QPushButton, QSpinBox, QStyledItemDelegate, QTableWidget, QTableWidgetItem,
                                QVBoxLayout, QWidget)
 
-from ..i18n import tr
+from ..i18n import idioma_atual, tr
 from ..viz.categorias import CRITERIOS
 from ..viz.estilo import FONTES
 from ..viz.marcadores import CATALOGO, PRESETS, estilos_por_grupo, marcador
@@ -97,8 +97,18 @@ class Painel(QWidget):
         pass
 
 
+def _formulario(pai=None) -> QFormLayout:
+    """Formulário que cabe num painel estreito: rótulos longos vão para cima do campo."""
+    form = QFormLayout(pai) if pai is not None else QFormLayout()
+    form.setRowWrapPolicy(QFormLayout.WrapLongRows)
+    form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+    return form
+
+
 def _combo(itens, atual=None) -> QComboBox:
     c = QComboBox()
+    c.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+    c.setMinimumContentsLength(8)
     for valor, texto in itens:
         c.addItem(texto, valor)
     i = c.findData(atual)
@@ -168,16 +178,96 @@ class PainelVariaveis(Painel):
 class PainelCategorias(Painel):
     COLUNAS = [("ui.col.categoria", "categoria"), ("ui.col.rotulo", "rotulo"), ("ui.col.passiva", "passiva"),
                ("ui.col.forma", "estilo_categoria"), ("ui.col.cor", "estilo_categoria"),
-               ("ui.col.tamanho", "estilo_categoria"), ("ui.col.modo_rotulo", "modo_rotulo")]
+               ("ui.col.tamanho", "estilo_categoria"), ("ui.col.modo_rotulo", "modo_rotulo"),
+               ("ui.col.n", "n"), ("ui.col.pct", "pct_geral")]
+    RARA = 5.0  # % abaixo da qual a categoria é destacada como rara
 
     def __init__(self, janela):
         super().__init__(janela)
         lay = QVBoxLayout(self)
+        self.busca = QLineEdit()
+        self.busca.setPlaceholderText(tr("ui.cat.buscar"))
+        self.busca.setClearButtonEnabled(True)
+        self.busca.textChanged.connect(self.filtrar)
+        lay.addWidget(self.busca)
         self.tabela = QTableWidget(0, len(self.COLUNAS))
         self.tabela.setHorizontalHeader(CabecalhoAjuda(lambda s: self.COLUNAS[s][1]))
         self.tabela.setHorizontalHeaderLabels([tr(c) for c, _ in self.COLUNAS])
+        self.tabela.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.tabela.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.tabela.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.tabela.customContextMenuRequested.connect(self._menu_lote)
         self.tabela.itemChanged.connect(self._item_editado)
         lay.addWidget(self.tabela)
+
+    def filtrar(self, termo: str = None):
+        termo = (self.busca.text() if termo is None else termo).strip().lower()
+        for i in range(self.tabela.rowCount()):
+            textos = [self.tabela.item(i, c).text() for c in (0, 1) if self.tabela.item(i, c) is not None]
+            self.tabela.setRowHidden(i, bool(termo) and not any(termo in t.lower() for t in textos))
+
+    def frequencias(self) -> dict[str, int]:
+        """Efetivo de cada categoria nos dados (os faltantes contam em '<variável>_ND')."""
+        V = self.janela.leitura.variaveis
+        saida = {}
+        for var in V.columns:
+            contagem = V[var].dropna().astype(str).value_counts()
+            for valor, n in contagem.items():
+                saida[f"{var}_{valor}"] = int(n)
+            saida[f"{var}_ND"] = saida.get(f"{var}_ND", 0) + int(V[var].isna().sum())
+        return saida
+
+    def selecionadas(self) -> list[str]:
+        linhas = sorted({i.row() for i in self.tabela.selectedIndexes()})
+        return [self.tabela.item(i, 0).text() for i in linhas if not self.tabela.isRowHidden(i)]
+
+    def _menu_lote(self, posicao):
+        """Botão direito: aplica forma, cor, modo do rótulo, passiva ou o padrão a todas as linhas selecionadas."""
+        linha = self.tabela.rowAt(posicao.y())
+        if linha >= 0 and not self.tabela.item(linha, 0).isSelected():
+            self.tabela.selectRow(linha)
+        cats = self.selecionadas()
+        if not cats:
+            return
+        menu = self.montar_menu_lote(cats)
+        menu.exec(self.tabela.viewport().mapToGlobal(posicao))
+
+    def montar_menu_lote(self, cats: list[str]) -> QMenu:
+        menu = QMenu(self)
+        formas = menu.addMenu(tr("ui.cat.lote_forma"))
+        for codigo in CATALOGO:
+            formas.addAction(icone_marcador(codigo, "#333333"), codigo,
+                             lambda c=codigo: self.aplicar_lote(cats, marcador=c))
+        menu.addAction(tr("ui.cat.lote_cor"), lambda: self._cor_lote(cats))
+        modos = menu.addMenu(tr("ui.cat.lote_modo"))
+        for m in ("auto", "mostrar", "esconder"):
+            modos.addAction(tr(f"ui.modo.{m}"), lambda m=m: self.aplicar_lote(cats, modo_rotulo=m))
+        menu.addSeparator()
+        menu.addAction(tr("ui.cat.lote_passiva"), lambda: self.aplicar_lote(cats, passiva=True))
+        menu.addAction(tr("ui.cat.lote_ativa"), lambda: self.aplicar_lote(cats, passiva=False))
+        menu.addSeparator()
+        menu.addAction(tr("ui.cat.lote_padrao"), lambda: self.aplicar_lote(cats, marcador=None, cor=None,
+                                                                            tamanho=None))
+        return menu
+
+    def _cor_lote(self, cats):
+        cor = QColorDialog.getColor(QColor("#333333"), self)
+        if cor.isValid():
+            self.aplicar_lote(cats, cor=cor.name())
+
+    def aplicar_lote(self, cats: list[str], **campos):
+        ativas = {c for c, _, ativa in self.categorias() if ativa}
+        for cat in cats:
+            if cat not in ativas and set(campos) & {"marcador", "cor", "tamanho", "modo_rotulo", "passiva"}:
+                continue
+            entrada = self.cfg["categorias"].setdefault(cat, {})
+            for campo, valor in campos.items():
+                if valor is None:
+                    entrada.pop(campo, None)
+                else:
+                    entrada[campo] = valor
+        self.carregar()
+        self._emitir()
 
     def categorias(self) -> list[tuple[str, str, bool]]:
         """(categoria, variável, ativa?) das variáveis ativas e suplementares."""
@@ -210,12 +300,28 @@ class PainelCategorias(Painel):
         cats = self.categorias()
         if cats:
             estilos, grupos = self._estilos_padrao()
+            freq = self.frequencias()
+            total = len(self.janela.leitura.variaveis)
         for cat, var, ativa in cats:
             e = self.projeto.categoria(cat)
             padrao = estilos.get(grupos.get(var, var), {}) if ativa else {}
             i = self.tabela.rowCount()
             self.tabela.insertRow(i)
             self.tabela.setItem(i, 0, _item_fixo(cat))
+            n = freq.get(cat, 0)
+            pct = 100 * n / total if total else 0.0
+            item_n = _item_fixo(str(n))
+            item_pct = _item_fixo(f"{pct:.1f}".replace(".", ",") if idioma_atual() == "pt_BR" else f"{pct:.1f}")
+            for item in (item_n, item_pct):
+                item.setTextAlignment(int(Qt.AlignRight | Qt.AlignVCenter))
+            if pct < self.RARA:
+                fonte = item_pct.font()
+                fonte.setBold(True)
+                item_pct.setFont(fonte)
+                item_pct.setForeground(QColor("#a51d2d"))
+                item_pct.setToolTip(tr("ui.cat.rara", pct=f"{self.RARA:g}"))
+            self.tabela.setItem(i, 7, item_n)
+            self.tabela.setItem(i, 8, item_pct)
             self.tabela.setItem(i, 1, QTableWidgetItem(e.get("rotulo") or ""))
             passiva = QTableWidgetItem()
             passiva.setFlags((passiva.flags() | Qt.ItemIsUserCheckable) & ~Qt.ItemIsEditable)
@@ -249,6 +355,7 @@ class PainelCategorias(Painel):
             modo.currentIndexChanged.connect(lambda _, c=cat, w=modo: self._definir(c, "modo_rotulo", w.currentData()))
             self.tabela.setCellWidget(i, 6, modo)
         self.tabela.resizeColumnsToContents()
+        self.filtrar()
         self._bloq = False
 
     def _definir(self, cat, campo, valor):
@@ -289,7 +396,7 @@ class PainelCategorias(Painel):
 class PainelAnalise(Painel):
     def __init__(self, janela):
         super().__init__(janela)
-        form = QFormLayout(self)
+        form = _formulario(self)
         self.correcao = _combo([(c, tr(f"ui.correcao.{c}")) for c in ("none", "benzecri", "greenacre")])
         self.n_eixos = QSpinBox()
         self.n_eixos.setRange(1, 50)
@@ -305,7 +412,7 @@ class PainelAnalise(Painel):
         hl.addWidget(QLabel("×"))
         hl.addWidget(self.eixo_y)
         hl.addWidget(self.inv_y)
-        self.ori_cat = [QComboBox(), QComboBox()]
+        self.ori_cat = [_combo([]), _combo([])]
         self.ori_sinal = [_combo([(1, "+"), (-1, "−")]), _combo([(1, "+"), (-1, "−")])]
         oris = []
         for k in range(2):
@@ -412,7 +519,7 @@ class PainelClassificacao(Painel):
     def __init__(self, janela):
         super().__init__(janela)
         lay = QVBoxLayout(self)
-        form = QFormLayout()
+        form = _formulario()
         self.ativa = QCheckBox()
         self.n_eixos = QSpinBox()
         self.n_eixos.setRange(0, 50)
@@ -433,15 +540,15 @@ class PainelClassificacao(Painel):
 
         # rótulos dos indivíduos e demais opções das figuras de indivíduos
         self.grupo_individuos = QGroupBox(tr("ui.classif.grupo_individuos"))
-        fi = QFormLayout(self.grupo_individuos)
+        fi = _formulario(self.grupo_individuos)
         self.modo_rotulos = _combo([(m, tr(f"ui.rotulos_ind.{m}")) for m in MODOS_ROTULOS])
         self.n_rotulos = QSpinBox()
         self.n_rotulos.setRange(1, 1000)
         self.medida = _combo([(m, tr(f"ui.medida.{m}")) for m in ("contribuicao", "cos2")])
-        self.coluna_rotulo = QComboBox()
+        self.coluna_rotulo = _combo([])
         self.tamanho_rotulo = QSpinBox()
         self.tamanho_rotulo.setRange(5, 30)
-        self.outras_classes = QCheckBox()
+        self.outras_classes = QCheckBox(tr("ui.classif.outras_classes"))
         self.folhas = _combo([(60, tr("ui.folhas.60")), (0, tr("ui.folhas.0"))])
         self.bt_escolher = QPushButton(tr("ui.classif.escolher"))
         self.bt_escolher.clicked.connect(self.escolher_individuos)
@@ -457,7 +564,7 @@ class PainelClassificacao(Painel):
         fi.addRow("", com_ajuda(caixa, "escolher_individuos"))
         fi.addRow(tr("ui.classif.coluna_rotulo"), com_ajuda(self.coluna_rotulo, "coluna_rotulo"))
         fi.addRow(tr("ui.classif.tamanho_rotulo"), com_ajuda(self.tamanho_rotulo, "tamanho_rotulo"))
-        fi.addRow(tr("ui.classif.outras_classes"), com_ajuda(self.outras_classes, "outras_classes"))
+        fi.addRow(com_ajuda(self.outras_classes, "outras_classes"))
         fi.addRow(tr("ui.classif.folhas"), com_ajuda(self.folhas, "folhas_dendrograma"))
         fi.addRow(tr("ui.classif.contornos"), com_ajuda(self.contornos, "contornos"))
         lay.addWidget(self.grupo_individuos)
@@ -696,7 +803,7 @@ class PainelSuplementares(Painel):
         self.info = QLabel()
         self.info.setWordWrap(True)
         lay.addWidget(com_ajuda(self.info, "suplementares"))
-        form = QFormLayout()
+        form = _formulario()
         self.arquivo_pond = QLabel()
         bt = QPushButton(tr("ui.escolher"))
         bt.clicked.connect(self.escolher_ponderados)
