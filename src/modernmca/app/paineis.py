@@ -134,12 +134,23 @@ class PainelVariaveis(Painel):
         self.tabela.setHorizontalHeader(CabecalhoAjuda(lambda s: self.COLUNAS[s][1]))
         self.tabela.setHorizontalHeaderLabels([tr(c) for c, _ in self.COLUNAS])
         self.tabela.itemChanged.connect(self._texto_editado)
+        self.tabela.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.tabela.customContextMenuRequested.connect(self._menu)
         lay.addWidget(self.tabela)
+
+    def _menu(self, posicao):
+        linha = self.tabela.rowAt(posicao.y())
+        if linha < 0:
+            return
+        var = self.tabela.item(linha, 0).text()
+        menu = QMenu(self)
+        menu.addAction(tr("ui.var.recodificar", var=var), lambda: self.janela.recodificar_variavel(var))
+        menu.exec(self.tabela.viewport().mapToGlobal(posicao))
 
     def carregar(self):
         self._bloq = True
         leitura = self.janela.leitura
-        V = leitura.variaveis if leitura is not None else None
+        V = self.janela.variaveis() if leitura is not None else None
         self.tabela.setRowCount(0)
         if V is not None:
             for var in V.columns:
@@ -185,11 +196,16 @@ class PainelCategorias(Painel):
     def __init__(self, janela):
         super().__init__(janela)
         lay = QVBoxLayout(self)
+        topo = QHBoxLayout()
         self.busca = QLineEdit()
         self.busca.setPlaceholderText(tr("ui.cat.buscar"))
         self.busca.setClearButtonEnabled(True)
         self.busca.textChanged.connect(self.filtrar)
-        lay.addWidget(self.busca)
+        topo.addWidget(self.busca, 1)
+        self.bt_raras = QPushButton(tr("ui.cat.raras"))
+        self.bt_raras.clicked.connect(lambda: self.janela.categorias_raras())
+        topo.addWidget(com_ajuda(self.bt_raras, "categorias_raras"))
+        lay.addLayout(topo)
         self.tabela = QTableWidget(0, len(self.COLUNAS))
         self.tabela.setHorizontalHeader(CabecalhoAjuda(lambda s: self.COLUNAS[s][1]))
         self.tabela.setHorizontalHeaderLabels([tr(c) for c, _ in self.COLUNAS])
@@ -208,7 +224,7 @@ class PainelCategorias(Painel):
 
     def frequencias(self) -> dict[str, int]:
         """Efetivo de cada categoria nos dados (os faltantes contam em '<variável>_ND')."""
-        V = self.janela.leitura.variaveis
+        V = self.janela.variaveis()
         saida = {}
         for var in V.columns:
             contagem = V[var].dropna().astype(str).value_counts()
@@ -248,6 +264,13 @@ class PainelCategorias(Painel):
         menu.addSeparator()
         menu.addAction(tr("ui.cat.lote_padrao"), lambda: self.aplicar_lote(cats, marcador=None, cor=None,
                                                                             tamanho=None))
+        var_de = {c: v for c, v, _ in self.categorias()}
+        variaveis = {var_de.get(c) for c in cats} - {None}
+        menu.addSeparator()
+        juntar = menu.addAction(tr("ui.cat.juntar"), lambda: self.janela.juntar_categorias(cats))
+        juntar.setEnabled(len(cats) > 1 and len(variaveis) == 1)
+        for var in sorted(variaveis, key=str):
+            menu.addAction(tr("ui.cat.recodificar", var=var), lambda v=var: self.janela.recodificar_variavel(v))
         return menu
 
     def _cor_lote(self, cats):
@@ -274,7 +297,7 @@ class PainelCategorias(Painel):
         leitura = self.janela.leitura
         if leitura is None:
             return []
-        V = leitura.variaveis
+        V = self.janela.variaveis()
         saida = []
         for var in V.columns:
             papel = self.projeto.papel(var)
@@ -289,7 +312,7 @@ class PainelCategorias(Painel):
 
     def _estilos_padrao(self):
         grupos = self.projeto.grupos()
-        V = self.janela.leitura.variaveis
+        V = self.janela.variaveis()
         ativas = [v for v in V.columns if self.projeto.papel(v) == "ativa"]
         ordem = list(dict.fromkeys(grupos.get(v, v) for v in ativas))
         return estilos_por_grupo(ordem, self.cfg["figuras"].get("preset", "dissertacao")), grupos
@@ -313,7 +336,7 @@ class PainelCategorias(Painel):
             item_n = _item_fixo(str(n))
             item_pct = _item_fixo(f"{pct:.1f}".replace(".", ",") if idioma_atual() == "pt_BR" else f"{pct:.1f}")
             for item in (item_n, item_pct):
-                item.setTextAlignment(int(Qt.AlignRight | Qt.AlignVCenter))
+                item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
             if pct < self.RARA:
                 fonte = item_pct.font()
                 fonte.setBold(True)

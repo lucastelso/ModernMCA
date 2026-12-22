@@ -108,7 +108,7 @@ class PainelTestes(QWidget):
 
     def _dados(self) -> pd.DataFrame:
         a = self.analise
-        V = a.leitura.variaveis.loc[a.modelo.row_index_]
+        V = a.variaveis().loc[a.modelo.row_index_]
         cols = a.variaveis_por_papel("ativa") + a.variaveis_por_papel("suplementar")
         dados = V[cols].copy()
         if a.classes is not None:
@@ -246,7 +246,7 @@ class PainelTestes(QWidget):
         var = self.var_circ.currentText()
         c = self.janela.projeto.dados["classificacao"]
         n_perm, seed = self._params()
-        X = a.leitura.variaveis.loc[a.modelo.row_index_, a.variaveis_por_papel("ativa")]
+        X = a.variaveis().loc[a.modelo.row_index_, a.variaveis_por_papel("ativa")]
 
         def tarefa(p):
             return testes.teste_circularidade(X, var, n_classes=a.cah.n_classes, n_eixos=c.get("n_eixos"),
@@ -269,7 +269,7 @@ class PainelTestes(QWidget):
         plano = a.cfg["analise"]["plano"]
 
         def tarefa(p):
-            V = a.leitura.variaveis.loc[a.modelo.row_index_]
+            V = a.variaveis().loc[a.modelo.row_index_]
             coords = a.modelo.row_coordinates(max(plano) + 1)
             kw, corr = {}, []
             for var in a.variaveis_por_papel("numerica"):
@@ -292,7 +292,7 @@ class PainelTestes(QWidget):
     def robustez(self):
         a = self.analise
         c = a.cfg["classificacao"]
-        X = a.leitura.variaveis.loc[a.modelo.row_index_, a.variaveis_por_papel("ativa")]
+        X = a.variaveis().loc[a.modelo.row_index_, a.variaveis_por_papel("ativa")]
 
         def tarefa(p):
             return robustez.retirar_cada_variavel(

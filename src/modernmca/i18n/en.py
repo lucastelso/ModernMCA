@@ -559,4 +559,33 @@ TEXTOS: dict[str, str] = {
                                          "from before. Save the project again to record the current version."),
     "ui.cat.rara": ("Rare category (fewer than {pct}% of individuals): it weighs heavily on the axes. Consider "
                     "merging it with another one or marking it passive."),
+    "aviso.categorias_raras": "Active categor(ies) with fewer than {pct}% of individuals: {categorias}.",
+    "acao.aviso.categorias_raras": ("Rare categories weigh heavily on the axes and may drive an axis on their "
+                                    "own. Use Categories › Rare categories… to make them passive (specific MCA) "
+                                    "or merge them with a neighbouring category of the same variable."),
+    "ui.recod.titulo": "Recode: {var}",
+    "ui.recod.instrucao": ("Edit the new value of each category. Values with the same new value become a single "
+                           "category; an empty new value becomes missing (handled by the variable's missing-value "
+                           "policy). The data file does not change: the recoding is stored in the project."),
+    "ui.recod.original": "Original value",
+    "ui.recod.novo": "New value",
+    "ui.recod.juntar": "Merge the selected…",
+    "ui.recod.juntar_pergunta": "Name of the category that gathers the selected ones:",
+    "ui.recod.faltante": "Treat as missing",
+    "ui.recod.originais": "Back to the original values",
+    "ui.var.recodificar": "Recode the categories of {var}…",
+    "ui.cat.juntar": "Merge the selected…",
+    "ui.cat.recodificar": "Recode the variable {var}…",
+    "ui.cat.mesma_variavel": "To merge, select two or more categories of the same variable.",
+    "ui.cat.raras": "Rare categories…",
+    "ui.raras.titulo": "Rare categories",
+    "ui.raras.instrucao": ("Active categories with fewer than 5% of individuals. They weigh heavily on the axes. "
+                           "Two usual ways out: make them passive (they stay in the figure but out of the axes) "
+                           "or merge them with a neighbouring category of the same variable. With no selection, "
+                           "the action applies to all."),
+    "ui.raras.passivas": "Make passive",
+    "ui.raras.recodificar": "Merge with another category (recode)…",
+    "ui.raras.nenhuma": "No active category below {pct}% of individuals.",
+    "ui.recod.faltante_passiva": ("Values treated as missing in '{var}' became a passive category (missing-value "
+                                  "policy adjusted in the Variables panel)."),
 }

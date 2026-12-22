@@ -299,6 +299,29 @@ def disjuntiva_para_variaveis(df01: pd.DataFrame, grupos: Mapping[str, Mapping[s
     return pd.DataFrame(dados, index=df01.index).astype(object).where(lambda d: d.notna(), np.nan)
 
 
+def recodificar(variaveis: pd.DataFrame, mapa: Mapping[str, Mapping[str, str]] | None) -> pd.DataFrame:
+    """Aplica a recodificação do projeto: {variável: {valor original: valor novo}}.
+
+    Vários valores com o mesmo valor novo viram uma categoria só (juntar); um valor novo vazio vira faltante. O
+    arquivo de dados não muda: a recodificação é refeita a cada leitura. Sem mapa, devolve a própria tabela."""
+    if not mapa or not any(mapa.values()):
+        return variaveis
+    V = variaveis.copy()
+    for var, trocas in mapa.items():
+        if var not in V.columns or not trocas:
+            continue
+        trocas = {str(k): v for k, v in trocas.items()}
+
+        def novo(valor, trocas=trocas):
+            if pd.isna(valor):
+                return valor
+            v = trocas.get(str(valor), valor)
+            return np.nan if v is None or (isinstance(v, str) and not v.strip()) else (v.strip() if isinstance(v, str) else v)
+
+        V[var] = V[var].map(novo).astype(object)
+    return V
+
+
 def papel_sugerido(coluna: pd.Series, max_categorias: int = 15) -> str:
     """Papel inicial de uma coluna: 'numerica' (números com mais de `max_categorias` valores distintos),
     'ignorada' (um valor distinto por linha, como um código) ou 'ativa'."""

@@ -561,4 +561,33 @@ TEXTOS: dict[str, str] = {
                                          "registrar a versão atual."),
     "ui.cat.rara": ("Categoria rara (menos de {pct}% dos indivíduos): pesa muito nos eixos. Considere juntá-la a "
                     "outra ou marcá-la como passiva."),
+    "aviso.categorias_raras": "Categoria(s) ativa(s) com menos de {pct}% dos indivíduos: {categorias}.",
+    "acao.aviso.categorias_raras": ("Categorias raras pesam muito na construção dos eixos e podem dominar um eixo "
+                                    "sozinhas. Use Categorias › Categorias raras… para torná-las passivas (ACM "
+                                    "específica) ou juntá-las a uma categoria vizinha da mesma variável."),
+    "ui.recod.titulo": "Recodificar: {var}",
+    "ui.recod.instrucao": ("Edite o valor novo de cada categoria. Valores com o mesmo valor novo viram uma "
+                           "categoria só; um valor novo vazio vira faltante (tratado pela política de faltantes "
+                           "da variável). O arquivo de dados não muda: a recodificação fica no projeto."),
+    "ui.recod.original": "Valor original",
+    "ui.recod.novo": "Valor novo",
+    "ui.recod.juntar": "Juntar as selecionadas…",
+    "ui.recod.juntar_pergunta": "Nome da categoria que reúne as selecionadas:",
+    "ui.recod.faltante": "Tratar como faltante",
+    "ui.recod.originais": "Voltar aos valores originais",
+    "ui.var.recodificar": "Recodificar as categorias de {var}…",
+    "ui.cat.juntar": "Juntar as selecionadas…",
+    "ui.cat.recodificar": "Recodificar a variável {var}…",
+    "ui.cat.mesma_variavel": "Para juntar, selecione duas ou mais categorias de uma mesma variável.",
+    "ui.cat.raras": "Categorias raras…",
+    "ui.raras.titulo": "Categorias raras",
+    "ui.raras.instrucao": ("Categorias ativas com menos de 5% dos indivíduos. Elas pesam muito nos eixos. Duas "
+                           "saídas usuais: torná-las passivas (ficam na figura, mas fora do cálculo dos eixos) ou "
+                           "juntá-las a uma categoria vizinha da mesma variável. Sem seleção, a ação vale para "
+                           "todas."),
+    "ui.raras.passivas": "Tornar passivas",
+    "ui.raras.recodificar": "Juntar a outra categoria (recodificar)…",
+    "ui.raras.nenhuma": "Nenhuma categoria ativa abaixo de {pct}% dos indivíduos.",
+    "ui.recod.faltante_passiva": ("Os valores tratados como faltantes em '{var}' viraram uma categoria passiva "
+                                  "(política de faltantes ajustada no painel Variáveis)."),
 }

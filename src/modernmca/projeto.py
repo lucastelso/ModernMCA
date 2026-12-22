@@ -27,6 +27,8 @@ def padrao() -> dict:
                   "posicao": "auto", "planilha": 0, "agrupamento": None},
         # variável -> {"papel": ativa|suplementar|numerica|ignorada, "nome", "grupo", "faltantes"}
         "variaveis": {},
+        # variável -> {valor original: valor novo} (juntar, renomear; vazio = faltante). O arquivo não muda.
+        "recodificacao": {},
         # categoria -> {"rotulo", "passiva", "marcador", "cor", "tamanho", "modo_rotulo": auto|mostrar|esconder}
         "categorias": {},
         "analise": {"correcao": "greenacre", "n_eixos": 5, "plano": [0, 1], "orientacao": {}, "inverter": [],
@@ -172,6 +174,27 @@ class Projeto:
 
     def guardar_deslocamento(self, figura: str, elemento: str, dx: float, dy: float):
         self.dados["deslocamentos"].setdefault(figura, {})[elemento] = [float(dx), float(dy)]
+
+    def recodificacao(self, variavel: str) -> dict:
+        return dict(self.dados.get("recodificacao", {}).get(variavel, {}))
+
+    def definir_recodificacao(self, variavel: str, trocas: dict | None):
+        """Troca a recodificação de uma variável ({valor original: valor novo}; vazio ou None remove)."""
+        recod = self.dados.setdefault("recodificacao", {})
+        trocas = {str(k): ("" if v is None else str(v)) for k, v in (trocas or {}).items() if str(v) != str(k)}
+        if trocas:
+            recod[variavel] = trocas
+        else:
+            recod.pop(variavel, None)
+
+    def juntar_categorias(self, variavel: str, valores_originais, atuais, novo: str):
+        """Junta numa categoria `novo` os valores originais cuja categoria atual (já recodificada) está em `atuais`."""
+        trocas = self.recodificacao(variavel)
+        atuais = {str(a) for a in atuais}
+        for original in map(str, valores_originais):
+            if str(trocas.get(original, original)) in atuais:
+                trocas[original] = novo
+        self.definir_recodificacao(variavel, trocas)
 
     def opcoes_figura(self, figura: str) -> dict:
         return self.dados["figuras"]["opcoes"].get(figura, {})

@@ -432,4 +432,24 @@ AJUDA = {
         "",
         "",
     ),
+    "recodificacao": _e(
+        "Recodificação",
+        ("Troca, dentro do projeto, os valores de uma variável: juntar categorias (dar o mesmo valor novo a "
+         "várias), renomear ou tratar como faltante (valor novo vazio)."),
+        ("A análise usa os valores novos; o arquivo de dados continua como estava, e a recodificação pode ser "
+         "desfeita a qualquer momento. As configurações das categorias (rótulo, cor, passiva) valem para os nomes "
+         "novos."),
+        ("Junte só categorias com sentido próximo (por exemplo, faixas vizinhas de uma escala); juntar por "
+         "conveniência estatística muda o que a variável mede."),
+        "",
+    ),
+    "categorias_raras": _e(
+        "Categorias raras",
+        "Categorias ativas com menos de 5% dos indivíduos.",
+        ("Na ACM, o peso de uma categoria nos eixos cresce quando ela é rara: uma categoria com poucos indivíduos "
+         "pode, sozinha, definir um eixo. Tornar a categoria passiva (ACM específica) a mantém na figura sem que "
+         "ela construa os eixos; juntá-la a uma vizinha da mesma variável reduz o problema."),
+        "O limite de 5% é uma referência usual, não uma regra: em amostras pequenas, olhe também o efetivo absoluto.",
+        "Le Roux, B.; Rouanet, H. Multiple Correspondence Analysis. Sage, 2010.",
+    ),
 }

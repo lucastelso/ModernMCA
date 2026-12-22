@@ -421,6 +421,69 @@ class JanelaPrincipal(QMainWindow):
         self.modificado = False
         self.recalcular()
 
+    def variaveis(self):
+        """A tabela de variáveis com a recodificação do projeto (a mesma que a análise usa)."""
+        if self.leitura is None:
+            return None
+        import json
+
+        V = self.leitura.variaveis
+        mapa = self.projeto.dados.get("recodificacao") or {}
+        chave = (id(V), json.dumps(mapa, sort_keys=True, ensure_ascii=False))
+        if getattr(self, "_recodificadas", None) is None or self._recodificadas[0] != chave:
+            self._recodificadas = (chave, entradas.recodificar(V, mapa))
+        return self._recodificadas[1]
+
+    def recodificar_variavel(self, variavel: str, trocas: dict | None = None) -> bool:
+        """Abre a recodificação de uma variável (ou aplica `trocas` direto) e recalcula."""
+        if self.leitura is None or variavel not in self.leitura.variaveis.columns:
+            return False
+        if trocas is None:
+            from .recodificar import DialogoRecodificar
+
+            dialogo = DialogoRecodificar(variavel, self.leitura.variaveis[variavel],
+                                         self.projeto.recodificacao(variavel), self)
+            if dialogo.exec() != QDialog.Accepted:
+                return False
+            trocas = dialogo.trocas()
+        self.projeto.definir_recodificacao(variavel, trocas)
+        entrada = self.projeto.dados["variaveis"].setdefault(variavel, {})
+        if any(not str(v).strip() for v in trocas.values()) and entrada.get("faltantes", "raise") == "raise":
+            entrada["faltantes"] = "passive"  # pediu faltante: sem isto a análise pararia com erro
+            self.situacao.setText(tr("ui.recod.faltante_passiva", var=variavel))
+        self.painel_variaveis.carregar()
+        self.mudou(recarregar=True)
+        return True
+
+    def juntar_categorias(self, categorias: list[str], novo: str | None = None) -> bool:
+        """Junta categorias (já com o nome atual, `variavel_valor`) de uma mesma variável numa categoria `novo`."""
+        cats = self.painel_categorias.categorias()
+        var_de = {c: v for c, v, _ in cats}
+        variaveis = {var_de.get(c) for c in categorias}
+        if len(categorias) < 2 or len(variaveis) != 1 or None in variaveis:
+            self.situacao.setText(tr("ui.cat.mesma_variavel"))
+            return False
+        var = variaveis.pop()
+        atuais = [c[len(var) + 1:] for c in categorias]
+        if novo is None:
+            from PySide6.QtWidgets import QInputDialog
+
+            novo, ok = QInputDialog.getText(self, tr("ui.cat.juntar"), tr("ui.recod.juntar_pergunta"),
+                                            text=" / ".join(atuais))
+            if not ok or not novo.strip():
+                return False
+        originais = self.leitura.variaveis[var].dropna().astype(str).unique()
+        self.projeto.juntar_categorias(var, originais, atuais, novo.strip())
+        self.painel_variaveis.carregar()
+        self.mudou(recarregar=True)
+        return True
+
+    def categorias_raras(self):
+        from .recodificar import DialogoRaras
+
+        self._dialogo_raras = DialogoRaras(self)
+        self._dialogo_raras.show()
+
     def carregar_paineis(self):
         for p in (self.painel_variaveis, self.painel_categorias, self.painel_analise, self.painel_classificacao,
                   self.painel_suplementares):

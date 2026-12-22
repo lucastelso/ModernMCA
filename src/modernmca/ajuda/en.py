@@ -396,4 +396,23 @@ AJUDA = {
         "",
         "",
     ),
+    "recodificacao": _e(
+        "Recoding",
+        ("Changes, inside the project, the values of a variable: merge categories (give several the same new "
+         "value), rename or treat as missing (empty new value)."),
+        ("The analysis uses the new values; the data file stays as it was, and the recoding can be undone at any "
+         "time. Category settings (label, colour, passive) apply to the new names."),
+        ("Merge only categories with close meanings (for instance, neighbouring levels of a scale); merging for "
+         "statistical convenience changes what the variable measures."),
+        "",
+    ),
+    "categorias_raras": _e(
+        "Rare categories",
+        "Active categories with fewer than 5% of individuals.",
+        ("In MCA, the weight of a category on the axes grows when it is rare: a category with few individuals can "
+         "define an axis on its own. Making it passive (specific MCA) keeps it in the figure without building the "
+         "axes; merging it with a neighbour of the same variable reduces the problem."),
+        "The 5% limit is a usual reference, not a rule: in small samples, look at the absolute count too.",
+        "Le Roux, B.; Rouanet, H. Multiple Correspondence Analysis. Sage, 2010.",
+    ),
 }

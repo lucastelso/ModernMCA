@@ -23,7 +23,7 @@ import pandas as pd
 
 from .core import cah as cah_mod
 from .core import entradas, robustez, tabelas, testes
-from .core.avisos import AvisoACM, ErroACM
+from .core.avisos import AvisoACM, ErroACM, avisar
 from .core.mca import ModernMCA
 from .i18n import idioma_atual, idioma_de
 from .projeto import Projeto
@@ -72,6 +72,16 @@ class Analise:
                                              agrupamento=d["agrupamento"])
             self.avisos += self.leitura.avisos
         return self.leitura
+
+    def variaveis(self) -> pd.DataFrame:
+        """A tabela de variáveis com a recodificação do projeto aplicada (o arquivo não muda)."""
+        V = self.carregar_dados().variaveis
+        mapa = self.cfg.get("recodificacao") or {}
+        chave = (id(V), self._assinatura(mapa))
+        guardada = getattr(self, "_recodificadas", None)
+        if guardada is None or guardada[0] != chave:
+            self._recodificadas = (chave, entradas.recodificar(V, mapa))
+        return self._recodificadas[1]
 
     def variaveis_por_papel(self, papel: str) -> list[str]:
         V = self.carregar_dados().variaveis
@@ -147,7 +157,7 @@ class Analise:
             progresso(nome, i, n)
 
     def _executar(self, testes_estatisticos, progresso):
-        V = self.carregar_dados().variaveis
+        V = self.variaveis()
         a, c = self.cfg["analise"], self.cfg["classificacao"]
         ativas = self.variaveis_por_papel("ativa")
         if len(ativas) < 2:
@@ -155,7 +165,8 @@ class Analise:
         ant = self._anterior
         params = self.parametros_acm()
         sig_acm = self._assinatura({"leitura": id(self.leitura), "ativas": ativas, "params": params,
-                                    "orientacao": a.get("orientacao") or {}, "inverter": a.get("inverter") or []})
+                                    "orientacao": a.get("orientacao") or {}, "inverter": a.get("inverter") or [],
+                                    "recodificacao": self.cfg.get("recodificacao") or {}})
         if self._reaproveitar("acm", sig_acm):
             self.modelo = copy.copy(ant.modelo)  # os arrays não mudam; atributos novos (cah_) ficam só na cópia
             self.modelo.avisos_ = list(ant.modelo.avisos_)
@@ -167,6 +178,7 @@ class Analise:
                     self.modelo.orientar({int(k): (v[0], int(v[1])) for k, v in a["orientacao"].items()})
                 if a.get("inverter"):
                     self.modelo.inverter(a["inverter"])
+                self._avisar_raras()
         plano = tuple(a["plano"])
         if max(plano) >= self.modelo.n_dims_:
             raise ErroACM("erro.eixo_inexistente", eixo=max(plano) + 1, n=self.modelo.n_dims_)
@@ -242,6 +254,20 @@ class Analise:
             self._testes(V, ativas, sup, progresso)
         elif ant is not None:
             self._herdar_testes(ant, plano)
+
+    LIMIAR_RARA = 5.0
+
+    def categorias_raras(self) -> list[str]:
+        """Categorias ativas (não passivas) com menos de 5% dos indivíduos."""
+        m = self.modelo
+        n = m.n_individuals_
+        return [str(c) for c, k, ativa in zip(m.categories_, m.category_counts_, m.active_mask_)
+                if ativa and 100 * k / n < self.LIMIAR_RARA]
+
+    def _avisar_raras(self):
+        raras = self.categorias_raras()
+        if raras:
+            avisar("aviso.categorias_raras", None, categorias=raras, pct=f"{self.LIMIAR_RARA:g}")
 
     def _herdar_testes(self, ant: "Analise", plano):
         """Resultados dos testes que já rodaram na análise anterior e continuam válidos."""
@@ -338,7 +364,7 @@ class Analise:
         m = self.modelo
         n = max(max(self.cfg["analise"]["plano"]) + 1, 2)
         rot = self.projeto.rotulos()
-        V = self.leitura.variaveis
+        V = self.variaveis()
         out = {
             "autovalores": tabelas.tabela_autovalores(m),
             "categorias": tabelas.tabela_categorias(m, n, rot),
