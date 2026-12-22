@@ -200,3 +200,34 @@ def test_mapa_interativo_sem_o_codigo_python_do_plotly(m, tmp_path):
     assert layout["title"]["text"] == "Mapa </script> teste"  # escapado no HTML, intacto no JSON
     assert html.count("</script>") == 3
     assert layout["template"]["layout"]["colorway"][0] == "#636efa"  # o tema "plotly", como no plotly.py
+
+
+def test_cache_em_disco_dos_layouts(m, tmp_path, monkeypatch):
+    mod_rotulos.definir_pasta_cache(tmp_path)
+    try:
+        mod_rotulos.limpar_cache()
+        calculada = nuvem_categorias(m, ajustar=True)
+        arquivos = list((tmp_path / "rotulos").glob("*.json"))
+        assert len(arquivos) == 1
+        assert "Renda" not in arquivos[0].read_text()  # só posições, nenhum texto
+        mod_rotulos.limpar_cache()
+        monkeypatch.setattr(mod_rotulos, "ajustar_textos", lambda *a, **k: pytest.fail("refez o ajuste"))
+        guardada = nuvem_categorias(m, ajustar=True)
+        assert {k: r.texto.get_position() for k, r in calculada.rotulos.items()} == \
+            {k: r.texto.get_position() for k, r in guardada.rotulos.items()}
+        np.testing.assert_array_equal(_pixels(calculada), _pixels(guardada))
+    finally:
+        mod_rotulos.definir_pasta_cache(None)
+        mod_rotulos.limpar_cache()
+
+
+def test_modo_so_cache_marca_a_figura_pendente(m):
+    mod_rotulos.limpar_cache()
+    rascunho = nuvem_categorias(m, ajustar="cache")
+    assert rascunho.pendente
+    final = nuvem_categorias(m, ajustar=True)
+    assert not final.pendente
+    pronta = nuvem_categorias(m, ajustar="cache")
+    assert not pronta.pendente
+    assert {k: r.texto.get_position() for k, r in pronta.rotulos.items()} == \
+        {k: r.texto.get_position() for k, r in final.rotulos.items()}

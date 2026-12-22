@@ -14,6 +14,9 @@ cor ou trocar de aba fica instantâneo.
 from __future__ import annotations
 
 import hashlib
+import json
+import os
+import sys
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass
@@ -22,7 +25,7 @@ import numpy as np
 from matplotlib.patches import FancyArrowPatch
 from matplotlib.text import Text
 
-from .ajuste import ajustar_textos
+from .ajuste import VERSAO, ajustar_textos
 
 PARAMS_CATEGORIAS = dict(expand=(1.3, 2.4), force_static=(0.4, 0.8), force_text=(0.3, 0.8), iter_lim=3000,
                          arrowprops=dict(arrowstyle="-", color="#555555", lw=0.8, alpha=0.7))
@@ -51,12 +54,82 @@ class Rotulo:
     x: float
     y: float
     texto: Text
+    seta: object = None  # a seta que liga o rótulo ao ponto (automática ou do deslocamento manual), se houver
+
+
+# ------------------------------------------------------------------------------------------- cache em disco
+# Os layouts também ficam em disco (um JSON por layout, só com posições e índices: nenhum texto), para que reabrir um
+# projeto ou exportar não refaça o ajuste. "padrao" usa a pasta de cache do sistema; None desliga.
+_pasta_cache: object = "padrao"
+_MAX_ARQUIVOS = 2000
+_gravacoes = 0
+
+
+def definir_pasta_cache(pasta):
+    """Pasta do cache em disco dos layouts (None desliga; "padrao", a pasta de cache do sistema)."""
+    global _pasta_cache
+    _pasta_cache = pasta
+
+
+def pasta_cache():
+    from pathlib import Path
+
+    if _pasta_cache is None:
+        return None
+    if _pasta_cache != "padrao":
+        return Path(_pasta_cache)
+    if os.environ.get("MODERNMCA_CACHE"):
+        valor = os.environ["MODERNMCA_CACHE"]
+        return None if valor in ("0", "nao", "no", "off") else Path(valor)
+    if sys.platform.startswith("win"):
+        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "ModernMCA" / "cache"
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Caches" / "ModernMCA"
+    else:
+        base = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "ModernMCA"
+    return base
+
+
+def _arquivo_cache(chave: bytes):
+    pasta = pasta_cache()
+    return None if pasta is None else pasta / "rotulos" / f"{chave.hex()}.json"
+
+
+def _ler_disco(chave: bytes):
+    arquivo = _arquivo_cache(chave)
+    if arquivo is None or not arquivo.exists():
+        return None
+    try:
+        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+        return tuple(tuple(map(float, p)) for p in dados["posicoes"]), tuple(int(i) for i in dados["setas"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _gravar_disco(chave: bytes, valor: tuple):
+    global _gravacoes
+    arquivo = _arquivo_cache(chave)
+    if arquivo is None:
+        return
+    try:
+        arquivo.parent.mkdir(parents=True, exist_ok=True)
+        temporario = arquivo.with_suffix(".tmp")
+        temporario.write_text(json.dumps({"posicoes": valor[0], "setas": valor[1]}), encoding="utf-8")
+        os.replace(temporario, arquivo)
+        _gravacoes += 1
+        if _gravacoes % 50 == 1:
+            arquivos = sorted(arquivo.parent.glob("*.json"), key=lambda a: a.stat().st_mtime)
+            for velho in arquivos[: max(0, len(arquivos) - _MAX_ARQUIVOS)]:
+                velho.unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 def _chave_layout(ax, textos: list[Text], obstaculos_x, obstaculos_y, params: dict, setas) -> bytes:
     """Hash das entradas do ajuste. Chamar depois de `draw_without_rendering` (aspecto e limites aplicados)."""
     fig = ax.figure
     h = hashlib.blake2b(digest_size=20)
+    h.update(VERSAO.encode())
     h.update(repr((fig.dpi, tuple(fig.get_size_inches()), ax.get_xlim(), ax.get_ylim(), ax.get_xscale(),
                    ax.get_yscale(), tuple(ax.patch.get_extents().bounds), sorted(params.items()),
                    sorted((setas or {}).items()))).encode())
@@ -72,9 +145,19 @@ def _chave_layout(ax, textos: list[Text], obstaculos_x, obstaculos_y, params: di
     return h.digest()
 
 
-def _ajustar(ax, textos: list[Text], obstaculos_x, obstaculos_y, params: dict, setas) -> dict[int, FancyArrowPatch]:
-    """Ajuste automático de `textos`, ou o resultado guardado de uma chamada com as mesmas entradas. Devolve as setas
-    criadas, pelo índice do texto."""
+def _guardar_memoria(chave: bytes, valor: tuple):
+    with _trava:
+        _cache_layout[chave] = valor
+        _cache_layout.move_to_end(chave)
+        while len(_cache_layout) > _CACHE_ITENS:
+            _cache_layout.popitem(last=False)
+
+
+def _ajustar(ax, textos: list[Text], obstaculos_x, obstaculos_y, params: dict, setas,
+             so_cache: bool = False) -> dict[int, FancyArrowPatch] | None:
+    """Ajuste automático de `textos`, ou o resultado guardado (memória ou disco) de uma chamada com as mesmas entradas.
+    Devolve as setas criadas, pelo índice do texto. Com `so_cache`, não calcula: devolve None se não houver layout
+    guardado (os textos ficam onde estão)."""
     ax.figure.draw_without_rendering()
     chave = _chave_layout(ax, textos, obstaculos_x, obstaculos_y, params, setas)
     with _trava:
@@ -82,14 +165,21 @@ def _ajustar(ax, textos: list[Text], obstaculos_x, obstaculos_y, params: dict, s
         if guardado is not None:
             _cache_layout.move_to_end(chave)
     if guardado is None:
+        guardado = _ler_disco(chave)
+        if guardado is not None and len(guardado[0]) == len(textos):
+            _guardar_memoria(chave, guardado)
+        else:
+            guardado = None
+    if guardado is None:
+        if so_cache:
+            return None
         patches = ajustar_textos(textos, list(obstaculos_x), list(obstaculos_y), ax, arrowprops=setas, **params)
         indice = {id(t): i for i, t in enumerate(textos)}
         setas_criadas = {indice[id(p.patchA)]: p for p in patches}
         posicoes = tuple(tuple(map(float, t.get_position())) for t in textos)
-        with _trava:
-            _cache_layout[chave] = (posicoes, tuple(sorted(setas_criadas)))
-            while len(_cache_layout) > _CACHE_ITENS:
-                _cache_layout.popitem(last=False)
+        valor = (posicoes, tuple(sorted(setas_criadas)))
+        _guardar_memoria(chave, valor)
+        _gravar_disco(chave, valor)
         return setas_criadas
     posicoes, com_seta = guardado
     # As mesmas operações do fim do adjust_text: alvo = posição original ida e volta pela transformação.
@@ -109,27 +199,39 @@ def _ajustar(ax, textos: list[Text], obstaculos_x, obstaculos_y, params: dict, s
 
 
 def posicionar(ax, rotulos: list[Rotulo], obstaculos_x, obstaculos_y, deslocamentos: dict | None = None,
-               params: dict | None = None, automatico: bool = True) -> dict[str, Rotulo]:
-    """Ajusta todos os rótulos e depois aplica os deslocamentos manuais. Devolve {id: Rotulo}."""
+               params: dict | None = None, automatico: bool | str = True) -> dict[str, Rotulo]:
+    """Ajusta todos os rótulos e depois aplica os deslocamentos manuais. Devolve {id: Rotulo}.
+
+    `automatico`: True (ajusta), False (não ajusta) ou "cache" (usa o layout guardado, se houver; senão deixa os
+    rótulos nas posições de partida e marca `ax._rotulos_pendentes`, para a interface ajustar depois)."""
     deslocamentos = deslocamentos or {}
     params = dict(params or PARAMS_CATEGORIAS)
     setas = params.pop("arrowprops", None)
+    ax._rotulos_pendentes = False
     if automatico and rotulos:
         params["iter_lim"] = limite_iteracoes(len(rotulos), params.get("iter_lim", 3000))
-        setas_auto = _ajustar(ax, [r.texto for r in rotulos], obstaculos_x, obstaculos_y, params, setas)
+        setas_auto = _ajustar(ax, [r.texto for r in rotulos], obstaculos_x, obstaculos_y, params, setas,
+                              so_cache=automatico == "cache")
+        if setas_auto is None:
+            ax._rotulos_pendentes = True
+            setas_auto = {}
         for i, r in enumerate(rotulos):
-            if r.id in deslocamentos and i in setas_auto:
-                setas_auto[i].remove()
+            if i in setas_auto:
+                if r.id in deslocamentos:
+                    setas_auto[i].remove()
+                else:
+                    r.seta = setas_auto[i]
     for r in rotulos:
         if r.id in deslocamentos:
             dx, dy = deslocamentos[r.id]
             r.texto.set_position((r.x + dx, r.y + dy))
             if setas and (abs(dx) + abs(dy)) > 0:
-                ax.annotate("", xy=(r.x, r.y), xytext=(r.x + dx, r.y + dy), arrowprops=setas, zorder=2.5)
+                r.seta = ax.annotate("", xy=(r.x, r.y), xytext=(r.x + dx, r.y + dy), arrowprops=setas, zorder=2.5)
     return {r.id: r for r in rotulos}
 
 
 def limpar_cache():
+    """Esvazia o cache em memória (o do disco continua)."""
     with _trava:
         _cache_layout.clear()
 

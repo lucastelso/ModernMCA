@@ -87,6 +87,10 @@ class JanelaPrincipal(QMainWindow):
         self.timer.setSingleShot(True)
         self.timer.setInterval(ATRASO_MS)
         self.timer.timeout.connect(self.recalcular)
+        self._timer_precalculo = QTimer(self)
+        self._timer_precalculo.setSingleShot(True)
+        self._timer_precalculo.setInterval(1200)
+        self._timer_precalculo.timeout.connect(self._precalcular)
         self.setWindowTitle("ModernMCA")
         self.resize(1440, 900)
         self.setAcceptDrops(True)
@@ -243,6 +247,7 @@ class JanelaPrincipal(QMainWindow):
                 self.progresso.setValue(feito)
 
         ponte = Ponte(fim, erro, andamento)
+        ponte.tarefa = tarefa  # mantém os sinais vivos até a tarefa terminar
         self._pontes.add(ponte)
         tarefa.sinais.concluida.connect(ponte.concluida)
         tarefa.sinais.falhou.connect(ponte.falhou)
@@ -469,6 +474,9 @@ class JanelaPrincipal(QMainWindow):
         self.renderizar_atual()
 
     def renderizar_atual(self):
+        """Desenha a figura da aba atual em 2º plano. Ela aparece logo, com o layout de rótulos guardado (memória ou
+        disco); se ainda não houver layout, aparece com os rótulos nas posições de partida e o ajuste completo roda
+        em seguida, trocando a figura quando termina."""
         i = self.abas_figuras.currentIndex()
         if self.analise is None or i < 0 or i >= len(self.especs):
             return
@@ -476,24 +484,66 @@ class JanelaPrincipal(QMainWindow):
         if not canvas.desatualizada:
             return
         canvas.desatualizada = False
-        a, espec, g = self.analise, self.especs[i], self.geracao
+        canvas.pedido += 1
+        a, espec, g, pedido = self.analise, self.especs[i], self.geracao, canvas.pedido
 
-        def concluir(fig):
-            if g == self.geracao and a is self.analise:
-                canvas.mostrar(fig)
-
-        def falhar(texto):
-            canvas.mensagem(texto.splitlines()[0])
-
-        def desenhar(_p):
+        def desenhar(progressivo):
             from .canvas import enquadrar
 
-            fig = a.figura(espec)
+            fig = a.figura(espec, progressivo=progressivo)
             enquadrar(fig.fig)  # aqui, e não na thread da interface
             fig.enquadrada = True
             return fig
 
-        self.rodar(desenhar, concluir, tr("ui.situacao.desenhando"), falhar)
+        def valido():
+            return g == self.geracao and a is self.analise and canvas.pedido == pedido
+
+        def concluir(fig):
+            if not valido():
+                return
+            canvas.mostrar(fig)
+            if fig.pendente:
+                canvas.indicar_ajuste(True)
+                self.rodar(lambda _p: desenhar(False), concluir_final, tr("ui.figura.ajustando"), falhar)
+            else:
+                self._timer_precalculo.start()
+
+        def concluir_final(fig):
+            if valido():
+                canvas.mostrar(fig)
+                self._timer_precalculo.start()
+
+        def falhar(texto):
+            canvas.indicar_ajuste(False)
+            canvas.mensagem(texto.splitlines()[0])
+
+        self.rodar(lambda _p: desenhar(True), concluir, tr("ui.situacao.desenhando"), falhar)
+
+    def _precalcular(self):
+        """Com a interface parada, calcula em 2º plano (prioridade baixa) o layout dos rótulos das outras figuras,
+        para que trocar de aba seja imediato. Cada figura confere antes se nada mudou desde então."""
+        if self.analise is None or not self.projeto.dados["figuras"].get("ajustar_rotulos", True):
+            return
+        a, g = self.analise, self.geracao
+        for i, e in enumerate(self.especs):
+            if e["tipo"] not in ("categorias", "individuos") or not self.abas_figuras.widget(i).desatualizada:
+                continue
+
+            def tarefa(_p, e=e):
+                if g == self.geracao and a is self.analise:
+                    a.figura(e)  # só aquece o cache dos layouts (memória e disco)
+
+            self._rodar_fundo(tarefa)
+
+    def _rodar_fundo(self, funcao):
+        """Tarefa silenciosa (sem barra de progresso), com prioridade abaixo das pedidas pelo usuário."""
+        tarefa = Tarefa(funcao)
+        ponte = Ponte(lambda _r: self._pontes.discard(ponte), lambda _t: self._pontes.discard(ponte))
+        ponte.tarefa = tarefa
+        self._pontes.add(ponte)
+        tarefa.sinais.concluida.connect(ponte.concluida)
+        tarefa.sinais.falhou.connect(ponte.falhou)
+        self.pool.start(tarefa, -1)
 
     def rotulo_movido(self, figura: str, elemento: str, dx: float, dy: float):
         for p in (self.projeto, self.analise.projeto if self.analise else None):

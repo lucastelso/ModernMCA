@@ -90,9 +90,14 @@ class CanvasFigura(QWidget):
         self.lay.setContentsMargins(0, 0, 0, 0)
         self.aviso = QLabel(tr("ui.figura.calculando"))
         self.lay.addWidget(self.aviso)
+        self.ajustando = QLabel(tr("ui.figura.ajustando"))
+        self.ajustando.setStyleSheet("color:#666; font-style:italic; padding:2px 6px")
+        self.ajustando.hide()
+        self.lay.addWidget(self.ajustando)
         self.canvas = self.moldura = self.barra = self.figura = None
         self._arrastando = None
         self.desatualizada = True
+        self.pedido = 0  # conta os pedidos de desenho: resultados de pedidos antigos são descartados
 
     def mostrar(self, figura_acm):
         """Troca a figura exibida (`FiguraACM`)."""
@@ -102,6 +107,7 @@ class CanvasFigura(QWidget):
             self.moldura.deleteLater()
             self.barra.deleteLater()
         self.aviso.hide()
+        self.ajustando.hide()
         self.figura = figura_acm
         if not getattr(figura_acm, "enquadrada", False):
             enquadrar(figura_acm.fig)
@@ -120,6 +126,10 @@ class CanvasFigura(QWidget):
         self.canvas.mpl_connect("button_release_event", self._soltar)
         self.canvas.draw_idle()
         self.desatualizada = False
+
+    def indicar_ajuste(self, ligado: bool):
+        """Aviso discreto enquanto o ajuste dos rótulos roda em 2º plano."""
+        self.ajustando.setVisible(ligado)
 
     def mensagem(self, texto: str):
         self.aviso.setText(texto)

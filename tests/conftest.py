@@ -8,6 +8,9 @@ import pytest
 
 from modernmca.exemplo import dados_exemplo
 from modernmca.i18n import definir_idioma
+from modernmca.viz import rotulos
+
+rotulos.definir_pasta_cache(None)  # os testes não gravam no cache do usuário (test_viz liga numa pasta temporária)
 
 DIR_PRIVADOS = Path(__file__).parent / "dados_privados"
 

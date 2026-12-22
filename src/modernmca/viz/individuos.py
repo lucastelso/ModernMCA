@@ -137,4 +137,5 @@ def nuvem_individuos(modelo, eixos=(0, 1), *, classes: pd.Series | None = None, 
             ax.set_ylim(*limites[1])
         ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False, fontsize=10)
         fig.tight_layout()
-    return FiguraACM(fig, ax, "individuos", artistas, pontos=pontos, setas=PARAMS_INDIVIDUOS["arrowprops"])
+    return FiguraACM(fig, ax, "individuos", artistas, pontos=pontos, setas=PARAMS_INDIVIDUOS["arrowprops"],
+                     pendente=getattr(ax, "_rotulos_pendentes", False))

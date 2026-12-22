@@ -95,7 +95,7 @@ def nuvem_categorias(modelo, eixos=(0, 1), *, rotulos: Mapping[str, str] | None 
                      rotulos_individuos: bool = True, mostrar_passivas: bool = False, titulo: str | None = None,
                      titulo_legenda: str | None = None, figsize=(14, 12), idioma: str = "pt_BR",
                      fonte: str = "DejaVu Serif", tamanho_fonte: float = 12, deslocamentos: dict | None = None,
-                     ajustar: bool = True) -> FiguraACM:
+                     ajustar: bool | str = True) -> FiguraACM:
     """Mapa das categorias no plano `eixos`.
 
     `grupos`: {variável: grupo de legenda} (padrão: a própria variável); os estilos padrão são atribuídos aos grupos
@@ -191,4 +191,5 @@ def nuvem_categorias(modelo, eixos=(0, 1), *, rotulos: Mapping[str, str] | None 
         ax.legend(handles=proxies, title=titulo_legenda or tr_em(idioma, "fig.legenda.variaveis"),
                   loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=True, fontsize=10)
         fig.tight_layout()
-    return FiguraACM(fig, ax, "categorias", artistas, setas=PARAMS_CATEGORIAS["arrowprops"])
+    return FiguraACM(fig, ax, "categorias", artistas, setas=PARAMS_CATEGORIAS["arrowprops"],
+                     pendente=getattr(ax, "_rotulos_pendentes", False))

@@ -355,3 +355,19 @@ def test_resultados_dos_testes_continuam_depois_de_mudar_uma_cor(janela):
     janela.esperar()
     janela.esperar()
     assert janela.analise.associacoes is None and not len(pt.tab_pares.model().df)
+
+
+def test_figura_aparece_antes_do_ajuste_dos_rotulos(janela, monkeypatch):
+    from modernmca.viz import rotulos
+
+    rotulos.limpar_cache()
+    janela.projeto.dados["figuras"]["ajustar_rotulos"] = True
+    canvas = janela.abas_figuras.widget(0)
+    mostradas = []
+    original = canvas.mostrar
+    monkeypatch.setattr(canvas, "mostrar", lambda f: mostradas.append(f.pendente) or original(f))
+    janela.recalcular()
+    for _ in range(4):
+        janela.esperar()
+    assert mostradas[:2] == [True, False]
+    assert not canvas.ajustando.isVisibleTo(canvas)

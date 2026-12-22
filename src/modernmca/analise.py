@@ -510,8 +510,9 @@ class Analise:
         pond = self.cfg["suplementares"].get("ponderados") or {}
         return self.cfg["figuras"].get("legenda_suplementares") or pond.get("legenda")
 
-    def figura(self, espec: dict, ajustar: bool | None = None):
-        """Gera uma figura (`FiguraACM`) a partir da especificação."""
+    def figura(self, espec: dict, ajustar: bool | None = None, progressivo: bool = False):
+        """Gera uma figura (`FiguraACM`) a partir da especificação. Com `progressivo`, o ajuste dos rótulos só usa
+        o layout guardado; se não houver, a figura sai com `pendente` = True (a interface ajusta depois)."""
         from .viz import associacoes as viz_assoc
         from .viz import autovalores as viz_auto
         from .viz import cah as viz_cah
@@ -521,6 +522,8 @@ class Analise:
         f, a = self.cfg["figuras"], self.cfg["analise"]
         if ajustar is None:
             ajustar = espec.get("ajustar_rotulos", f.get("ajustar_rotulos", True))
+        if ajustar and progressivo:
+            ajustar = "cache"
         comum = dict(idioma=self.idioma_figuras(), fonte=f.get("fonte", "DejaVu Serif"),
                      tamanho_fonte=f.get("tamanho_fonte", 12))
         plano = tuple(espec.get("plano", a["plano"]))

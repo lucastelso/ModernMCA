@@ -19,8 +19,15 @@ def main(argv=None) -> int:
     icone = Path(__file__).with_name("recursos") / "modernmca.png"
     if icone.exists():
         app.setWindowIcon(QIcon(str(icone)))
+    from PySide6.QtCore import QStandardPaths
+
     from ..i18n import definir_idioma
+    from ..viz import rotulos
     from .janela import JanelaPrincipal, idioma_inicial, instalar_traducoes_qt
+
+    pasta_cache = QStandardPaths.writableLocation(QStandardPaths.CacheLocation)
+    if pasta_cache:  # layouts dos rótulos guardados entre sessões
+        rotulos.definir_pasta_cache(Path(pasta_cache))
 
     idioma = idioma_inicial()
     definir_idioma(idioma)
