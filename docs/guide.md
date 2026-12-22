@@ -6,17 +6,30 @@ This guide follows the app from top to bottom: opening data, the six panels on t
 the right, saving and exporting. The screenshots use the fictitious survey of cultural practices that ships with the
 app (**Help → Open example**).
 
+![Start screen](img/inicio_en.png)
+
+With no data open, the **start screen** shows the four steps of the work, buttons to open data, a project or the
+example, and the recent files (also in **File → Open recent**).
+
 ![Main window](img/janela_categorias_en.png)
 
 The window has four parts:
 
 1. the **toolbar**: open data, open project, save, export everything, and the **inertia rate** (Raw | Benzécri |
    Greenacre);
-2. the **panels** on the left: Variables, Categories, Analysis, Clustering, Supplementary and Tests;
-3. the **figures** on the right, one tab per figure, with the matplotlib toolbar (zoom, pan, save);
-4. the **tables** below the figures, one tab per table.
+2. the **panels** on the left: Variables, Categories, Analysis, Clustering, Supplementary and Tests. At the top of
+   each one, a strip says what it does and what to do in it (the "×" hides it; **View → Instructions in the panels**
+   brings it back);
+3. the **figures** on the right, one tab per figure;
+4. the **tables** below the figures, one tab per table, with search, copy and save.
 
-Every change in a panel is recomputed about 300 ms later, in the background. The status bar shows the progress.
+Every change in a panel is recomputed about 300 ms later, in the background, and only what depends on it is redone:
+changing a colour or a label does not redo the MCA. **Edit → Undo** (Ctrl+Z) and **Redo** (Ctrl+Shift+Z) step back
+and forth through the project changes. The status bar shows the progress, the **Cancel** button for long tasks and the
+**⚠ warnings** button, which opens the warnings centre: each warning of the analysis with what it means and what to
+do.
+
+Shortcuts: Alt+1 to Alt+6 switch panels, Ctrl+PgDown and Ctrl+PgUp switch figures and F5 recalculates.
 
 ## 1. Opening data
 
@@ -50,10 +63,25 @@ numeric** for numeric columns with many values, **ignored** for identifiers. Che
 
 A constant variable and an empty category are left out with a warning: they would inflate Q and distort the rates.
 
+Right-click a variable and choose **Recode the categories…** to open the recoding (see below).
+
 ### Categories
 
 One row per category: **label** (as it appears in the figures), **passive** (excluded from the axes: specific MCA),
-**shape**, **colour**, **size** and **label in figure** (automatic, always show, always hide).
+**shape**, **colour**, **size**, **figure label** (automatic, always show, always hide) and the count (**n** and
+**%**). Categories with fewer than 5% of individuals show their % in red: they weigh heavily on the axes.
+
+* The **search** at the top filters the categories by name or label.
+* Select several rows and **right-click** to change the shape, colour, figure label or passive flag of all of them at
+  once, or to go back to the default.
+* **Merge the selected…** (right-click, with categories of the same variable) gathers the categories into one.
+* **Rare categories…** lists the active categories below 5% and offers the two usual ways out: make them passive or
+  merge them with another category of the same variable.
+
+**Recoding.** The recoding of a variable shows the original values with their counts and the **new value** of each
+one. Values with the same new value become a single category; an empty new value becomes missing (and the variable's
+missing-value policy switches to "passive category" if it was "ask"). The data file does not change: the recoding is
+stored in the project and can be undone at any time.
 
 ### Analysis
 
@@ -72,6 +100,9 @@ One row per category: **label** (as it appears in the figures), **passive** (exc
 
 Ward's hierarchical clustering on the coordinates of the first axes (by default, the axes with λ above the threshold
 1/Q). The panel shows the **k suggested by the largest jump** in the merge heights and the between-cluster inertia.
+The **method** can be Ward with every individual or mixed clustering (k-means into 300 groups and Ward on the groups),
+which gives very similar clusters in a fraction of the time and memory when there are many individuals; on automatic,
+mixed clustering kicks in above 8,000 individuals.
 You choose the number of clusters, whether to **consolidate** (reassign each individual to the nearest centre), and
 the display number and **name** of each cluster. The tables show the members, the merges, the description of each
 cluster by test values and the typical and deviant individuals.
@@ -139,6 +170,35 @@ gathers every note, with a search box.
   everything), **Copy** (to paste into a text editor) and **Restore labels**.
 * The tabs include: categories (all and active only), individuals (with cluster outlines), one **focus** figure per
   cluster, individuals with supplementary elements, dendrogram, jumps, eigenvalues and the association heat map.
+* Hover over a point to see its name and coordinates; click a point to select its row in the categories or individuals
+  table.
+
+### New figures
+
+**Figures → New figure…** (or right-clicking a figure) adds figures to the list:
+
+* **individuals by category of a variable**: the cloud of individuals split by the categories of any variable (active,
+  supplementary or outside the analysis), with the mean point of each subcloud and the **concentration ellipse** (the
+  spread of the subcloud) or the **confidence ellipse** of the mean point (95%). A numeric variable colours the points
+  on a scale;
+* the cloud of categories or of individuals **in another plane** (1 × 3, 2 × 3…);
+* in the cloud of categories: **trajectories** of ordinal variables (the categories joined in the order of the scale,
+  chosen in **Order of the categories…**), **bootstrap ellipses** of the labelled categories (the stability of each
+  category's position, 500 replicates), individuals in the background and passive categories;
+* title and size (in centimetres) of each figure.
+
+![Individuals by category, with concentration ellipses](img/fig_subnuvens_en.png)
+
+**Figures → Manage figures…** lists every figure: untick those you do not want in the tabs and in Export everything,
+edit the options of any of them (default figures included) or remove the added ones. Supplementary individuals, when
+there are any, appear in the cloud of individuals.
+
+### Tables
+
+Click a header to sort (numbers sort as numbers). The bar above the tables has the **search**, **Copy table** (or
+Ctrl+C, which copies the selected cells: paste them into a spreadsheet or an editor) and **Save table…** (CSV or XLSX,
+only the table of the tab, in the order and with the filter on screen). In bold: contributions above average, test
+values with |v| ≥ 2 (blue above expected, red below) and p-values below 0.05.
 
 ## 5. Saving and exporting
 
@@ -148,6 +208,21 @@ gathers every note, with a search box.
 * **Export everything** asks for a folder and writes: `figuras/` (PNG at 300 dpi, SVG and PDF), `tabelas/` (one CSV per
   table), `tabelas.xlsx` (one sheet per table; in "above average", the contributions above 100/K are in bold), the
   interactive map `mapa_interativo.html` (it works offline) and a copy of the project.
+* Export everything also writes the **report** (`relatorio.html`) and the methods text in Markdown (`metodos.md`).
+
+### Report
+
+**Report → Methods text and assisted reading…** opens a text built from the project and the results, with:
+
+* the **methods paragraph**: data, type of MCA, inertia rates, interpretation criterion, clustering and the choice of
+  the number of clusters, supplementary elements, tests, robustness and the data reference (SHA-256);
+* the **assisted reading**: for each axis, the above-average contributing categories on each side and the variables
+  contributing most; for each cluster, the over-represented categories (with the % in the cluster and overall). It is
+  a draft: naming the axes and clusters calls for knowledge of the field;
+* the software citation.
+
+Copy the text or save it as Markdown. **Report → Export report (HTML)…** writes a single file with all of this, the
+figures and the main tables formatted for publication (translated headers, fixed decimals).
 
 ## 6. Command line
 
@@ -178,5 +253,7 @@ language and export figures in the other.
   a label criterion (typical, borderline, contribution) instead of labelling everyone.
 * **Long tasks**: permutation tests and robustness run in their own queue; the **Cancel** button in the status bar
   stops them at the next step.
+* **Many individuals**: above 8,000, clustering switches to the mixed method automatically (Ward keeps the distances
+  between all pairs and becomes slow and heavy). Choose the method in the Clustering panel.
 * **Check an installation**: `modernmca --selftest` runs a small analysis end to end and writes the result to a
   temporary folder.

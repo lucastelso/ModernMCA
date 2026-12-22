@@ -21,7 +21,9 @@ O plano completo está em `docs/plano_app.md` (fases 1 a 5). As fases são feita
 ## Invariantes de regressão (não mudar sem rever os testes de ouro)
 
 - `project_supplementary_weighted`: o laço de `rng.permutation` (uma permutação por iteração, `default_rng(seed)`).
-- `hierarchical_clustering`: `linkage(..., "ward")` + `fcluster(maxclust)` + o laço de consolidação tal como está.
+- `hierarchical_clustering`: `linkage(..., "ward")` + `fcluster(maxclust)` + o laço de consolidação tal como está
+  (a árvore pode ser reaproveitada, `linkage=`, mas não recalculada de outro jeito). A CAH mista (`cah_mista`) só entra
+  acima de `Analise.LIMIAR_MISTA` (8 000) indivíduos no método automático, ou quando o usuário escolhe.
 - Testes de associação: as mesmas chamadas a `rng.permutation` do código da dissertação (permuta-se a segunda
   variável), o χ² de `scipy.stats.chi2_contingency` (com a correção de Yates nas tabelas 2×2, como o padrão do scipy) e
   o V de Cramér de `contingency.association` (sem correção).
@@ -29,13 +31,21 @@ O plano completo está em `docs/plano_app.md` (fases 1 a 5). As fases são feita
 
 ## Estrutura
 
-- `src/modernmca/core/`: núcleo estatístico (ACM, entradas, suplementares, CAH, tabelas, robustez, testes);
-- `src/modernmca/viz/`: figuras (matplotlib sem pyplot, dentro de `estilo.contexto`) e mapa interativo (Plotly);
-- `src/modernmca/projeto.py` (arquivo `.acm.json`), `analise.py` (executa um projeto: usada pela CLI e pela
-  interface), `exportar.py` ("Exportar tudo"), `cli.py` (`modernmca gerar`, `modernmca --selftest`);
+- `src/modernmca/core/`: núcleo estatístico (ACM, entradas e recodificação, suplementares, CAH e CAH mista, tabelas,
+  robustez, testes, `elipses.py`: elipses das subnuvens e bootstrap parcial);
+- `src/modernmca/viz/`: figuras (matplotlib sem pyplot, dentro de `estilo.contexto`), `subnuvens.py` (indivíduos por
+  categoria), `ajuste.py` (motor dos rótulos), `rotulos.py` (cache em memória e em disco dos layouts) e o mapa
+  interativo (Plotly);
+- `src/modernmca/projeto.py` (arquivo `.acm.json`), `analise.py` (executa um projeto, por etapas com assinatura:
+  `executar(anterior=...)` reaproveita o que não mudou; usada pela CLI e pela interface), `exportar.py` ("Exportar
+  tudo"), `relatorio.py` (texto de métodos, leitura assistida, relatório HTML; textos nas chaves `rel.*`), `cli.py`
+  (`modernmca gerar`, `modernmca --selftest`);
 - `src/modernmca/app/`: interface PySide6 (`modernmca-gui`): `janela.py` (janela, recálculo com atraso de 300 ms em
   QThreadPool de uma thread só, porque o matplotlib não é seguro entre threads), `paineis.py`, `painel_testes.py`,
-  `assistente.py` (importação), `canvas.py` (rótulos arrastáveis), `comum.py` (botão "?", guia, tabelas);
+  `assistente.py` (importação), `canvas.py` (rótulos arrastáveis com blitting, barra da figura), `comum.py` (botão
+  "?", guia, tabelas ordenáveis com busca, tarefas canceláveis), `interface.py` (tela inicial, instruções, avisos,
+  desfazer, recentes), `figuras.py` (construtor de figuras), `recodificar.py` (recodificação e categorias raras).
+  Testes estatísticos rodam em `pool_testes`; figuras e cálculos que usam matplotlib, em `pool`;
 - `src/modernmca/ajuda/`: textos do botão "?" (`pt_BR.py`, `en.py`, mesmas chaves). Toda coluna de tabela, medida,
   parâmetro e teste exibido precisa de verbete nos dois idiomas (`tests/test_ajuda.py`). Os textos são próprios e
   gerais: não copiar frases nem exemplos do dossiê;
@@ -59,5 +69,11 @@ as seções dos changelogs e `packaging/notas_release.{en,pt-BR}.md`).
 Testes da interface: `pytest-qt` em modo offscreen (`QT_QPA_PLATFORM=offscreen`); nas janelas criadas em teste,
 `confirmar_ao_fechar = False` (senão o diálogo "Salvar alterações?" trava o pytest).
 
-O ajuste automático dos rótulos (adjustText) usa 3000 iterações até 40 rótulos, como nas figuras da dissertação, e
-menos acima disso (`viz/rotulos.limite_iteracoes`), para não travar com nuvens grandes.
+O ajuste automático dos rótulos usa o motor `viz/ajuste.py`, adaptação do adjustText 1.4.0 que dá as mesmas
+posições bit a bit (o `tests/test_ajuste.py` e um teste de ouro conferem contra o adjustText, que fica no grupo `dev`;
+não mudar o motor sem eles). São 3000 iterações até 40 rótulos, como nas figuras da dissertação, e menos acima disso
+(`viz/rotulos.limite_iteracoes`). Os layouts ficam em cache em memória e em disco (só posições); os testes desligam o
+cache em disco (`tests/conftest.py`).
+
+Nos testes da interface, nenhum caminho exercitado pode abrir diálogo modal (`QMessageBox`, `exec()`): no offscreen
+ele trava o pytest. Use a barra de status ou métodos que recebem o valor (ex.: `juntar_categorias(cats, novo)`).

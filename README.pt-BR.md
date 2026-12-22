@@ -33,14 +33,15 @@ mudança é recalculada em segundo plano.
 
 | | |
 |---|---|
-| **Entradas** | CSV, XLSX e ODS. Tabela de variáveis ou tabela disjuntiva 0/1 (as colunas 0/1 são agrupadas em variáveis automaticamente, e você pode revisar o agrupamento). Política explícita para os valores faltantes. |
+| **Entradas** | CSV, XLSX e ODS. Tabela de variáveis ou tabela disjuntiva 0/1 (as colunas 0/1 são agrupadas em variáveis automaticamente, e você pode revisar o agrupamento). Política explícita para os valores faltantes. **Recodificação no projeto** (juntar, renomear, tratar como faltante) e um guia para as categorias raras (< 5%), sem mexer no arquivo de dados. |
 | **ACM** | Padrão, **ACM específica** (categorias passivas, Le Roux e Rouanet) e codificação difusa. Taxas de inércia **bruta**, de **Benzécri** ou de **Greenacre**, escolhidas na barra de ferramentas. |
 | **Elementos suplementares** | Variáveis categóricas e numéricas, indivíduos suplementares e um arquivo de pesos (por exemplo, clientes × clusters) projetado com teste de permutação. |
-| **Classificação** | CAH de Ward nos primeiros eixos, número de classes sugerido pelo maior salto, consolidação opcional, caracterização das classes por valor-teste e indivíduos típicos e desviantes. |
+| **Classificação** | CAH de Ward nos primeiros eixos, número de classes sugerido pelo maior salto, consolidação opcional, caracterização das classes por valor-teste e indivíduos típicos e desviantes. CAH mista (k-means + Ward) para dezenas de milhares de indivíduos. |
 | **Testes** | χ² com p-valor por permutação, V de Cramér, resíduos ajustados, mapa de calor de todos os pares, classe × variável, teste de circularidade, Kruskal-Wallis e correlações para as numéricas e robustez (retirando uma variável de cada vez). |
 | **Ajuda em cada número** | Um botão **"?"** ao lado de cada medida, parâmetro, teste e coluna de tabela explica o que ela mede, como ler, quais são os cuidados e a referência. Quando já há resultado, acrescenta uma linha como "V = 0,41: associação moderada pela convenção de Cohen (1988)". |
-| **Figuras** | Nuvens de categorias e de indivíduos, contornos das classes, uma figura por classe, dendrograma, saltos, autovalores e mapa de calor das associações. Escolha a forma, a cor e o rótulo de cada categoria, escolha quais **indivíduos recebem rótulo** (típicos, de fronteira, de maior contribuição, escolhidos à mão) e **arraste os rótulos** com o mouse. As figuras aparecem na hora; os layouts dos rótulos ficam em cache. |
-| **Exportar tudo** | Um clique grava as figuras (PNG 300 dpi, SVG, PDF), todas as tabelas (CSV e uma pasta de trabalho XLSX), um mapa interativo em HTML e o arquivo do projeto. |
+| **Figuras** | Nuvens de categorias e de indivíduos, contornos das classes, uma figura por classe, dendrograma, saltos, autovalores e mapa de calor das associações. **Indivíduos por categoria** com elipses de concentração e de confiança, **trajetórias** de variáveis ordinais, **elipses de bootstrap** das categorias e qualquer plano (1 × 3, 2 × 3…). Escolha a forma, a cor e o rótulo de cada categoria, escolha quais **indivíduos recebem rótulo** (típicos, de fronteira, de maior contribuição, escolhidos à mão) e **arraste os rótulos** com o mouse. As figuras aparecem na hora; os layouts dos rótulos ficam em cache. |
+| **Relatório** | Um **parágrafo de métodos** montado a partir do projeto, um rascunho da **leitura dos eixos e das classes**, tabelas prontas para publicação e um relatório HTML num único arquivo. |
+| **Exportar tudo** | Um clique grava as figuras (PNG 300 dpi, SVG, PDF), todas as tabelas (CSV e uma pasta de trabalho XLSX), um mapa interativo em HTML, o relatório e o arquivo do projeto. |
 | **Reprodutível** | A análise inteira fica num pequeno arquivo de projeto `.acm.json`, que a linha de comando refaz (`modernmca gerar`). |
 
 <table>

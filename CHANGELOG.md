@@ -4,6 +4,44 @@ All notable changes to ModernMCA (em português: [CHANGELOG.pt-BR.md](CHANGELOG.
 [Keep a Changelog](https://keepachangelog.com/) and the project uses [semantic versioning](https://semver.org/). Every
 version has a section in both files; the GitHub release notes are built from the two.
 
+## [Unreleased]
+
+Faster, easier to use, and with new geometric data analysis features.
+
+### Added
+
+- **Individual labels** in the clustering figures, in the Clustering panel: automatic (up to 200), all, none, only the
+  highlighted cluster, the typical or borderline ones of each cluster, the highest contribution or cos² in the plane,
+  and those picked by hand (searchable list or right-click on the point); label text from any column of the file;
+  dendrogram with every leaf. Right-click to change the labels of one figure only.
+- **Interface**: start screen with the steps and recent files; instruction strips in the panels; undo and redo;
+  warnings centre with what to do about each one; sortable tables with search, copy (Ctrl+C), save and highlights;
+  Categories panel with search, counts and batch editing; tooltips on points and click to select the row in the table;
+  figure bar with Save figure (300 dpi) and Copy; Cancel button.
+- **Data preparation** in the project: merge, rename and treat categories as missing without touching the file;
+  warning and dialog for rare categories (< 5%).
+- **New figures** (Figures → New figure…): individuals by category of any variable with concentration and confidence
+  ellipses, clouds in other planes, trajectories of ordinal variables, bootstrap ellipses of categories; title and size
+  per figure; supplementary individuals in the cloud of individuals.
+- **Report**: methods text built from the project, assisted reading of the axes and clusters, publication-ready tables
+  and an HTML report (also in Export everything, with `metodos.md`).
+- **Mixed clustering** (k-means + Ward) for many individuals: 20,000 individuals in under 1 s and 0.2 GB (before, 13 s
+  and 3.3 GB). Automatic above 8,000 individuals.
+
+### Changed
+
+- **Performance**: label placement uses its own engine with the adjustText algorithm and the same positions, up to 7
+  times faster; the figure shows up at once and the labels settle afterwards; layouts are cached on disk; only what
+  depends on a change is recomputed; tables are computed in the background. On the example, the first figure appears
+  in about 1 s (before, 7.5 s).
+- Test results stay in the panel while data, roles and clusters do not change.
+- The interactive map uses the shape and colour chosen for each category.
+
+### Fixed
+
+- The "save" button of the figure bar wrote at screen resolution (~70 dpi); it now writes like Export everything
+  (300 dpi).
+
 ## [0.2.0] - 2026-12-21
 
 Faster tests, a lighter app, a copyleft license and a new address: <https://github.com/lucastelso/ModernMCA>.

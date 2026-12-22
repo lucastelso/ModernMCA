@@ -4,6 +4,43 @@ Todas as mudanças relevantes do ModernMCA (in English: [CHANGELOG.md](CHANGELOG
 [Keep a Changelog](https://keepachangelog.com/pt-BR/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 Toda versão tem uma seção nos dois arquivos; as notas do release no GitHub são montadas a partir dos dois.
 
+## [Não publicado]
+
+Mais rápido, mais fácil de usar e com recursos novos de análise geométrica de dados.
+
+### Novidades
+
+- **Rótulos dos indivíduos** nas figuras da classificação, no painel Classificação: automático (até 200), todos,
+  nenhum, só a classe em foco, os típicos ou os de fronteira de cada classe, os de maior contribuição ou cos² no plano
+  e os escolhidos à mão (lista com busca ou botão direito sobre o ponto); texto do rótulo de qualquer coluna do
+  arquivo; dendrograma com todas as folhas. Com o botão direito, os rótulos mudam só numa figura.
+- **Interface**: tela inicial com os passos e os arquivos recentes; faixas de instrução nos painéis; desfazer e
+  refazer; central de avisos com o que fazer em cada um; tabelas ordenáveis, com busca, cópia (Ctrl+C), salvamento e
+  destaques; painel Categorias com busca, efetivos e edição em lote; dica ao passar o mouse nos pontos e clique que
+  seleciona a linha na tabela; barra da figura com Salvar figura (300 dpi) e Copiar; botão Cancelar.
+- **Preparação dos dados** no projeto: juntar, renomear e tratar categorias como faltantes, sem mexer no arquivo;
+  aviso e diálogo para as categorias raras (< 5%).
+- **Figuras novas** (Figuras → Nova figura…): indivíduos por categoria de qualquer variável com elipses de
+  concentração e de confiança, nuvens em outros planos, trajetórias de variáveis ordinais, elipses de bootstrap das
+  categorias; título e tamanho por figura; indivíduos suplementares na nuvem dos indivíduos.
+- **Relatório**: texto de métodos montado a partir do projeto, leitura assistida dos eixos e das classes, tabelas
+  formatadas para publicação e relatório HTML (também no Exportar tudo, com `metodos.md`).
+- **CAH mista** (k-means + Ward) para muitos indivíduos: 20 000 indivíduos em menos de 1 s e 0,2 GB (antes 13 s e
+  3,3 GB). Automática acima de 8 000 indivíduos.
+
+### Mudou
+
+- **Desempenho**: o ajuste dos rótulos usa um motor próprio com o algoritmo do adjustText e as mesmas posições, até
+  7 vezes mais rápido; a figura aparece na hora e os rótulos se acomodam depois; os layouts ficam em cache no disco;
+  só se recalcula o que depende da mudança; as tabelas são calculadas em segundo plano. No exemplo, a primeira figura
+  aparece em cerca de 1 s (antes, 7,5 s).
+- Os resultados dos testes continuam no painel enquanto os dados, os papéis e as classes não mudam.
+- O mapa interativo usa a forma e a cor escolhidas para cada categoria.
+
+### Corrigido
+
+- O "salvar" da barra das figuras gravava na resolução da tela (~70 dpi); agora grava como o Exportar tudo (300 dpi).
+
 ## [0.2.0] - 2026-12-21
 
 Testes mais rápidos, um app mais leve, uma licença copyleft e um novo endereço: <https://github.com/lucastelso/ModernMCA>.

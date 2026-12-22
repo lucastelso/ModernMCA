@@ -33,14 +33,15 @@ recomputed in the background.
 
 | | |
 |---|---|
-| **Inputs** | CSV, XLSX and ODS. Table of variables, or 0/1 indicator table (the 0/1 columns are grouped into variables automatically, and you can review the grouping). Explicit policy for missing values. |
+| **Inputs** | CSV, XLSX and ODS. Table of variables, or 0/1 indicator table (the 0/1 columns are grouped into variables automatically, and you can review the grouping). Explicit policy for missing values. **Recoding inside the project** (merge, rename, treat as missing) and a guide for rare categories (< 5%), without touching the data file. |
 | **MCA** | Standard, **specific MCA** (passive categories, Le Roux & Rouanet) and fuzzy coding. Inertia rates: **raw**, **Benzécri** or **Greenacre**, chosen from the toolbar. |
 | **Supplementary elements** | Categorical and numeric variables, supplementary individuals, and a file of weights (for example clients × clusters) projected with a permutation test. |
-| **Clustering** | Ward hierarchical clustering on the first axes, number of clusters suggested by the largest jump, optional consolidation, description of the clusters by test values, typical and deviant individuals. |
+| **Clustering** | Ward hierarchical clustering on the first axes, number of clusters suggested by the largest jump, optional consolidation, description of the clusters by test values, typical and deviant individuals. Mixed clustering (k-means + Ward) for tens of thousands of individuals. |
 | **Tests** | χ² with permutation p-value, Cramér's V, adjusted residuals, heat map of all pairs, cluster × variable, circularity test, Kruskal-Wallis and correlations for numeric variables, robustness (drop each variable in turn). |
 | **Help on every number** | A **"?"** button next to each measure, parameter, test and table column explains what it measures, how to read it, what to watch out for, and the reference. When there is a result, it adds a line such as "V = 0.41: moderate association (Cohen, 1988)". |
-| **Figures** | Clouds of categories and individuals, cluster outlines, one figure per cluster, dendrogram, jumps, eigenvalues and association heat map. Choose the shape, colour and label of each category, choose which **individuals get labels** (typical, borderline, highest contribution, picked by hand) and **drag labels** with the mouse. Figures appear at once; label layouts are cached. |
-| **Export everything** | One click writes the figures (PNG 300 dpi, SVG, PDF), every table (CSV and one XLSX workbook), an interactive HTML map and the project file. |
+| **Figures** | Clouds of categories and individuals, cluster outlines, one figure per cluster, dendrogram, jumps, eigenvalues and association heat map. **Individuals by category** with concentration and confidence ellipses, **trajectories** of ordinal variables, **bootstrap ellipses** of categories and any plane (1 × 3, 2 × 3…). Choose the shape, colour and label of each category, choose which **individuals get labels** (typical, borderline, highest contribution, picked by hand) and **drag labels** with the mouse. Figures appear at once; label layouts are cached. |
+| **Report** | A **methods paragraph** built from the project, a draft **reading of the axes and clusters**, publication-ready tables and a single-file HTML report. |
+| **Export everything** | One click writes the figures (PNG 300 dpi, SVG, PDF), every table (CSV and one XLSX workbook), an interactive HTML map, the report and the project file. |
 | **Reproducible** | The whole analysis is saved in a small `.acm.json` project file, which the command line can regenerate (`modernmca gerar`). |
 
 <table>

@@ -2,8 +2,9 @@
 
     QT_QPA_PLATFORM=offscreen uv run python scripts/capturas.py docs/img
 
-Cria, para cada idioma (pt_BR e en): a janela com a nuvem de categorias, a nuvem de indivíduos com as classes,
-o painel Testes com o mapa de associações e a janela de ajuda "?". Também exporta duas figuras em PNG.
+Cria, para cada idioma (pt_BR e en): a tela inicial, a janela com a nuvem de categorias, a nuvem de indivíduos com
+as classes, o painel Testes com o mapa de associações e a janela de ajuda "?". Também exporta figuras em PNG (entre
+elas, os indivíduos por categoria com as elipses de concentração).
 """
 from __future__ import annotations
 
@@ -45,6 +46,11 @@ def capturar(pasta: Path, idioma: str):
     app = QApplication.instance() or QApplication(sys.argv)
     app.setOrganizationName("ModernMCA-capturas")
     QSettings().setValue("idioma", idioma)
+    QSettings().remove("recentes")  # a tela inicial sai sem caminhos de arquivos
+    QSettings().remove("janela")
+    for chave in QSettings().allKeys():
+        if chave.startswith("instrucoes/"):
+            QSettings().remove(chave)
     definir_idioma(idioma)
     instalar_traducoes_qt(app, idioma)
     sufixo = "en" if idioma == "en" else "pt"
@@ -52,9 +58,10 @@ def capturar(pasta: Path, idioma: str):
     j.confirmar_ao_fechar = False
     j.resize(1680, 1050)
     j.show()
-    principal = j.centralWidget()
-    principal.setSizes([500, 1180])
-    principal.widget(1).setSizes([760, 250])
+    j.divisao.setSizes([500, 1180])
+    j.divisao_direita.setSizes([760, 250])
+    app.processEvents()
+    j.grab().save(str(pasta / f"inicio_{sufixo}.png"))
     j.abrir_projeto(_copia_neutra(caminho_exemplo(idioma)))
     _esperar(app, j)
     j.recalcular()
@@ -75,8 +82,14 @@ def capturar(pasta: Path, idioma: str):
     aba_tabela("categorias")
     j.grab().save(str(pasta / f"janela_categorias_{sufixo}.png"))
 
-    j.abas_paineis.setCurrentIndex(3)  # Classificação
+    j.abas_paineis.setCurrentIndex(3)  # Classificação, com os indivíduos típicos de cada classe rotulados
+    pc = j.painel_classificacao
+    pc.n_rotulos.setValue(3)
+    pc.modo_rotulos.setCurrentIndex(pc.modo_rotulos.findData("tipicos"))
+    j.recalcular()
+    _esperar(app, j)
     aba_figura("nuvem_individuos")
+    _esperar(app, j, 6)
     aba_tabela("cah_caracterizacao")
     j.grab().save(str(pasta / f"janela_classes_{sufixo}.png"))
 
@@ -112,6 +125,7 @@ def capturar(pasta: Path, idioma: str):
     app.processEvents()
     ajuda.grab().save(str(pasta / f"ajuda_{sufixo}.png"))
     ajuda.close()
+    QSettings().remove("recentes")
     j.close()
     app.processEvents()
 
@@ -126,8 +140,10 @@ def exportar_figuras(pasta: Path, idioma: str):
     definir_idioma(idioma)
     sufixo = "en" if idioma == "en" else "pt"
     a = Analise(Projeto.carregar(caminho_exemplo(idioma))).executar()
-    for espec in a.especificacoes_figuras():
-        if espec["id"] in ("nuvem_categorias", "nuvem_individuos", "dendrograma", "associacoes"):
+    especs = a.especificacoes_figuras() + [{"id": "subnuvens", "tipo": "subnuvens", "elipses": "concentracao",
+                                            "variavel": "Age group" if idioma == "en" else "Faixa etária"}]
+    for espec in especs:
+        if espec["id"] in ("nuvem_categorias", "nuvem_individuos", "dendrograma", "associacoes", "subnuvens"):
             fig = a.figura(espec).fig
             fig.savefig(pasta / f"fig_{espec['id']}_{sufixo}.png", dpi=90, bbox_inches="tight", facecolor="white")
 
