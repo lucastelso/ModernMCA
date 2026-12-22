@@ -42,7 +42,8 @@ def nuvem_individuos(modelo, eixos=(0, 1), *, classes: pd.Series | None = None, 
                      contornos: bool = False, destacar=None, limites=None, folga: float | None = None,
                      suplementares: pd.DataFrame | None = None, rotulo_suplementares: str | None = None,
                      rotulos="auto", textos: Mapping | None = None, tamanho_rotulo: float = 10,
-                     rotular_outras: bool = True, figsize=(13, 11), idioma: str = "pt_BR", fonte: str = "DejaVu Serif",
+                     rotular_outras: bool = True, novos: pd.DataFrame | None = None, rotulo_novos: str | None = None,
+                     figsize=(13, 11), idioma: str = "pt_BR", fonte: str = "DejaVu Serif",
                      tamanho_fonte: float = 12, deslocamentos: dict | None = None, ajustar: bool = True,
                      titulo: str | None = None) -> FiguraACM:
     """Nuvem dos indivíduos no plano `eixos`.
@@ -127,6 +128,17 @@ def nuvem_individuos(modelo, eixos=(0, 1), *, classes: pd.Series | None = None, 
                 t = ax.text(_x, _y, str(nome), fontsize=10, fontstyle="italic", zorder=6)
                 lista.append(Rotulo(f"sup:{chave}", _x, _y, t))
             ox, oy = ox + list(sx), oy + list(sy)
+        if novos is not None and len(novos):
+            nx = novos[f"Dim {x + 1}"].to_numpy(dtype=float)
+            ny = novos[f"Dim {y + 1}"].to_numpy(dtype=float)
+            col = ax.scatter(nx, ny, marker="o", s=110, facecolors="none", edgecolors="black", linewidth=1.4,
+                             zorder=5, label=rotulo_novos or tr_em(idioma, "fig.individuos_novos"))
+            pontos.append((col, [f"novo:{k}" for k in novos.index]))
+            for chave, _x, _y in zip(novos.index, nx, ny):
+                nomes_pontos[f"novo:{chave}"] = str(chave)
+                t = ax.text(_x, _y, str(chave), fontsize=tamanho_rotulo, fontstyle="italic", zorder=6)
+                lista.append(Rotulo(f"novo:{chave}", _x, _y, t))
+            ox, oy = ox + list(nx), oy + list(ny)
         if limites is not None:  # antes do ajuste dos rótulos, que usa os limites do eixo
             ax.set_xlim(*limites[0])
             ax.set_ylim(*limites[1])

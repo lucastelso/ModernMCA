@@ -410,10 +410,35 @@ class Analise:
 
         return limites_comuns(coords, plano, margens)
 
-    def especificacoes_figuras(self) -> list[dict]:
-        """Figuras do projeto (`figuras.lista`) ou a lista padrão, com as opções de cada figura (`figuras.opcoes`)."""
-        opcoes = self.cfg["figuras"].get("opcoes") or {}
-        return [{**e, **opcoes.get(e["id"], {})} for e in self._especificacoes_base()]
+    def especificacoes_figuras(self, com_ocultas: bool = False) -> list[dict]:
+        """Figuras do projeto (`figuras.lista`) ou a lista padrão, mais as acrescentadas (`figuras.extras`), sem as
+        escondidas (`figuras.ocultas`), com as opções de cada figura (`figuras.opcoes`)."""
+        f = self.cfg["figuras"]
+        opcoes = f.get("opcoes") or {}
+        ocultas = set(f.get("ocultas") or [])
+        base = self._especificacoes_base() + [dict(e) for e in (f.get("extras") or [])]
+        return [{**e, **opcoes.get(e["id"], {})} for e in base if com_ocultas or e["id"] not in ocultas]
+
+    def ordem_categorias(self, variavel: str) -> list[str]:
+        """Ordem das categorias de uma variável para as trajetórias: a escolhida no projeto ou a ordem natural."""
+        escolhida = (self.cfg["figuras"].get("ordens") or {}).get(variavel)
+        presentes = [str(v) for v in (self.modelo.levels_.get(variavel) or [])] if self.modelo is not None else []
+        if escolhida:
+            return [str(v) for v in escolhida if str(v) in presentes] + [v for v in presentes
+                                                                          if v not in map(str, escolhida)]
+        return presentes
+
+    def bootstrap(self, plano) -> dict:
+        """Réplicas do bootstrap parcial das categorias no plano (guardadas enquanto a ACM e o plano não mudam)."""
+        from .core.elipses import bootstrap_categorias
+
+        b = self.cfg["figuras"].get("bootstrap") or {}
+        n, seed = int(b.get("replicas", 500)), int(b.get("seed", 42))
+        chave = (self._assinaturas.get("acm"), tuple(plano), n, seed)
+        guardado = getattr(self, "_bootstrap", None)
+        if guardado is None or guardado[0] != chave:
+            self._bootstrap = (chave, bootstrap_categorias(self.modelo, tuple(plano), n, seed))
+        return self._bootstrap[1]
 
     def _especificacoes_base(self) -> list[dict]:
         lista = self.cfg["figuras"].get("lista")
@@ -556,10 +581,25 @@ class Analise:
         tipo = espec["tipo"]
         figsize = tuple(espec["figsize"]) if espec.get("figsize") else None
         desloc = self.projeto.deslocamentos(espec["id"])
+        if tipo == "subnuvens":
+            from .viz.subnuvens import nuvem_por_variavel
+
+            var = espec.get("variavel")
+            V = self.variaveis()
+            if var not in V.columns:
+                raise ErroACM("erro.variavel_figura", variavel=var)
+            nome = (self.cfg["variaveis"].get(var) or {}).get("nome") or var
+            return nuvem_por_variavel(
+                self.modelo, V[var], plano, nome_variavel=nome, rotulos=self.projeto.rotulos(),
+                elipses=espec.get("elipses", "concentracao"), preset=f.get("preset", "dissertacao"),
+                figsize=figsize or (13, 11), deslocamentos=desloc, ajustar=ajustar, titulo=espec.get("titulo"),
+                **comum)
         if tipo == "categorias":
             cats = self.cfg["categorias"]
             estilos = {c: {k: e.get(k) for k in ("marcador", "cor", "tamanho")} for c, e in cats.items()}
             forcar = {c: e["modo_rotulo"] for c, e in cats.items() if e.get("modo_rotulo") in ("mostrar", "esconder")}
+            trajetorias = {v: self.ordem_categorias(v) for v in espec.get("trajetorias") or []}
+            replicas = self.bootstrap(plano) if espec.get("bootstrap") else None
             return nuvem_categorias(
                 self.modelo, plano, rotulos=self.projeto.rotulos(), grupos=self.projeto.grupos(),
                 preset=f.get("preset", "dissertacao"), estilos_categoria=estilos,
@@ -568,9 +608,10 @@ class Analise:
                 abaixo=espec.get("abaixo", a.get("abaixo_criterio", "esmaecer")), forcar=forcar,
                 suplementares=self._suplementares_categorias(espec.get("suplementares")),
                 rotulo_suplementares=self._legenda_suplementares(),
-                mostrar_individuos=espec.get("mostrar_individuos", False), titulo=espec.get("titulo"),
+                mostrar_individuos=espec.get("mostrar_individuos", False),
+                mostrar_passivas=espec.get("mostrar_passivas", False), titulo=espec.get("titulo"),
                 titulo_legenda=f.get("titulo_legenda"), figsize=figsize or (14, 12), deslocamentos=desloc,
-                ajustar=ajustar, **comum)
+                ajustar=ajustar, trajetorias=trajetorias, elipses_bootstrap=replicas, **comum)
         if tipo == "individuos":
             limites = espec.get("limites")
             if limites == "comuns":
@@ -585,6 +626,7 @@ class Analise:
                 rotulo_suplementares=self._legenda_suplementares(), rotulos=self._rotulos_individuos(espec),
                 textos=self.textos_individuos(), tamanho_rotulo=float(ind.get("tamanho") or 10),
                 rotular_outras=bool(ind.get("outras_classes", True)),
+                novos=self.individuos_sup if espec.get("novos", True) else None,
                 figsize=figsize or (13, 11), deslocamentos=desloc, ajustar=ajustar, titulo=espec.get("titulo"),
                 **comum)
         if tipo == "dendrograma":
@@ -609,4 +651,5 @@ class Analise:
         return mapa_interativo(self.modelo, tuple(self.cfg["analise"]["plano"]), rotulos=self.projeto.rotulos(),
                                grupos=self.projeto.grupos(), preset=self.cfg["figuras"].get("preset", "dissertacao"),
                                suplementares=self._suplementares_categorias(True), classes=self.classes,
-                               nomes_classes=self.nomes_classes(), idioma=self.idioma_figuras())
+                               nomes_classes=self.nomes_classes(), idioma=self.idioma_figuras(),
+                               estilos_categoria=self.cfg["categorias"])

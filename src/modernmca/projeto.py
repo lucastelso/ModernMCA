@@ -47,7 +47,12 @@ def padrao() -> dict:
                     "individuos": {"rotulos": "auto", "n": 5, "medida": "contribuicao", "coluna": None,
                                    "tamanho": 10, "outras_classes": True, "forcar": {}, "folhas": 60},
                     # id da figura -> opções que valem só para ela (ex.: {"rotulos": "todos"})
-                    "opcoes": {}},
+                    "opcoes": {},
+                    # figuras acrescentadas pelo usuário (especificações completas) e ids das figuras escondidas
+                    "extras": [], "ocultas": [],
+                    # variável -> ordem das categorias (trajetórias de variáveis ordinais)
+                    "ordens": {},
+                    "bootstrap": {"replicas": 500, "seed": 42}},
         # figura -> {elemento: [dx, dy]}
         "deslocamentos": {},
     }
@@ -58,7 +63,7 @@ def _mesclar(base: dict, novo: dict) -> dict:
         if isinstance(v, dict) and isinstance(base.get(k), dict) and k not in ("variaveis", "categorias",
                                                                                 "deslocamentos", "orientacao",
                                                                                 "renumerar", "nomes", "rotulos",
-                                                                                "forcar", "opcoes"):
+                                                                                "forcar", "opcoes", "ordens"):
             _mesclar(base[k], v)
         else:
             base[k] = v

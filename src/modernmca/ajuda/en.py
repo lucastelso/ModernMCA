@@ -415,4 +415,54 @@ AJUDA = {
         "The 5% limit is a usual reference, not a rule: in small samples, look at the absolute count too.",
         "Le Roux, B.; Rouanet, H. Multiple Correspondence Analysis. Sage, 2010.",
     ),
+    "construtor_figuras": _e(
+        "Added figures",
+        ("Besides the default figures, you can add the cloud of categories or of individuals in other planes (for "
+         "instance, axes 1 × 3 or 2 × 3), individuals by category of a variable, with ellipses, and categories "
+         "with trajectories or bootstrap ellipses."),
+        ("Added figures go into the tabs, into Export everything and into the project file. A default figure can "
+         "be hidden, and its options (plane, title, size) change for it alone."),
+        "",
+        "",
+    ),
+    "subnuvens": _e(
+        "Individuals by category",
+        ("Splits the cloud of individuals by the categories of a variable (active, supplementary or outside the "
+         "analysis) and shows the mean point of each subcloud. A numeric variable colours the points on a scale."),
+        ("Distant mean points and barely overlapping ellipses indicate that the variable is associated with the "
+         "plane. The variable does not need to be in the analysis: this is the structured reading of the cloud."),
+        "With few individuals in a category, the ellipse is unstable.",
+        "Le Roux, B.; Rouanet, H. Multiple Correspondence Analysis. Sage, 2010.",
+    ),
+    "elipses": _e(
+        "Subcloud ellipses",
+        ("Concentration ellipse: centred on the mean point of the subcloud, with half-axes equal to twice the "
+         "standard deviation along each principal direction (κ = 2); it summarises the spread. Confidence "
+         "ellipse: the 95% region for the mean point; it shrinks with the count."),
+        ("Use the concentration ellipse to compare the extent of the subclouds and the confidence ellipse to "
+         "judge whether the mean points differ."),
+        ("The confidence ellipse assumes a normal approximation of the mean point: with few individuals, read it "
+         "with care."),
+        "Le Roux, B.; Rouanet, H. Multiple Correspondence Analysis. Sage, 2010.",
+    ),
+    "trajetorias": _e(
+        "Trajectories",
+        ("Joins the categories of an ordinal variable in the order of the scale (for instance, low → middle → "
+         "high income)."),
+        ("A trajectory that moves in one direction shows that the axis follows the scale; bends or turns show "
+         "that the relation is not linear (Guttman effect)."),
+        "Check the order of the categories: alphabetical order is not always the order of the scale.",
+        "",
+    ),
+    "bootstrap_categorias": _e(
+        "Bootstrap of categories",
+        ("Resamples the individuals with replacement (500 replicates) and repositions each active category as the "
+         "mean point of its individuals in the replicate, without redoing the MCA (partial bootstrap). The "
+         "ellipse contains 95% of the replicates."),
+        ("Small ellipses indicate categories with a stable position; large or overlapping ellipses call for "
+         "caution in the interpretation, which is common in small samples."),
+        "Replicates use the project seed, so the figure comes out the same each time.",
+        ("Lebart, L. Which bootstrap for principal axes methods? In: Selected Contributions in Data Analysis and "
+         "Classification. Springer, 2007."),
+    ),
 }

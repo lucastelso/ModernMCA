@@ -221,6 +221,9 @@ class JanelaPrincipal(QMainWindow):
         exibir.addAction(tr("ui.acao.avisos"), self.ver_avisos)
         recalcular = exibir.addAction(tr("ui.acao.recalcular"), self.recalcular)
         recalcular.setShortcut(QKeySequence.Refresh)
+        figuras = self.menuBar().addMenu(tr("ui.menu.figuras"))
+        figuras.addAction(tr("ui.figs.nova"), lambda: self.nova_figura())
+        figuras.addAction(tr("ui.figs.gerenciar"), self.gerenciar_figuras)
         ajuda = self.menuBar().addMenu(tr("ui.menu.ajuda"))
         guia = QAction(tr("ui.acao.guia"), self)
         guia.setShortcut(QKeySequence.HelpContents)
@@ -671,6 +674,8 @@ class JanelaPrincipal(QMainWindow):
             self.atualizar_figuras()
 
     def titulo_figura(self, espec: dict) -> str:
+        if espec.get("nome"):
+            return espec["nome"]
         if espec.get("titulo"):
             return espec["titulo"]
         fid = espec["id"]
@@ -758,7 +763,8 @@ class JanelaPrincipal(QMainWindow):
             return
         a, g = self.analise, self.geracao
         for i, e in enumerate(self.especs):
-            if e["tipo"] not in ("categorias", "individuos") or not self.abas_figuras.widget(i).desatualizada:
+            if (e["tipo"] not in ("categorias", "individuos", "subnuvens")
+                    or not self.abas_figuras.widget(i).desatualizada):
                 continue
 
             def tarefa(_p, e=e):
@@ -897,9 +903,13 @@ class JanelaPrincipal(QMainWindow):
                 acao = menu.addAction(tr(rotulo, nome=nome), lambda m=modo: self.forcar_rotulo(chave, m))
                 acao.setCheckable(True)
                 acao.setChecked(atual == modo)
+        if not menu.isEmpty():
+            menu.addSeparator()
+        menu.addAction(tr("ui.figs.opcoes_desta"), lambda: self.opcoes_figura(figura))
+        menu.addAction(tr("ui.figs.esconder_esta"), lambda: self.esconder_figura(figura))
+        menu.addAction(tr("ui.figs.nova"), lambda: self.nova_figura())
         if individuos:
-            if not menu.isEmpty():
-                menu.addSeparator()
+            menu.addSeparator()
             sub = menu.addMenu(tr("ui.figura.rotulos_figura"))
             atual = self.projeto.opcoes_figura(figura).get("rotulos")
             grupo = QActionGroup(sub)
@@ -912,6 +922,47 @@ class JanelaPrincipal(QMainWindow):
                 if modo is None:
                     sub.addSeparator()
         return menu
+
+    def nova_figura(self, espec: dict | None = None):
+        """Acrescenta uma figura (outro plano, indivíduos por categoria, categorias com trajetórias...)."""
+        from .figuras import DialogoFigura, DialogoFiguras
+
+        if self.analise is None:
+            return None
+        if espec is None:
+            dialogo = DialogoFigura(self)
+            if dialogo.exec() != QDialog.Accepted:
+                return None
+            espec = dialogo.resultado()
+        gerente = DialogoFiguras(self)
+        fid = gerente.acrescentar(espec)
+        gerente.aplicar()
+        self.mudou()
+        return fid
+
+    def gerenciar_figuras(self):
+        from .figuras import DialogoFiguras
+
+        if self.analise is None:
+            return
+        gerente = DialogoFiguras(self)
+        if gerente.exec() == QDialog.Accepted:
+            gerente.aplicar()
+            self.mudou()
+
+    def opcoes_figura(self, figura: str, novo: dict | None = None):
+        from .figuras import DialogoFiguras
+
+        gerente = DialogoFiguras(self)
+        gerente.editar(figura, novo)
+        gerente.aplicar()
+        self.mudou()
+
+    def esconder_figura(self, figura: str):
+        ocultas = self.projeto.dados["figuras"].setdefault("ocultas", [])
+        if figura not in ocultas:
+            ocultas.append(figura)
+        self.mudou()
 
     def menu_figura(self, figura: str, tipo: str, chave=None):
         from PySide6.QtGui import QCursor

@@ -97,14 +97,17 @@ def nuvem_categorias(modelo, eixos=(0, 1), *, rotulos: Mapping[str, str] | None 
                      rotulos_individuos: bool = True, mostrar_passivas: bool = False, titulo: str | None = None,
                      titulo_legenda: str | None = None, figsize=(14, 12), idioma: str = "pt_BR",
                      fonte: str = "DejaVu Serif", tamanho_fonte: float = 12, deslocamentos: dict | None = None,
-                     ajustar: bool | str = True) -> FiguraACM:
+                     ajustar: bool | str = True, trajetorias: Mapping[str, list] | None = None,
+                     elipses_bootstrap: Mapping[str, np.ndarray] | None = None) -> FiguraACM:
     """Mapa das categorias no plano `eixos`.
 
     `grupos`: {variável: grupo de legenda} (padrão: a própria variável); os estilos padrão são atribuídos aos grupos
     em ordem alfabética (`preset` 'dissertacao' ou 'cinza') e podem ser trocados por grupo (`estilos_grupo`) ou por
     categoria (`estilos_categoria`: {'marcador', 'cor', 'tamanho'}). `abaixo`: 'esmaecer' ou 'ocultar' as categorias
     abaixo do critério. `forcar`: {categoria: 'mostrar' | 'esconder'} para o rótulo. `suplementares`: DataFrame com as
-    colunas 'Dim k' (escala das categorias) e, opcionalmente, 'rotulo'.
+    colunas 'Dim k' (escala das categorias) e, opcionalmente, 'rotulo'. `trajetorias`: {variável: valores na ordem}
+    liga as categorias de cada variável nessa ordem (útil para variáveis ordinais). `elipses_bootstrap`: {categoria:
+    réplicas (n × 2)} desenha a elipse de confiança (95%) das categorias rotuladas.
     """
     rotulos, forcar = dict(rotulos or {}), dict(forcar or {})
     x, y = eixos
@@ -165,6 +168,27 @@ def nuvem_categorias(modelo, eixos=(0, 1), *, rotulos: Mapping[str, str] | None 
                         bbox=dict(facecolor="white", alpha=0.8, edgecolor="none", pad=1.5))
             lista_rotulos.append(Rotulo(cat, _x, _y, t))
 
+        for var, ordem in (trajetorias or {}).items():
+            cats = [f"{var}_{v}" for v in ordem if f"{var}_{v}" in coords.index]
+            if len(cats) < 2:
+                continue
+            g = grupo_de.get(cats[0], var)
+            ax.plot(coords.loc[cats].iloc[:, x], coords.loc[cats].iloc[:, y], color=estilos[g]["cor"], linewidth=1.3,
+                    alpha=0.85, zorder=3.5)
+        if elipses_bootstrap:
+            from ..core.elipses import elipse_das_replicas
+
+            for r in lista_rotulos:
+                replicas = elipses_bootstrap.get(r.id)
+                if replicas is None:
+                    continue
+                replicas = np.asarray(replicas)[:, [0, 1]] if replicas.shape[1] >= 2 else replicas
+                e = elipse_das_replicas(replicas[~np.isnan(replicas).any(axis=1)])
+                if e is not None:
+                    cont = e.contorno()
+                    cor = r.texto.get_color()
+                    ax.fill(cont[:, 0], cont[:, 1], color=cor, alpha=0.08, linewidth=0, zorder=2)
+                    ax.plot(cont[:, 0], cont[:, 1], color=cor, linewidth=0.9, alpha=0.7, zorder=2)
         rotulo_sup = rotulo_suplementares or tr_em(idioma, "fig.suplementares")
         tem_sup = suplementares is not None and len(suplementares) > 0
         if tem_sup:

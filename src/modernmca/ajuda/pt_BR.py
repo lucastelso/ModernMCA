@@ -452,4 +452,52 @@ AJUDA = {
         "O limite de 5% é uma referência usual, não uma regra: em amostras pequenas, olhe também o efetivo absoluto.",
         "Le Roux, B.; Rouanet, H. Multiple Correspondence Analysis. Sage, 2010.",
     ),
+    "construtor_figuras": _e(
+        "Figuras acrescentadas",
+        ("Além das figuras padrão, dá para acrescentar a nuvem das categorias ou dos indivíduos em outros planos "
+         "(por exemplo, eixos 1 × 3 ou 2 × 3), os indivíduos por categoria de uma variável, com elipses, e as "
+         "categorias com trajetórias ou com elipses de bootstrap."),
+        ("As figuras acrescentadas entram nas abas, no Exportar tudo e no arquivo do projeto. Uma figura padrão "
+         "pode ser escondida e as suas opções (plano, título, tamanho) mudam só nela."),
+        "",
+        "",
+    ),
+    "subnuvens": _e(
+        "Indivíduos por categoria",
+        ("Divide a nuvem dos indivíduos pelas categorias de uma variável (ativa, suplementar ou fora da análise) "
+         "e mostra o ponto médio de cada subnuvem. Uma variável numérica colore os pontos numa escala."),
+        ("Pontos médios afastados e elipses pouco sobrepostas indicam que a variável se associa ao plano. A "
+         "variável não precisa ter entrado na análise: é a leitura estruturada da nuvem."),
+        "Com poucos indivíduos numa categoria, a elipse fica instável.",
+        "Le Roux, B.; Rouanet, H. Multiple Correspondence Analysis. Sage, 2010.",
+    ),
+    "elipses": _e(
+        "Elipses das subnuvens",
+        ("Elipse de concentração: centrada no ponto médio da subnuvem, com semieixos iguais a duas vezes o "
+         "desvio-padrão em cada direção principal (κ = 2); resume a dispersão. Elipse de confiança: a região de "
+         "95% para o ponto médio; encolhe com o efetivo."),
+        ("Use a de concentração para comparar a extensão das subnuvens e a de confiança para julgar se os pontos "
+         "médios diferem."),
+        "A elipse de confiança supõe aproximação normal do ponto médio: com poucos indivíduos, leia com cuidado.",
+        "Le Roux, B.; Rouanet, H. Multiple Correspondence Analysis. Sage, 2010.",
+    ),
+    "trajetorias": _e(
+        "Trajetórias",
+        "Liga as categorias de uma variável ordinal na ordem da escala (por exemplo, renda baixa → média → alta).",
+        ("Uma trajetória que avança numa direção mostra que o eixo acompanha a escala; dobras ou voltas mostram "
+         "que a relação não é linear (efeito Guttman)."),
+        "Confira a ordem das categorias: a ordem alfabética nem sempre é a da escala.",
+        "",
+    ),
+    "bootstrap_categorias": _e(
+        "Bootstrap das categorias",
+        ("Reamostra os indivíduos com reposição (500 réplicas) e reposiciona cada categoria ativa como ponto "
+         "médio dos seus indivíduos na réplica, sem refazer a ACM (bootstrap parcial). A elipse contém 95% das "
+         "réplicas."),
+        ("Elipses pequenas indicam categorias de posição estável; elipses grandes ou sobrepostas pedem cautela na "
+         "interpretação, o que é comum em amostras pequenas."),
+        "As réplicas usam a semente do projeto, então a figura sai igual a cada vez.",
+        ("Lebart, L. Which bootstrap for principal axes methods? In: Selected Contributions in Data Analysis and "
+         "Classification. Springer, 2007."),
+    ),
 }

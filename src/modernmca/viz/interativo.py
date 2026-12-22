@@ -29,8 +29,10 @@ def mapa_interativo(modelo, eixos=(0, 1), *, rotulos: Mapping[str, str] | None =
                     grupos: Mapping[str, str] | None = None, preset: str = "dissertacao",
                     suplementares: pd.DataFrame | None = None, mostrar_individuos: bool = True,
                     classes: pd.Series | None = None, nomes_classes: Mapping | None = None,
-                    idioma: str = "pt_BR", titulo: str | None = None):
+                    idioma: str = "pt_BR", titulo: str | None = None,
+                    estilos_categoria: Mapping[str, dict] | None = None):
     """Categorias (por grupo de legenda), indivíduos e suplementares; o hover traz coordenadas, contribuições e cos².
+    `estilos_categoria` ({categoria: {'marcador', 'cor'}}) troca a forma e a cor de cada categoria, como nas figuras.
 
     Devolve a figura como dicionário do plotly.js (`data` e `layout`); `salvar_html` grava o HTML autônomo.
     """
@@ -62,10 +64,23 @@ def mapa_interativo(modelo, eixos=(0, 1), *, rotulos: Mapping[str, str] | None =
         cats = [c for c in modelo.categories_ if grupo_de[c] == g and c not in modelo.passive_categories_]
         if not cats:
             continue
+        proprios = estilos_categoria or {}
+
+        def _cor(c):
+            return (proprios.get(c) or {}).get("cor") or estilos[g]["cor"]
+
+        def _simbolo(c):
+            from .marcadores import marcador
+
+            codigo = (proprios.get(c) or {}).get("marcador") or estilos[g]["marcador"]
+            forma, vazado = marcador(codigo)
+            return _PLOTLY_MARCADORES.get(forma, "circle") + ("-open" if vazado else "")
+
         tracos.append(dict(
             type="scatter", x=G.loc[cats].iloc[:, x], y=G.loc[cats].iloc[:, y], mode="markers+text", name=str(g),
             text=[rotulos.get(c, c) for c in cats], textposition="top center",
-            marker=dict(size=13, color=estilos[g]["cor"], symbol=_PLOTLY_MARCADORES.get(estilos[g]["marcador"])),
+            textfont=dict(color=[_cor(c) for c in cats]),
+            marker=dict(size=13, color=[_cor(c) for c in cats], symbol=[_simbolo(c) for c in cats]),
             customdata=np.c_[ctr.loc[cats].iloc[:, x], ctr.loc[cats].iloc[:, y],
                              cos2.loc[cats].iloc[:, x] + cos2.loc[cats].iloc[:, y]],
             hovertemplate="<b>%{text}</b><br>%{x:.3f}; %{y:.3f}<br>Contr.: %{customdata[0]:.1f}% / "
