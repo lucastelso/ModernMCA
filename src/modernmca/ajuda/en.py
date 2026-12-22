@@ -465,4 +465,15 @@ AJUDA = {
         ("Lebart, L. Which bootstrap for principal axes methods? In: Selected Contributions in Data Analysis and "
          "Classification. Springer, 2007."),
     ),
+    "relatorio": _e(
+        "Report and assisted reading",
+        ("Builds a methods text from the project (data, type of MCA, inertia rates, interpretation criterion, "
+         "clustering, supplementary elements, tests and reproducibility) and a draft reading of the axes (the "
+         "above-average contributing categories on each side) and of the clusters (the over-represented "
+         "categories)."),
+        ("The methods text can go into the paper almost as it is; the assisted reading is a starting point: "
+         "naming the axes and clusters calls for knowledge of the field."),
+        "Check the cited numbers against the tables before using the text.",
+        "",
+    ),
 }

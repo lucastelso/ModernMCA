@@ -221,6 +221,9 @@ class JanelaPrincipal(QMainWindow):
         exibir.addAction(tr("ui.acao.avisos"), self.ver_avisos)
         recalcular = exibir.addAction(tr("ui.acao.recalcular"), self.recalcular)
         recalcular.setShortcut(QKeySequence.Refresh)
+        relatorio = self.menuBar().addMenu(tr("ui.menu.relatorio"))
+        relatorio.addAction(tr("ui.acao.texto_metodos"), self.texto_metodos)
+        relatorio.addAction(tr("ui.acao.exportar_relatorio"), lambda: self.exportar_relatorio())
         figuras = self.menuBar().addMenu(tr("ui.menu.figuras"))
         figuras.addAction(tr("ui.figs.nova"), lambda: self.nova_figura())
         figuras.addAction(tr("ui.figs.gerenciar"), self.gerenciar_figuras)
@@ -831,6 +834,42 @@ class JanelaPrincipal(QMainWindow):
                 vista.scrollTo(modelo.index(linha, 0))
                 return True
         return False
+
+    # ------------------------------------------------------------------ relatório
+    def texto_metodos(self):
+        """Janela com o texto de métodos e a leitura assistida (copiar ou salvar em Markdown)."""
+        if self.analise is None:
+            return None
+        from .comum import DialogoTexto
+        from .. import relatorio
+
+        self._dialogo_metodos = DialogoTexto(tr("ui.relatorio.titulo"), relatorio.texto_markdown(self.analise),
+                                             self, ajuda="relatorio")
+        self._dialogo_metodos.copiado.connect(lambda: self.situacao.setText(tr("ui.relatorio.copiado")))
+        self._dialogo_metodos.show()
+        return self._dialogo_metodos
+
+    def exportar_relatorio(self, caminho=None):
+        """Grava o relatório (HTML autônomo, com as figuras embutidas)."""
+        if self.analise is None:
+            return
+        if caminho is None:
+            caminho, _ = QFileDialog.getSaveFileName(self, tr("ui.acao.exportar_relatorio"), "relatorio.html",
+                                                     tr("ui.filtro_relatorio"))
+            if not caminho:
+                return
+        caminho = Path(caminho)
+        if caminho.suffix.lower() != ".html":
+            caminho = caminho.with_suffix(".html")
+        a = self.analise
+
+        def tarefa(_p):
+            from .. import relatorio
+
+            return relatorio.relatorio_html(a, caminho)
+
+        self.rodar(tarefa, lambda arq: self.situacao.setText(tr("ui.situacao.relatorio", arquivo=str(arq))),
+                   tr("ui.situacao.exportando"))
 
     # ------------------------------------------------------------------ salvar e copiar uma figura
     def salvar_figura(self, figura: str, caminho=None):

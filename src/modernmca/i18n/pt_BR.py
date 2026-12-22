@@ -633,4 +633,75 @@ TEXTOS: dict[str, str] = {
     "ui.figs.nome.subnuvens": "Indivíduos por {var}",
     "ui.figs.nome.categorias": "Categorias",
     "ui.figs.nome.individuos": "Indivíduos",
+    "rel.e": " e ",
+    "rel.correcao.none": "taxas brutas",
+    "rel.correcao.benzecri": "taxas modificadas de Benzécri",
+    "rel.correcao.greenacre": "taxas ajustadas de Greenacre",
+    "rel.metodos.dados": ("A análise reuniu {n} indivíduos descritos por {q} variáveis ativas, com {k} categorias "
+                          "ativas."),
+    "rel.metodos.passivas": ("{p} categoria(s) foram tratadas como passivas: ficaram fora da construção dos eixos "
+                             "e foram posicionadas como suplementares (ACM específica)."),
+    "rel.faltantes.passive": "categoria passiva em {variaveis}",
+    "rel.faltantes.category": "categoria própria em {variaveis}",
+    "rel.faltantes.drop": "exclusão dos indivíduos em {variaveis}",
+    "rel.metodos.faltantes": "Valores faltantes: {texto}.",
+    "rel.metodos.recodificacao": "Categorias foram agrupadas ou renomeadas, no arquivo de projeto, em {variaveis}.",
+    "rel.metodos.acm": ("Foi feita uma Análise de Correspondências Múltiplas {tipo} (Le Roux; Rouanet, 2010) com "
+                        "o ModernMCA {versao}."),
+    "rel.tipo.padrao": "padrão",
+    "rel.tipo.especifica": "específica",
+    "rel.metodos.inercia": ("As porcentagens de inércia são {correcao}; o plano formado pelos eixos {x} e {y} "
+                            "reúne {pct}% da inércia."),
+    "rel.metodos.interpretacao": ("A interpretação dos eixos considerou as categorias com contribuição acima da "
+                                  "média (100/K = {media}%)."),
+    "rel.cah.salto": "pelo maior salto nas alturas de fusão",
+    "rel.cah.escolhido": "pelo pesquisador (o maior salto nas alturas de fusão indicava {ks} classes)",
+    "rel.cah.consolidacao": ", seguida de consolidação (cada indivíduo realocado à classe de centro mais próximo)",
+    "rel.metodos.cah": ("Os indivíduos foram agrupados por classificação ascendente hierárquica pelo critério de "
+                        "Ward sobre as coordenadas dos {e} primeiros eixos{consol}. O corte em {k} classes foi "
+                        "escolhido {porque}; a inércia entre classes corresponde a {pct}% da inércia desses "
+                        "eixos."),
+    "rel.metodos.sup": "Foram projetadas como suplementares as variáveis {lista}.",
+    "rel.metodos.ponderados": ("{n} categorias ponderadas foram projetadas como suplementares, com teste de "
+                               "permutação ({n_perm} permutações, semente {seed})."),
+    "rel.metodos.individuos_sup": "{n} indivíduos suplementares foram posicionados pela fórmula de transição.",
+    "rel.metodos.testes": ("As associações foram avaliadas pelo qui-quadrado, com p-valor por permutação "
+                           "({n_perm} permutações, semente {seed}), e pelo V de Cramér."),
+    "rel.metodos.robustez": ("A robustez do plano e das classes foi avaliada retirando cada variável ativa, uma "
+                             "de cada vez (coeficiente RV e parcela de indivíduos na mesma classe)."),
+    "rel.metodos.reproducao": ("O arquivo de projeto (.acm.json) guarda todos os parâmetros e o SHA-256 dos dados "
+                               "(início: {sha}), o que permite refazer a análise."),
+    "rel.eixo.opoe": "Eixo {n} ({pct}% da inércia): opõe {neg}, do lado negativo, a {pos}, do lado positivo.",
+    "rel.eixo.um_lado.neg": "Eixo {n} ({pct}% da inércia): definido sobretudo por {cats}, do lado negativo.",
+    "rel.eixo.um_lado.pos": "Eixo {n} ({pct}% da inércia): definido sobretudo por {cats}, do lado positivo.",
+    "rel.eixo.nenhuma": "Eixo {n} ({pct}% da inércia): nenhuma categoria com contribuição acima da média.",
+    "rel.eixo.variaveis": "As variáveis que mais contribuem são {lista}.",
+    "rel.classe.cat": "{cat} ({pct}% na classe, contra {geral}% no conjunto)",
+    "rel.classe": "{nome} ({n} indivíduos, {pct}%): sobrerrepresentação de {cats}.",
+    "rel.classe.nenhuma": "{nome} ({n} indivíduos, {pct}%): nenhuma categoria com valor-teste igual ou acima de 2.",
+    "rel.citar": "ModernMCA (versão {versao}). Programa de computador. {ano}. Disponível em: {url}.",
+    "rel.sec.metodos": "Métodos",
+    "rel.sec.leitura": "Leitura assistida",
+    "rel.sec.figuras": "Figuras",
+    "rel.sec.tabelas": "Tabelas",
+    "rel.sec.citar": "Como citar o programa",
+    "rel.rascunho": ("Rascunho gerado a partir dos resultados: revise e complete com o conhecimento do campo "
+                     "antes de usar."),
+    "rel.titulo": "Relatório da Análise de Correspondências Múltiplas",
+    "rel.gerado": "Gerado em {data} pelo ModernMCA {versao}.",
+    "rel.tab.autovalores": "Autovalores e taxas de inércia",
+    "rel.tab.acima": "Categorias com contribuição acima da média (100/K = {media}%) em algum eixo do plano",
+    "rel.tab.variaveis": "Contribuição das variáveis e razão de correlação",
+    "rel.tab.suplementares": "Categorias suplementares",
+    "rel.tab.classes": "Categorias sobrerrepresentadas nas classes (valor-teste ≥ 2)",
+    "ui.menu.relatorio": "Relatório",
+    "ui.acao.texto_metodos": "Texto de métodos e leitura assistida…",
+    "ui.acao.exportar_relatorio": "Exportar relatório (HTML)…",
+    "ui.relatorio.titulo": "Texto de métodos e leitura assistida",
+    "ui.relatorio.copiar": "Copiar",
+    "ui.relatorio.salvar_md": "Salvar como Markdown…",
+    "ui.relatorio.copiado": "Texto copiado: cole no seu editor de texto.",
+    "ui.filtro_relatorio": "HTML (*.html)",
+    "ui.filtro_md": "Markdown (*.md)",
+    "ui.situacao.relatorio": "Relatório gravado em {arquivo}.",
 }

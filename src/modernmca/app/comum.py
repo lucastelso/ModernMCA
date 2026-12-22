@@ -480,6 +480,52 @@ class Tarefa(QRunnable):
         self._emitir(self.sinais.concluida, resultado)
 
 
+class DialogoTexto(QDialog):
+    """Texto em Markdown para ler, copiar e salvar (texto de métodos, leitura assistida)."""
+
+    copiado = Signal()
+
+    def __init__(self, titulo: str, markdown: str, parent=None, ajuda: str | None = None):
+        super().__init__(parent)
+        self.markdown = markdown
+        self.setWindowTitle(titulo)
+        self.resize(760, 620)
+        lay = QVBoxLayout(self)
+        self.texto = QTextBrowser()
+        self.texto.setMarkdown(markdown)
+        lay.addWidget(self.texto)
+        botoes = QDialogButtonBox(QDialogButtonBox.Close)
+        copiar = botoes.addButton(tr("ui.relatorio.copiar"), QDialogButtonBox.ActionRole)
+        copiar.clicked.connect(self.copiar)
+        salvar = botoes.addButton(tr("ui.relatorio.salvar_md"), QDialogButtonBox.ActionRole)
+        salvar.clicked.connect(lambda: self.salvar())
+        botoes.rejected.connect(self.reject)
+        linha = QHBoxLayout()
+        if ajuda:
+            linha.addWidget(BotaoAjuda(ajuda))
+        linha.addWidget(botoes, 1)
+        lay.addLayout(linha)
+
+    def copiar(self):
+        from PySide6.QtWidgets import QApplication
+
+        QApplication.clipboard().setText(self.markdown)
+        self.copiado.emit()
+
+    def salvar(self, caminho=None):
+        from pathlib import Path
+
+        from PySide6.QtWidgets import QFileDialog
+
+        if caminho is None:
+            caminho, _ = QFileDialog.getSaveFileName(self, tr("ui.relatorio.salvar_md"), "metodos.md",
+                                                     tr("ui.filtro_md"))
+            if not caminho:
+                return None
+        Path(caminho).write_text(self.markdown, encoding="utf-8")
+        return Path(caminho)
+
+
 def rotulo_negrito(texto: str) -> QLabel:
     r = QLabel(texto)
     f = r.font()

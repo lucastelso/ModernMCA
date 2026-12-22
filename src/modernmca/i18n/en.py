@@ -631,4 +631,77 @@ TEXTOS: dict[str, str] = {
     "ui.figs.nome.subnuvens": "Individuals by {var}",
     "ui.figs.nome.categorias": "Categories",
     "ui.figs.nome.individuos": "Individuals",
+    "rel.e": " and ",
+    "rel.correcao.none": "raw rates",
+    "rel.correcao.benzecri": "Benzécri's modified rates",
+    "rel.correcao.greenacre": "Greenacre's adjusted rates",
+    "rel.metodos.dados": ("The analysis gathered {n} individuals described by {q} active variables, with {k} "
+                          "active categories."),
+    "rel.metodos.passivas": ("{p} categor(ies) were treated as passive: they were left out of the construction of "
+                             "the axes and placed as supplementary (specific MCA)."),
+    "rel.faltantes.passive": "passive category in {variaveis}",
+    "rel.faltantes.category": "a category of its own in {variaveis}",
+    "rel.faltantes.drop": "individuals dropped in {variaveis}",
+    "rel.metodos.faltantes": "Missing values: {texto}.",
+    "rel.metodos.recodificacao": "Categories were merged or renamed, in the project file, in {variaveis}.",
+    "rel.metodos.acm": ("A {tipo} Multiple Correspondence Analysis (Le Roux; Rouanet, 2010) was carried out with "
+                        "ModernMCA {versao}."),
+    "rel.tipo.padrao": "standard",
+    "rel.tipo.especifica": "specific",
+    "rel.metodos.inercia": ("Inertia percentages are {correcao}; the plane of axes {x} and {y} gathers {pct}% of "
+                            "the inertia."),
+    "rel.metodos.interpretacao": ("The interpretation of the axes considered the categories with above-average "
+                                  "contribution (100/K = {media}%)."),
+    "rel.cah.salto": "by the largest jump in the merge heights",
+    "rel.cah.escolhido": "by the researcher (the largest jump in the merge heights pointed to {ks} clusters)",
+    "rel.cah.consolidacao": (", followed by consolidation (each individual reassigned to the cluster with the "
+                             "nearest centre)"),
+    "rel.metodos.cah": ("Individuals were grouped by Ward's hierarchical clustering on the coordinates of the "
+                        "first {e} axes{consol}. The cut into {k} clusters was chosen {porque}; the "
+                        "between-cluster inertia amounts to {pct}% of the inertia of these axes."),
+    "rel.metodos.sup": "The variables {lista} were projected as supplementary.",
+    "rel.metodos.ponderados": ("{n} weighted categories were projected as supplementary, with a permutation test "
+                               "({n_perm} permutations, seed {seed})."),
+    "rel.metodos.individuos_sup": "{n} supplementary individuals were placed by the transition formula.",
+    "rel.metodos.testes": ("Associations were assessed by the chi-squared statistic, with permutation p-values "
+                           "({n_perm} permutations, seed {seed}), and by Cramér's V."),
+    "rel.metodos.robustez": ("The robustness of the plane and of the clusters was assessed by removing each "
+                             "active variable in turn (RV coefficient and share of individuals in the same "
+                             "cluster)."),
+    "rel.metodos.reproducao": ("The project file (.acm.json) keeps every parameter and the SHA-256 of the data "
+                               "(start: {sha}), which allows the analysis to be redone."),
+    "rel.eixo.opoe": ("Axis {n} ({pct}% of inertia): opposes {neg}, on the negative side, to {pos}, on the "
+                      "positive side."),
+    "rel.eixo.um_lado.neg": "Axis {n} ({pct}% of inertia): defined mainly by {cats}, on the negative side.",
+    "rel.eixo.um_lado.pos": "Axis {n} ({pct}% of inertia): defined mainly by {cats}, on the positive side.",
+    "rel.eixo.nenhuma": "Axis {n} ({pct}% of inertia): no category with above-average contribution.",
+    "rel.eixo.variaveis": "The variables contributing most are {lista}.",
+    "rel.classe.cat": "{cat} ({pct}% in the cluster, against {geral}% overall)",
+    "rel.classe": "{nome} ({n} individuals, {pct}%): over-representation of {cats}.",
+    "rel.classe.nenhuma": "{nome} ({n} individuals, {pct}%): no category with a test value of 2 or more.",
+    "rel.citar": "ModernMCA (version {versao}). Computer software. {ano}. Available at: {url}.",
+    "rel.sec.metodos": "Methods",
+    "rel.sec.leitura": "Assisted reading",
+    "rel.sec.figuras": "Figures",
+    "rel.sec.tabelas": "Tables",
+    "rel.sec.citar": "How to cite the software",
+    "rel.rascunho": ("Draft generated from the results: review and complete it with knowledge of the field before "
+                     "using it."),
+    "rel.titulo": "Multiple Correspondence Analysis report",
+    "rel.gerado": "Generated on {data} by ModernMCA {versao}.",
+    "rel.tab.autovalores": "Eigenvalues and inertia rates",
+    "rel.tab.acima": "Categories with above-average contribution (100/K = {media}%) on an axis of the plane",
+    "rel.tab.variaveis": "Contribution of the variables and correlation ratio",
+    "rel.tab.suplementares": "Supplementary categories",
+    "rel.tab.classes": "Categories over-represented in the clusters (test value ≥ 2)",
+    "ui.menu.relatorio": "Report",
+    "ui.acao.texto_metodos": "Methods text and assisted reading…",
+    "ui.acao.exportar_relatorio": "Export report (HTML)…",
+    "ui.relatorio.titulo": "Methods text and assisted reading",
+    "ui.relatorio.copiar": "Copy",
+    "ui.relatorio.salvar_md": "Save as Markdown…",
+    "ui.relatorio.copiado": "Text copied: paste it into your text editor.",
+    "ui.filtro_relatorio": "HTML (*.html)",
+    "ui.filtro_md": "Markdown (*.md)",
+    "ui.situacao.relatorio": "Report written to {arquivo}.",
 }

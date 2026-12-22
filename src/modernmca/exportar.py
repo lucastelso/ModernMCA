@@ -1,5 +1,6 @@
 """Exportar tudo: figuras (PNG 300 dpi, SVG, PDF), tabelas (CSV e um XLSX com uma aba por tabela), mapa
-interativo (HTML) e o projeto (.acm.json)."""
+interativo (HTML), relatório (HTML com métodos, leitura assistida, figuras e tabelas formatadas), o texto de métodos
+em Markdown e o projeto (.acm.json)."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -61,21 +62,31 @@ def exportar_tudo(analise, pasta, formatos=("png", "svg", "pdf"), html: bool = T
     (pasta / "tabelas").mkdir(parents=True, exist_ok=True)
     arquivos: list[Path] = []
     especs = analise.especificacoes_figuras()
+    imagens = {}
     for i, espec in enumerate(especs):
         if progresso:
             progresso("figuras", i, len(especs))
         fig = analise.figura(espec).fig
-        arquivos += salvar_figura(fig, pasta / "figuras", espec["id"], formatos)
+        salvos = salvar_figura(fig, pasta / "figuras", espec["id"], formatos)
+        arquivos += salvos
+        imagens.update({espec["id"]: f"figuras/{c.name}" for c in salvos if c.suffix in (".png", ".svg")})
     tabs = analise.tabelas()
     for nome, tab in tabs.items():
         caminho = pasta / "tabelas" / f"{nome}.csv"
         tab.to_csv(caminho)
         arquivos.append(caminho)
     arquivos.append(gravar_xlsx(tabs, pasta / "tabelas.xlsx"))
+    from . import relatorio
+
+    caminho_md = pasta / "metodos.md"
+    caminho_md.write_text(relatorio.texto_markdown(analise), encoding="utf-8")
+    arquivos.append(caminho_md)
     if html:
         from .viz.interativo import salvar_html
 
         arquivos.append(salvar_html(analise.mapa_interativo(), pasta / "mapa_interativo.html"))
+        arquivos.append(relatorio.relatorio_html(analise, pasta / "relatorio.html",
+                                                 imagens=imagens if imagens else None))
     arquivos.append(analise.projeto.__class__(analise.projeto.dados, analise.projeto.caminho)
                     .salvar(pasta / "projeto.acm.json"))
     if progresso:

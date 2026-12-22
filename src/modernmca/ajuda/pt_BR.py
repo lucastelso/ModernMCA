@@ -500,4 +500,15 @@ AJUDA = {
         ("Lebart, L. Which bootstrap for principal axes methods? In: Selected Contributions in Data Analysis and "
          "Classification. Springer, 2007."),
     ),
+    "relatorio": _e(
+        "Relatório e leitura assistida",
+        ("Monta um texto de métodos a partir do projeto (dados, tipo de ACM, taxas de inércia, critério de "
+         "interpretação, CAH, suplementares, testes e reprodutibilidade) e um rascunho da leitura dos eixos (as "
+         "categorias de contribuição acima da média de cada lado) e das classes (as categorias "
+         "sobrerrepresentadas)."),
+        ("O texto de métodos pode ir para o trabalho quase como está; a leitura assistida é um ponto de partida: "
+         "nomear os eixos e as classes pede o conhecimento do campo."),
+        "Confira os números citados com as tabelas antes de usar o texto.",
+        "",
+    ),
 }
