@@ -607,7 +607,6 @@ name = "modernmca"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
-    { name = "adjusttext" },
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "odfpy" },
@@ -625,6 +624,7 @@ sklearn = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "adjusttext" },
     { name = "prince" },
     { name = "pytest" },
     { name = "pytest-qt" },
@@ -636,7 +636,6 @@ empacotamento = [
 
 [package.metadata]
 requires-dist = [
-    { name = "adjusttext", specifier = ">=1.4.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "odfpy", specifier = ">=1.4" },
@@ -651,6 +650,7 @@ provides-extras = ["sklearn"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "adjusttext", specifier = "==1.4.0" },
     { name = "prince", specifier = ">=0.13" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-qt", specifier = ">=4.5.0" },

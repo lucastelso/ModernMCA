@@ -96,8 +96,8 @@ def _pixels(fig):
 def test_layout_dos_rotulos_em_cache_da_a_mesma_figura(m, monkeypatch):
     mod_rotulos.limpar_cache()
     chamadas = []
-    original = mod_rotulos.carregar_adjusttext()
-    monkeypatch.setattr(mod_rotulos, "adjust_text", lambda *a, **k: chamadas.append(1) or original(*a, **k))
+    original = mod_rotulos.ajustar_textos
+    monkeypatch.setattr(mod_rotulos, "ajustar_textos", lambda *a, **k: chamadas.append(1) or original(*a, **k))
     calculada = nuvem_categorias(m, ajustar=True)
     guardada = nuvem_categorias(m, ajustar=True)
     assert len(chamadas) == 1

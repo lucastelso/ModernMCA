@@ -315,3 +315,27 @@ def test_projeto_de_ouro_gera_as_figuras(analise_ouro):
                               ajustar=False)
     assert len(fig.rotulos) == 15 + 8  # as 15 categorias acima da média e os 8 clusters
     assert all(h.get_alpha() in (None, 1) for h in fig.ax.get_legend().legend_handles)
+
+
+def test_figuras_de_ouro_com_o_motor_identicas_ao_adjusttext(analise_ouro, monkeypatch):
+    """As figuras do projeto de ouro saem com os rótulos nas mesmas posições, bit a bit, do adjustText 1.4.0."""
+    adjust_text = pytest.importorskip("adjustText").adjust_text
+    from modernmca.viz import rotulos as mod_rotulos
+
+    def original(textos, x, y, ax, arrowprops=None, **params):
+        return list(adjust_text(textos, x=x, y=y, ax=ax, arrowprops=arrowprops, **params)[1] or [])
+
+    especs = [e for e in analise_ouro.especificacoes_figuras() if e["tipo"] in ("categorias", "individuos")]
+    novas = {}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        mod_rotulos.limpar_cache()
+        for e in especs:
+            f = analise_ouro.figura(e)
+            novas[e["id"]] = ({k: r.texto.get_position() for k, r in f.rotulos.items()}, len(f.ax.patches))
+        monkeypatch.setattr(mod_rotulos, "ajustar_textos", original)
+        mod_rotulos.limpar_cache()
+        for e in especs:
+            f = analise_ouro.figura(e)
+            assert novas[e["id"]] == ({k: r.texto.get_position() for k, r in f.rotulos.items()}, len(f.ax.patches))
+    mod_rotulos.limpar_cache()

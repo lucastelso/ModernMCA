@@ -321,9 +321,10 @@ AJUDA = {
                 "system.", "", "", ""),
     "idioma_figuras": _e("Figure language", "Language of axis and legend text and decimal separator; may differ "
                          "from the interface language.", "", "", ""),
-    "ajustar_rotulos": _e("Adjust labels", "Repositions labels to avoid overlaps (adjustText).",
-                          "Labels dragged by hand stay where they were put.", "With many points it takes a few "
-                          "seconds.", ""),
+    "ajustar_rotulos": _e("Adjust labels", "Repositions labels to avoid overlaps (adjustText algorithm).",
+                          "Labels dragged by hand stay where they were put. The figure appears at once and the labels "
+                          "settle when the adjustment finishes; the result is kept for next time.",
+                          "With many labels the adjustment takes a few seconds.", ""),
     "formato": _e("Table format", "Table of variables (categories as values) or complete disjunctive table (0/1, "
                   "one column per category).", "The format is detected automatically.", "", ""),
     "coluna_id": _e("Identifier column", "Column with each individual's name.", "", "", ""),

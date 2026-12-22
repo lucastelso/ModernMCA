@@ -356,8 +356,10 @@ AJUDA = {
                 "sistema.", "", "", ""),
     "idioma_figuras": _e("Idioma das figuras", "Idioma do texto dos eixos e da legenda e separador decimal; pode "
                          "diferir do idioma da interface.", "", "", ""),
-    "ajustar_rotulos": _e("Ajustar rótulos", "Reposiciona os rótulos para evitar sobreposição (adjustText).",
-                          "Rótulos arrastados à mão ficam onde foram postos.", "Com muitos pontos, leva alguns segundos.",
+    "ajustar_rotulos": _e("Ajustar rótulos", "Reposiciona os rótulos para evitar sobreposição (algoritmo do adjustText).",
+                          "Rótulos arrastados à mão ficam onde foram postos. A figura aparece logo e os rótulos se "
+                          "acomodam quando o ajuste termina; o resultado fica guardado para as próximas vezes.",
+                          "Com muitos rótulos, o ajuste leva alguns segundos.",
                           ""),
     "formato": _e("Formato da tabela", "Tabela de variáveis (categorias como valores) ou tabela disjuntiva completa "
                   "(0/1, uma coluna por categoria).", "O formato é detectado automaticamente.", "", ""),
