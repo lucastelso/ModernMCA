@@ -120,6 +120,8 @@ def texto_metodos(analise, idioma: str | None = None) -> list[str]:
         consol = tr_em(idioma, "rel.cah.consolidacao") if c.get("consolidar", True) else ""
         t.append(tr_em(idioma, "rel.metodos.cah", e=a.cah.n_eixos, consol=consol, k=k, porque=porque,
                        pct=_num(a.cah.pct_inercia_entre, 1, idioma)))
+        if a.cah.mista:
+            t.append(tr_em(idioma, "rel.metodos.cah_mista", g=len(a.cah.tamanhos_grupos)))
     sup = a.variaveis_por_papel("suplementar")
     if sup:
         nomes = [(cfg["variaveis"].get(v) or {}).get("nome") or v for v in sup]

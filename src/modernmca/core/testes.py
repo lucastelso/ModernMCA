@@ -275,7 +275,7 @@ def classe_x_variaveis(classes: pd.Series, dados: pd.DataFrame, n_perm: int = 10
 def teste_circularidade(X: pd.DataFrame, variavel: str, n_classes: int, n_eixos: int | None = None,
                         consolidar: bool = True, parametros_acm: dict | None = None, n_perm: int = 20_000,
                         seed: int = 42, classes_com: pd.Series | None = None,
-                        avisos: list | None = None) -> pd.DataFrame:
+                        avisos: list | None = None, metodo_cah: str = "ward") -> pd.DataFrame:
     """Associação entre a classe e uma variável ativa, com a variável dentro ('com') e fora ('sem') do modelo.
 
     Se a associação só existe quando a variável ajuda a construir o espaço, ela é em parte circular: as classes
@@ -285,9 +285,10 @@ def teste_circularidade(X: pd.DataFrame, variavel: str, n_classes: int, n_eixos:
 
     parametros_acm = parametros_acm or {}
     if classes_com is None:
-        classes_com = ModernMCA(**parametros_acm).fit(X).hierarchical_clustering(n_classes, n_eixos, consolidar)
+        classes_com = ModernMCA(**parametros_acm).fit(X).hierarchical_clustering(n_classes, n_eixos, consolidar,
+                                                                                 metodo=metodo_cah)
     sem = ModernMCA(**parametros_acm).fit(X.drop(columns=[variavel]))
-    classes_sem = sem.hierarchical_clustering(n_classes, n_eixos, consolidar)
+    classes_sem = sem.hierarchical_clustering(n_classes, n_eixos, consolidar, metodo=metodo_cah)
     linhas = {}
     for nome, c in (("com", classes_com), ("sem", classes_sem)):
         r = associacao(c, X[variavel].reindex(c.index), n_perm=n_perm, seed=seed, avisos=avisos)

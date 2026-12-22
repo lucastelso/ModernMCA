@@ -704,4 +704,11 @@ TEXTOS: dict[str, str] = {
     "ui.filtro_relatorio": "HTML (*.html)",
     "ui.filtro_md": "Markdown (*.md)",
     "ui.situacao.relatorio": "Relatório gravado em {arquivo}.",
+    "rel.metodos.cah_mista": ("Pelo número de indivíduos, a classificação foi mista: o k-means reuniu os "
+                              "indivíduos em {g} grupos e a árvore de Ward foi construída sobre os centros desses "
+                              "grupos, ponderados pelo efetivo."),
+    "ui.classif.metodo": "Método",
+    "ui.metodo_cah.auto": "Automático (Ward; mista acima de 8 000 indivíduos)",
+    "ui.metodo_cah.ward": "Ward com todos os indivíduos",
+    "ui.metodo_cah.mista": "Mista (k-means + Ward), para muitos indivíduos",
 }

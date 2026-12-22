@@ -184,8 +184,9 @@ class Analise:
             raise ErroACM("erro.eixo_inexistente", eixo=max(plano) + 1, n=self.modelo.n_dims_)
 
         if c.get("ativa", True):
+            metodo = self.metodo_cah()
             sig_cah = self._assinatura({"acm": sig_acm, "n_eixos": c.get("n_eixos"), "k": c.get("k"),
-                                        "consolidar": c.get("consolidar", True)})
+                                        "consolidar": c.get("consolidar", True), "metodo": metodo})
             if self._reaproveitar("cah", sig_cah):
                 self.classes_brutas, self.cah = ant.classes_brutas, ant.cah
                 self.modelo.cah_, self.modelo.linkage_ = ant.cah, ant.cah.linkage
@@ -194,11 +195,14 @@ class Analise:
                 with self._registrar("cah"):
                     n_eixos = c.get("n_eixos")
                     k = c.get("k")
+                    opcoes = dict(metodo=metodo, seed=int(self.cfg["testes"].get("seed", 42)))
+                    arvore = None
                     if not k:
-                        self.modelo.hierarchical_clustering(2, n_eixos, False)
+                        self.modelo.hierarchical_clustering(2, n_eixos, False, **opcoes)
                         k = self.modelo.cah_.k_sugerido
-                    self.classes_brutas = self.modelo.hierarchical_clustering(int(k), n_eixos,
-                                                                              c.get("consolidar", True))
+                        arvore = self.modelo.cah_.linkage if metodo == "ward" else None  # a mesma árvore
+                    self.classes_brutas = self.modelo.hierarchical_clustering(
+                        int(k), n_eixos, c.get("consolidar", True), linkage=arvore, **opcoes)
                     self.cah = self.modelo.cah_
             renum = {str(k_): int(v) for k_, v in (c.get("renumerar") or {}).items()}
             self.classes = self.classes_brutas.map(lambda x: renum.get(str(x), int(x))).rename("classe")
@@ -256,6 +260,15 @@ class Analise:
             self._herdar_testes(ant, plano)
 
     LIMIAR_RARA = 5.0
+    #: acima deste número de indivíduos, o método 'auto' da CAH usa a CAH mista (a de Ward guarda N² distâncias)
+    LIMIAR_MISTA = 8000
+
+    def metodo_cah(self) -> str:
+        """'ward' ou 'mista', pelo método escolhido no projeto ('auto': mista acima de LIMIAR_MISTA indivíduos)."""
+        metodo = self.cfg["classificacao"].get("metodo", "auto")
+        if metodo == "auto":
+            return "mista" if self.modelo is not None and self.modelo.n_individuals_ > self.LIMIAR_MISTA else "ward"
+        return "mista" if metodo == "mista" else "ward"
 
     def categorias_raras(self) -> list[str]:
         """Categorias ativas (não passivas) com menos de 5% dos indivíduos."""
@@ -301,7 +314,8 @@ class Analise:
                 r = testes.teste_circularidade(
                     V.loc[self.modelo.row_index_, ativas], var, n_classes=self.cah.n_classes,
                     n_eixos=c.get("n_eixos"), consolidar=c.get("consolidar", True),
-                    parametros_acm=self.parametros_acm(), n_perm=n_perm, seed=seed, classes_com=self.classes_brutas)
+                    parametros_acm=self.parametros_acm(), n_perm=n_perm, seed=seed, classes_com=self.classes_brutas,
+                    metodo_cah=self.metodo_cah())
                 circ.append(r.assign(variavel=var).set_index("variavel", append=True))
             self.circularidade = pd.concat(circ) if circ else None
         numericas = self.variaveis_por_papel("numerica")
@@ -321,7 +335,8 @@ class Analise:
             self.robustez = robustez.retirar_cada_variavel(
                 V.loc[self.modelo.row_index_, ativas], self.parametros_acm(), classes_ref=self.classes,
                 n_classes=self.cah.n_classes if self.cah else None, n_eixos=c.get("n_eixos"),
-                consolidar=c.get("consolidar", True), referencia=self.modelo, progresso=passo("robustez"))
+                consolidar=c.get("consolidar", True), referencia=self.modelo, progresso=passo("robustez"),
+                metodo_cah=self.metodo_cah())
 
     # ------------------------------------------------------------------ classes
     def nome_classe(self, c) -> str:
@@ -630,10 +645,14 @@ class Analise:
                 figsize=figsize or (13, 11), deslocamentos=desloc, ajustar=ajustar, titulo=espec.get("titulo"),
                 **comum)
         if tipo == "dendrograma":
-            textos = self.textos_individuos()
             folhas = espec.get("folhas", self.config_individuos().get("folhas", 60))
-            return viz_cah.dendrograma(self.cah, self.cah.n_classes, nomes=[textos[i] for i in self.cah.classes.index],
-                                       max_folhas=int(folhas or 0), **comum)
+            if self.cah.mista:  # as folhas são os grupos do k-means
+                nomes = [f"G{g + 1} ({n})" for g, n in enumerate(self.cah.tamanhos_grupos)]
+            else:
+                textos = self.textos_individuos()
+                nomes = [textos[i] for i in self.cah.classes.index]
+            return viz_cah.dendrograma(self.cah, self.cah.n_classes, nomes=nomes, max_folhas=int(folhas or 0),
+                                       **comum)
         if tipo == "saltos":
             return viz_cah.grafico_saltos(self.cah, **comum)
         if tipo == "autovalores":

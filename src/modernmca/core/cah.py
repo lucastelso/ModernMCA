@@ -35,6 +35,13 @@ class ResultadoCAH:
     inercia_entre: float
     iteracoes_consolidacao: int
     convergiu: bool
+    #: CAH mista: grupo do k-means de cada indivíduo (as folhas da árvore são os grupos) e o efetivo de cada grupo
+    grupos: np.ndarray | None = None
+    tamanhos_grupos: np.ndarray | None = None
+
+    @property
+    def mista(self) -> bool:
+        return self.grupos is not None
 
     @property
     def pct_inercia_entre(self) -> float:
@@ -86,11 +93,12 @@ def saltos_alturas(alturas_desc: np.ndarray, k_max: int = 6) -> pd.Series:
 
 
 def cah_ward(F, n_classes: int = 3, consolidar: bool = False, max_iter: int = 100, k_max: int = 6,
-             indice=None, avisos: list | None = None) -> ResultadoCAH:
+             indice=None, avisos: list | None = None, Z: np.ndarray | None = None) -> ResultadoCAH:
     """CAH de Ward sobre as linhas de `F` (coordenadas nos eixos escolhidos), cortada em `n_classes`.
 
     O algoritmo (linkage de Ward do scipy, `fcluster` com 'maxclust' e o laço de consolidação) é o mesmo do código
-    original, para reproduzir as partições já publicadas; `max_iter` só limita o laço.
+    original, para reproduzir as partições já publicadas; `max_iter` só limita o laço. `Z` (opcional) é a linkage já
+    calculada para os mesmos `F` (evita refazê-la quando só muda o corte).
     """
     from scipy.cluster.hierarchy import fcluster, linkage
     if indice is None and isinstance(F, (pd.DataFrame, pd.Series)):
@@ -106,7 +114,8 @@ def cah_ward(F, n_classes: int = 3, consolidar: bool = False, max_iter: int = 10
         raise ErroACM("erro.n_classes", k=n_classes, n=N)
     indice = pd.RangeIndex(N) if indice is None else pd.Index(indice)
 
-    Z = linkage(Fk, method="ward")
+    if Z is None:
+        Z = linkage(Fk, method="ward")
     rotulos = fcluster(Z, t=n_classes, criterion="maxclust")
     corte = rotulos.copy()
     iteracoes, convergiu = 0, True
@@ -134,6 +143,114 @@ def cah_ward(F, n_classes: int = 3, consolidar: bool = False, max_iter: int = 10
         linkage=Z, n_eixos=Fk.shape[1], alturas=alturas, ganhos_inercia=alturas ** 2 / (2 * N),
         saltos=saltos, k_sugerido=int(saltos.idxmax()) if len(saltos) else 1,
         inercia_total=total, inercia_entre=entre, iteracoes_consolidacao=iteracoes, convergiu=convergiu)
+
+
+def ward_ponderado(centros: np.ndarray, tamanhos: np.ndarray) -> np.ndarray:
+    """Linkage de Ward (formato do scipy) de grupos com centro e efetivo: a distância entre dois grupos é
+    √(2·n_a·n_b/(n_a+n_b))·‖c_a − c_b‖, a mesma do Ward do scipy (com efetivos 1, dá a mesma árvore). A 4ª coluna
+    conta as folhas (grupos) de cada fusão, como o scipy exige; os efetivos entram só nas distâncias."""
+    C = np.asarray(centros, dtype=float).copy()
+    n = np.asarray(tamanhos, dtype=float).copy()
+    m = len(C)
+    if m < 2:
+        return np.empty((0, 4))
+    ids = np.arange(m)
+    folhas = np.ones(m)
+    ativo = np.ones(m, dtype=bool)
+    D = (n[:, None] * n[None, :] / (n[:, None] + n[None, :])) * ((C[:, None, :] - C[None, :, :]) ** 2).sum(-1)
+    np.fill_diagonal(D, np.inf)
+    Z = np.empty((m - 1, 4))
+    proximo = m
+    for passo in range(m - 1):
+        i, j = divmod(int(np.argmin(D)), m)
+        if i > j:
+            i, j = j, i
+        delta = D[i, j]
+        Z[passo] = [min(ids[i], ids[j]), max(ids[i], ids[j]), np.sqrt(2 * delta), folhas[i] + folhas[j]]
+        C[i] = (n[i] * C[i] + n[j] * C[j]) / (n[i] + n[j])
+        n[i] += n[j]
+        folhas[i] += folhas[j]
+        ids[i] = proximo
+        proximo += 1
+        ativo[j] = False
+        D[j, :] = D[:, j] = np.inf
+        linha = (n[i] * n / (n[i] + n)) * ((C - C[i]) ** 2).sum(axis=1)
+        linha[~ativo] = np.inf
+        linha[i] = np.inf
+        D[i, :] = D[:, i] = linha
+    return Z
+
+
+def _kmeans_mais_mais(X: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarray:
+    """Centros iniciais do k-means++ (Arthur; Vassilvitskii, 2007), com a menor distância de cada ponto atualizada a
+    cada centro novo (custo proporcional a k·N)."""
+    N = len(X)
+    centros = [X[int(rng.integers(N))]]
+    d2 = ((X - centros[0]) ** 2).sum(axis=1)
+    for _ in range(1, k):
+        soma = d2.sum()
+        i = int(rng.integers(N)) if soma <= 0 else int(rng.choice(N, p=d2 / soma))
+        centros.append(X[i])
+        d2 = np.minimum(d2, ((X - X[i]) ** 2).sum(axis=1))
+    return np.vstack(centros)
+
+
+def cah_mista(F, n_classes: int = 3, consolidar: bool = False, max_iter: int = 100, k_max: int = 6, indice=None,
+              avisos: list | None = None, n_grupos: int = 300, seed: int = 42) -> ResultadoCAH:
+    """CAH mista, para muitos indivíduos: k-means em `n_grupos` grupos (`default_rng(seed)`), Ward ponderado sobre os
+    centros dos grupos (as folhas da árvore) e o corte em `n_classes`. A memória cresce com o número de grupos, não
+    com o de indivíduos. A consolidação (opcional) realoca cada indivíduo ao centro de classe mais próximo."""
+    from scipy.cluster.hierarchy import fcluster
+    from scipy.cluster.vq import kmeans2
+
+    if indice is None and isinstance(F, (pd.DataFrame, pd.Series)):
+        indice = F.index
+    Fk = np.asarray(F, dtype=float)
+    if Fk.ndim == 1:
+        Fk = Fk[:, None]
+    N = Fk.shape[0]
+    if N < 2:
+        raise ErroACM("erro.poucos_individuos", n=N)
+    n_classes = int(n_classes)
+    if not 1 <= n_classes <= N:
+        raise ErroACM("erro.n_classes", k=n_classes, n=N)
+    indice = pd.RangeIndex(N) if indice is None else pd.Index(indice)
+    rng = np.random.default_rng(seed)
+    iniciais = _kmeans_mais_mais(Fk, min(int(n_grupos), N), rng)
+    _, rotulos_km = kmeans2(Fk, iniciais, minit="matrix", seed=rng)
+    usados, grupos = np.unique(rotulos_km, return_inverse=True)
+    tamanhos = np.bincount(grupos)
+    centros = np.vstack([Fk[grupos == g].mean(axis=0) for g in range(len(usados))])
+    Z = ward_ponderado(centros, tamanhos)
+    k_efetivo = min(n_classes, len(usados))
+    rotulos = fcluster(Z, t=k_efetivo, criterion="maxclust")[grupos] if len(usados) > 1 else np.ones(N, int)
+    corte = rotulos.copy()
+    iteracoes, convergiu = 0, True
+    if consolidar:
+        convergiu = False
+        while iteracoes < max_iter:
+            classes_ord = np.unique(rotulos)
+            C = np.vstack([Fk[rotulos == g].mean(axis=0) for g in classes_ord])
+            novos = classes_ord[np.argmin(((Fk[:, None, :] - C[None, :, :]) ** 2).sum(-1), axis=1)]
+            iteracoes += 1
+            if (novos == rotulos).all():
+                convergiu = True
+                break
+            rotulos = novos
+        if not convergiu:
+            avisar("aviso.consolidacao_sem_convergir", avisos, max_iter=max_iter)
+    if len(np.unique(rotulos)) < len(np.unique(corte)):
+        avisar("aviso.classe_esvaziada", avisos, antes=len(np.unique(corte)), depois=len(np.unique(rotulos)))
+    alturas = Z[::-1, 2].copy()
+    total, entre = inercia_entre_classes(Fk, rotulos)
+    saltos = saltos_alturas(alturas, k_max)
+    return ResultadoCAH(
+        classes=pd.Series(rotulos, index=indice, name="classe"),
+        classes_corte=pd.Series(corte, index=indice, name="classe"),
+        linkage=Z, n_eixos=Fk.shape[1], alturas=alturas, ganhos_inercia=alturas ** 2 / (2 * N),
+        saltos=saltos, k_sugerido=int(saltos.idxmax()) if len(saltos) else 1,
+        inercia_total=total, inercia_entre=entre, iteracoes_consolidacao=iteracoes, convergiu=convergiu,
+        grupos=grupos, tamanhos_grupos=tamanhos)
 
 
 COLUNAS_CARACTERIZACAO = ["classe", "tipo", "variavel", "categoria", "rotulo", "n_classe", "n_na_classe",

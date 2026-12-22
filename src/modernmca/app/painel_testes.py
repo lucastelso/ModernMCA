@@ -251,7 +251,8 @@ class PainelTestes(QWidget):
         def tarefa(p):
             return testes.teste_circularidade(X, var, n_classes=a.cah.n_classes, n_eixos=c.get("n_eixos"),
                                               consolidar=c.get("consolidar", True), parametros_acm=a.parametros_acm(),
-                                              n_perm=n_perm, seed=seed, classes_com=a.classes_brutas)
+                                              n_perm=n_perm, seed=seed, classes_com=a.classes_brutas,
+                                              metodo_cah=a.metodo_cah())
 
         def concluir(tab):
             tab = tab.assign(variavel=var).set_index("variavel", append=True)
@@ -298,7 +299,7 @@ class PainelTestes(QWidget):
             return robustez.retirar_cada_variavel(
                 X, a.parametros_acm(), classes_ref=a.classes, n_classes=a.cah.n_classes if a.cah else None,
                 n_eixos=c.get("n_eixos"), consolidar=c.get("consolidar", True), referencia=a.modelo,
-                progresso=lambda i, n: p("robustez", i, n))
+                progresso=lambda i, n: p("robustez", i, n), metodo_cah=a.metodo_cah())
 
         def concluir(tab):
             a.robustez = tab

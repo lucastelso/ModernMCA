@@ -704,4 +704,11 @@ TEXTOS: dict[str, str] = {
     "ui.filtro_relatorio": "HTML (*.html)",
     "ui.filtro_md": "Markdown (*.md)",
     "ui.situacao.relatorio": "Report written to {arquivo}.",
+    "rel.metodos.cah_mista": ("Given the number of individuals, clustering was mixed: k-means gathered the "
+                              "individuals into {g} groups and Ward's tree was built on the centres of these "
+                              "groups, weighted by their counts."),
+    "ui.classif.metodo": "Method",
+    "ui.metodo_cah.auto": "Automatic (Ward; mixed above 8,000 individuals)",
+    "ui.metodo_cah.ward": "Ward with every individual",
+    "ui.metodo_cah.mista": "Mixed (k-means + Ward), for many individuals",
 }

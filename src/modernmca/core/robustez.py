@@ -53,12 +53,13 @@ def pareamento_classes(referencia: pd.Series, outra: pd.Series) -> dict:
 
 
 def comparar_modelos(referencia, classes_ref: pd.Series | None, outro, n_classes: int | None = None,
-                     n_eixos: int | None = None, consolidar: bool = True) -> dict:
+                     n_eixos: int | None = None, consolidar: bool = True, metodo_cah: str = "ward") -> dict:
     """RV e Procrustes do plano 1×2 e, se houver classes de referência, a % de indivíduos na mesma classe."""
     res = similaridade_plano(referencia.row_coordinates(2), outro.row_coordinates(2))
     if classes_ref is not None:
         k = n_classes or int(classes_ref.nunique())
-        classes = outro.hierarchical_clustering(n_classes=k, n_eixos=n_eixos, consolidar=consolidar)
+        classes = outro.hierarchical_clustering(n_classes=k, n_eixos=n_eixos, consolidar=consolidar,
+                                                metodo=metodo_cah)
         par = pareamento_classes(classes_ref, classes)
         res.update(pct_mesma_classe=par["pct_mesma_classe"], mudam=par["mudam"])
     return res
@@ -66,7 +67,7 @@ def comparar_modelos(referencia, classes_ref: pd.Series | None, outro, n_classes
 
 def retirar_cada_variavel(X: pd.DataFrame, parametros_acm: dict | None = None, classes_ref: pd.Series | None = None,
                           n_classes: int | None = None, n_eixos: int | None = None, consolidar: bool = True,
-                          referencia=None, progresso=None) -> pd.DataFrame:
+                          referencia=None, progresso=None, metodo_cah: str = "ward") -> pd.DataFrame:
     """Refaz a ACM (e a CAH, se houver `classes_ref`) sem cada variável ativa, uma de cada vez.
 
     Uma linha por variável retirada: RV e Procrustes do plano 1×2 em relação ao modelo completo, % de indivíduos que
@@ -79,7 +80,7 @@ def retirar_cada_variavel(X: pd.DataFrame, parametros_acm: dict | None = None, c
     linhas = {}
     for i, var in enumerate(X.columns):
         outro = ModernMCA(**parametros_acm).fit(X.drop(columns=[var]))
-        res = comparar_modelos(referencia, classes_ref, outro, n_classes, n_eixos, consolidar)
+        res = comparar_modelos(referencia, classes_ref, outro, n_classes, n_eixos, consolidar, metodo_cah)
         if "mudam" in res:
             res["mudam"] = "; ".join(f"{ind}: {de} → {para}" for ind, de, para in res["mudam"])
         linhas[var] = res

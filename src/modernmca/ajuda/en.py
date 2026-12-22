@@ -476,4 +476,14 @@ AJUDA = {
         "Check the cited numbers against the tables before using the text.",
         "",
     ),
+    "metodo_cah": _e(
+        "Clustering method",
+        ("Ward with every individual: the tree is built individual by individual (it keeps the distances between "
+         "all pairs, which weighs with many individuals). Mixed: k-means first gathers the individuals into 300 "
+         "groups and Ward's tree is built on the groups; memory then depends on the number of groups."),
+        ("Up to a few thousand individuals, use Ward with everyone (automatic does so up to 8,000). Mixed gives "
+         "very similar clusters in a fraction of the time and memory; the dendrogram shows the groups as leaves."),
+        "Mixed depends on the k-means seed (the project's), so the result is reproducible.",
+        "Lebart, L.; Morineau, A.; Piron, M. Statistique exploratoire multidimensionnelle. Dunod, 1995.",
+    ),
 }

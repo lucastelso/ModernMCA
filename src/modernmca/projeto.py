@@ -34,7 +34,7 @@ def padrao() -> dict:
         "analise": {"correcao": "greenacre", "n_eixos": 5, "plano": [0, 1], "orientacao": {}, "inverter": [],
                     "criterio_rotulos": "contrib_eixos", "valor_criterio": None, "abaixo_criterio": "esmaecer"},
         "classificacao": {"ativa": True, "n_eixos": None, "consolidar": True, "k": None, "renumerar": {},
-                          "nomes": {}, "contornos": True},
+                          "nomes": {}, "contornos": True, "metodo": "auto"},
         # ponderados: {"caminho", "sha256", "rotulos": {coluna: rótulo}, "prefixo_rotulo", "legenda"}
         # individuos: {"caminho", "sha256"}
         "suplementares": {"ponderados": None, "individuos": None, "n_perm": 10_000, "seed": 42},

@@ -448,21 +448,28 @@ class ModernMCA(BaseEstimator, TransformerMixin):
 
     # ------------------------------------------------- classificação e comparação
     def hierarchical_clustering(self, n_classes: int = 3, n_eixos: Optional[int] = None, consolidar: bool = False,
-                                max_iter: int = 100) -> pd.Series:
+                                max_iter: int = 100, metodo: str = "ward", linkage=None, n_grupos: int = 300,
+                                seed: int = 42) -> pd.Series:
         """Classificação ascendente hierárquica (Ward) sobre as coordenadas dos indivíduos.
 
         Por padrão usa os eixos com autovalor acima do limiar (1/Q; na ACM específica, a média dos autovalores).
         `consolidar`: depois do corte, cada indivíduo passa à classe de centro mais próximo, até que nenhum mude
         (no máximo `max_iter` passos). O resultado completo (alturas, ganhos de inércia, saltos) fica em `cah_`.
+        `metodo`: 'ward' (todos os indivíduos; `linkage` reaproveita uma árvore já calculada) ou 'mista' (k-means em
+        `n_grupos` grupos e Ward sobre os grupos, para muitos indivíduos; ver `cah.cah_mista`).
         """
-        from .cah import cah_ward
+        from .cah import cah_mista, cah_ward
 
         self._check()
         if n_eixos is None:
             n_eixos = self.n_eixos_interpretaveis()
         Fk = self.F_[:, : max(1, n_eixos)]
-        self.cah_ = cah_ward(Fk, n_classes=n_classes, consolidar=consolidar, max_iter=max_iter,
-                             indice=self._indice_linhas(), avisos=self.avisos_)
+        if metodo == "mista":
+            self.cah_ = cah_mista(Fk, n_classes=n_classes, consolidar=consolidar, max_iter=max_iter,
+                                  indice=self._indice_linhas(), avisos=self.avisos_, n_grupos=n_grupos, seed=seed)
+        else:
+            self.cah_ = cah_ward(Fk, n_classes=n_classes, consolidar=consolidar, max_iter=max_iter,
+                                 indice=self._indice_linhas(), avisos=self.avisos_, Z=linkage)
         self.linkage_ = self.cah_.linkage
         return self.cah_.classes
 

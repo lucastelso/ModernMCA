@@ -544,6 +544,7 @@ class PainelClassificacao(Painel):
         lay = QVBoxLayout(self)
         form = _formulario()
         self.ativa = QCheckBox()
+        self.metodo = _combo([(m, tr(f"ui.metodo_cah.{m}")) for m in ("auto", "ward", "mista")])
         self.n_eixos = QSpinBox()
         self.n_eixos.setRange(0, 50)
         self.n_eixos.setSpecialValueText(tr("ui.classif.auto_eixos"))
@@ -555,6 +556,7 @@ class PainelClassificacao(Painel):
         self.sugerido.setWordWrap(True)
         self.contornos = QCheckBox()
         form.addRow(tr("ui.classif.ativa"), com_ajuda(self.ativa, "cah"))
+        form.addRow(tr("ui.classif.metodo"), com_ajuda(self.metodo, "metodo_cah"))
         form.addRow(tr("ui.classif.n_eixos"), com_ajuda(self.n_eixos, "n_eixos_cah"))
         form.addRow(tr("ui.classif.consolidar"), com_ajuda(self.consolidar, "consolidar"))
         form.addRow(tr("ui.classif.k"), com_ajuda(self.k, "k"))
@@ -603,6 +605,7 @@ class PainelClassificacao(Painel):
             ch.toggled.connect(self._ler)
         for sp in (self.n_eixos, self.k):
             sp.valueChanged.connect(self._ler)
+        self.metodo.currentIndexChanged.connect(self._ler)
         for c in (self.modo_rotulos, self.medida, self.coluna_rotulo, self.folhas):
             c.currentIndexChanged.connect(self._ler_individuos)
         for sp in (self.n_rotulos, self.tamanho_rotulo):
@@ -613,6 +616,7 @@ class PainelClassificacao(Painel):
         self._bloq = True
         c = self.cfg["classificacao"]
         self.ativa.setChecked(bool(c.get("ativa", True)))
+        self.metodo.setCurrentIndex(max(self.metodo.findData(c.get("metodo", "auto")), 0))
         self.n_eixos.setValue(int(c.get("n_eixos") or 0))
         self.consolidar.setChecked(bool(c.get("consolidar", True)))
         self.k.setValue(int(c.get("k") or 0))
@@ -645,6 +649,7 @@ class PainelClassificacao(Painel):
             return
         c = self.cfg["classificacao"]
         c["ativa"] = self.ativa.isChecked()
+        c["metodo"] = self.metodo.currentData()
         c["n_eixos"] = self.n_eixos.value() or None
         c["consolidar"] = self.consolidar.isChecked()
         c["k"] = self.k.value() or None

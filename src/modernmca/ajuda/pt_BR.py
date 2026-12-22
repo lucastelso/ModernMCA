@@ -511,4 +511,15 @@ AJUDA = {
         "Confira os números citados com as tabelas antes de usar o texto.",
         "",
     ),
+    "metodo_cah": _e(
+        "Método da classificação",
+        ("Ward com todos os indivíduos: a árvore é construída indivíduo a indivíduo (guarda as distâncias entre "
+         "todos os pares, o que pesa com muitos indivíduos). Mista: o k-means reúne primeiro os indivíduos em 300 "
+         "grupos e a árvore de Ward é construída sobre os grupos; a memória passa a depender do número de grupos."),
+        ("Até alguns milhares de indivíduos, use Ward com todos (o automático faz isso até 8 000). A mista dá "
+         "classes muito próximas com uma fração do tempo e da memória; o dendrograma mostra os grupos como "
+         "folhas."),
+        "A mista depende da semente do k-means (a do projeto), então o resultado é reproduzível.",
+        "Lebart, L.; Morineau, A.; Piron, M. Statistique exploratoire multidimensionnelle. Dunod, 1995.",
+    ),
 }
