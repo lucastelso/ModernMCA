@@ -256,18 +256,28 @@ def tabela_pandas(df: pd.DataFrame | None = None) -> QTableView:
 
 
 # ------------------------------------------------------------------------------------------- 2º plano
+class Cancelado(Exception):
+    """Levantada pelo callback de progresso quando o usuário cancela a tarefa."""
+
+
 class SinaisTarefa(QObject):
     concluida = Signal(object)
     falhou = Signal(str)
     progresso = Signal(str, int, int)
+    cancelada = Signal()
 
 
 class Ponte(QObject):
     """Recebe os sinais de uma `Tarefa` na thread da interface (o objeto vive nela, e a conexão fica enfileirada)."""
 
-    def __init__(self, concluir, falhar, progresso=None):
+    def __init__(self, concluir, falhar, progresso=None, cancelar=None):
         super().__init__()
-        self._concluir, self._falhar, self._progresso = concluir, falhar, progresso
+        self._concluir, self._falhar, self._progresso, self._cancelar = concluir, falhar, progresso, cancelar
+
+    @Slot()
+    def cancelada(self):
+        if self._cancelar is not None:
+            self._cancelar()
 
     @Slot(object)
     def concluida(self, resultado):
@@ -284,17 +294,31 @@ class Ponte(QObject):
 
 
 class Tarefa(QRunnable):
-    """Roda `funcao(progresso)` num QThreadPool e devolve o resultado pelo sinal `concluida`."""
+    """Roda `funcao(progresso)` num QThreadPool e devolve o resultado pelo sinal `concluida`.
+
+    `cancelar = True` interrompe a tarefa na próxima chamada do callback de progresso (ou antes de começar, se ela
+    ainda estiver na fila): o sinal `cancelada` é emitido no lugar de `concluida`."""
 
     def __init__(self, funcao):
         super().__init__()
         self.funcao = funcao
         self.sinais = SinaisTarefa()
+        self.cancelar = False
         self.setAutoDelete(True)
+
+    def _progresso(self, etapa, i, n):
+        if self.cancelar:
+            raise Cancelado
+        self.sinais.progresso.emit(etapa, int(i), int(n))
 
     def run(self):
         try:
-            resultado = self.funcao(lambda etapa, i, n: self.sinais.progresso.emit(etapa, int(i), int(n)))
+            if self.cancelar:
+                raise Cancelado
+            resultado = self.funcao(self._progresso)
+        except Cancelado:
+            self.sinais.cancelada.emit()
+            return
         except Exception as erro:  # noqa: BLE001 - qualquer falha vai para a interface
             mensagem = str(erro) if isinstance(erro, ValueError) else f"{erro!r}\n{traceback.format_exc()}"
             self.sinais.falhou.emit(mensagem)

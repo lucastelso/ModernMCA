@@ -161,7 +161,8 @@ class PainelTestes(QWidget):
         self.bt_num.setEnabled(bool(self.analise.variaveis_por_papel("numerica")))
 
     def _rodar(self, funcao, concluir):
-        self.janela.rodar(funcao, concluir, tr("ui.testes.rodando"))
+        """Os testes rodam na fila própria (sem matplotlib), para não segurar o desenho das figuras."""
+        self.janela.rodar(funcao, concluir, tr("ui.testes.rodando"), pool=self.janela.pool_testes)
 
     # ------------------------------------------------------------------ testes
     def testar_par(self):
@@ -192,27 +193,38 @@ class PainelTestes(QWidget):
         n_perm, seed = self._params()
         limiar = float(self.janela.projeto.dados["testes"].get("limiar_redundancia", 0.7))
 
+        a = self.analise
+        nomes = {v: e.get("nome") for v, e in self.janela.projeto.dados["variaveis"].items() if e.get("nome")}
+
         def tarefa(p):
             avisos: list = []
             tab = testes.matriz_associacoes(dados, pares, n_perm=n_perm, seed=seed, ativas=ativas, limiar=limiar,
                                             progresso=lambda i, n: p("pares", i, n), avisos=avisos)
-            from ..viz.associacoes import mapa_associacoes
-
-            nomes = {v: e.get("nome") for v, e in self.janela.projeto.dados["variaveis"].items() if e.get("nome")}
-            return tab, avisos, mapa_associacoes(tab, nomes, idioma=self.analise.idioma_figuras())
+            return tab, avisos
 
         def concluir(res):
-            tab, avisos, fig = res
-            self.analise.associacoes = tab
+            tab, avisos = res
+            a.associacoes = tab
+            if a is not self.analise:
+                return
             self.tab_pares.model().definir(tab.drop(columns="tabela"))
-            self.mapa.mostrar(fig)
-            self.mapa.moldura.show()
-            self.mapa.barra.show()
             self.abas.setCurrentWidget(self.tab_pares)
             self.janela.mostrar_avisos(avisos)
             self.resultados_mudaram.emit()
 
+            def mapa(_p):  # a figura vai para a fila das figuras (o matplotlib não é seguro entre threads)
+                from ..viz.associacoes import mapa_associacoes
+
+                return mapa_associacoes(tab, nomes, idioma=a.idioma_figuras())
+
+            self.janela.rodar(mapa, self._mostrar_mapa, tr("ui.situacao.desenhando"))
+
         self._rodar(tarefa, concluir)
+
+    def _mostrar_mapa(self, fig):
+        self.mapa.mostrar(fig)
+        self.mapa.moldura.show()
+        self.mapa.barra.show()
 
     def classe_x(self):
         a = self.analise

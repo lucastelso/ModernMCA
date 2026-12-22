@@ -371,3 +371,66 @@ def test_figura_aparece_antes_do_ajuste_dos_rotulos(janela, monkeypatch):
         janela.esperar()
     assert mostradas[:2] == [True, False]
     assert not canvas.ajustando.isVisibleTo(canvas)
+
+
+def test_salvar_figura_grava_a_300_dpi(janela, tmp_path):
+    from PIL import Image
+
+    janela.salvar_figura("nuvem_categorias", tmp_path / "figura.png")
+    janela.esperar()
+    janela.esperar()
+    with Image.open(tmp_path / "figura.png") as img:
+        assert round(img.info["dpi"][0]) == 300
+    janela.salvar_figura("nuvem_categorias", tmp_path / "figura.svg")
+    janela.esperar()
+    assert (tmp_path / "figura.svg").read_text(encoding="utf-8").lstrip().startswith("<?xml")
+
+
+def test_cancelar_tarefa_longa(janela):
+    import time
+
+    from modernmca.i18n import tr
+
+    def longa(p):
+        for i in range(500):
+            p("x", i, 500)
+            time.sleep(0.01)
+        return "fim"
+
+    concluidas = []
+    janela.rodar(longa, concluidas.append, pool=janela.pool_testes)
+    assert not janela.bt_cancelar.isHidden()
+    janela.cancelar_tarefas()
+    janela.esperar()
+    assert concluidas == []
+    assert janela.situacao.text() == tr("ui.situacao.cancelado")
+    assert janela.bt_cancelar.isHidden()
+
+
+def test_soltar_rotulo_nao_refaz_a_figura(janela):
+    canvas = janela.abas_figuras.widget(0)
+    fig = canvas.figura
+    chave = next(k for k in fig.rotulos if not k.startswith("sup:"))
+    canvas.arrastar(chave, 0.2, 0.1)
+    janela.esperar()
+    assert canvas.figura is fig and not canvas.desatualizada
+    assert fig.rotulos[chave].seta is not None and fig.rotulos[chave].seta.xyann == pytest.approx(
+        fig.rotulos[chave].texto.get_position())
+
+
+def test_arrasto_com_o_mouse_redesenha_so_o_rotulo(janela):
+    from matplotlib.backend_bases import MouseEvent, PickEvent
+
+    canvas = janela.abas_figuras.widget(0)
+    fig = canvas.figura
+    chave = next(k for k in fig.rotulos if not k.startswith("sup:"))
+    r = fig.rotulos[chave]
+    x, y = fig.ax.transData.transform(r.texto.get_position())
+    apertar = MouseEvent("button_press_event", canvas.canvas, x, y, button=1)
+    canvas._pegar(PickEvent("pick_event", canvas.canvas, apertar, r.texto))
+    assert r.texto.get_animated()
+    canvas._mover(MouseEvent("motion_notify_event", canvas.canvas, x + 30, y + 20, button=1))
+    canvas._soltar(MouseEvent("button_release_event", canvas.canvas, x + 30, y + 20, button=1))
+    assert not r.texto.get_animated()
+    dx, dy = janela.projeto.deslocamentos("nuvem_categorias")[chave]
+    assert abs(dx) + abs(dy) > 0

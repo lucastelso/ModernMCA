@@ -1,12 +1,18 @@
-"""Canvas do matplotlib embutido, com rótulos arrastáveis.
+"""Canvas do matplotlib embutido, com rótulos arrastáveis e a barra da figura.
 
 Arrastar um rótulo grava o deslocamento (dx, dy) no projeto; o rótulo passa a ser manual e não é mais reposicionado
-pelo ajuste automático. O botão direito sobre um rótulo oferece "Restaurar posição automática" (dele ou de todos).
+pelo ajuste automático. Durante o arrasto só o rótulo e a sua seta são redesenhados (*blitting*); ao soltar, a seta
+manual é a mesma que `rotulos.posicionar` desenha, então a figura não precisa ser refeita. O botão direito abre o menu
+da janela (restaurar rótulos, rótulo de um indivíduo, rótulos desta figura).
+
+A barra da figura tem só o que serve aqui (vista inicial, mover, zoom) e o "Salvar figura…" do programa, que grava como
+o "Exportar tudo" (300 dpi, recorte justo, fundo branco), mais copiar e restaurar os rótulos.
 """
 from __future__ import annotations
 
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from PySide6.QtCore import Signal
+from PySide6.QtGui import QAction
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
@@ -79,10 +85,34 @@ class MolduraProporcional(QWidget):
         super().resizeEvent(evento)
 
 
+class BarraFigura(NavigationToolbar2QT):
+    """Barra do matplotlib reduzida (vista inicial, voltar, avançar, mover, zoom), com as ações do programa."""
+
+    toolitems = [t for t in NavigationToolbar2QT.toolitems if t[0] in ("Home", "Back", "Forward", "Pan", "Zoom")]
+
+    def __init__(self, canvas, figura: "CanvasFigura"):
+        super().__init__(canvas, figura, coordinates=False)
+        for nome, chave in (("home", "ui.figura.inicio"), ("pan", "ui.figura.mover"), ("zoom", "ui.figura.zoom")):
+            if nome in self._actions:
+                self._actions[nome].setToolTip(tr(chave))
+        self.addSeparator()
+        for chave, sinal in (("ui.figura.salvar", figura.pedido_salvar), ("ui.figura.copiar", figura.pedido_copiar)):
+            acao = QAction(tr(chave), self)
+            acao.triggered.connect(lambda _=False, s=sinal: s.emit())
+            self.addAction(acao)
+        if figura.figura is not None and figura.figura.rotulos:
+            acao = QAction(tr("ui.figura.restaurar_rotulos"), self)
+            acao.setToolTip(tr("ui.figura.restaurar_todos"))
+            acao.triggered.connect(lambda: figura.restaurar.emit(None))
+            self.addAction(acao)
+
+
 class CanvasFigura(QWidget):
     rotulo_movido = Signal(str, float, float)  # elemento, dx, dy
     restaurar = Signal(object)  # elemento ou None (todos)
     menu_pedido = Signal(str, object)  # 'rotulo' (chave), 'ponto' (id do indivíduo) ou 'fundo' (None)
+    pedido_salvar = Signal()
+    pedido_copiar = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -113,7 +143,7 @@ class CanvasFigura(QWidget):
             enquadrar(figura_acm.fig)
         self.canvas = CanvasEscalado(figura_acm.fig)
         self.moldura = MolduraProporcional(self.canvas)
-        self.barra = NavigationToolbar2QT(self.canvas, self)
+        self.barra = BarraFigura(self.canvas, self)
         self.lay.addWidget(self.barra)
         self.lay.addWidget(self.moldura, 1)
         self._por_texto = {}
@@ -136,33 +166,76 @@ class CanvasFigura(QWidget):
         self.aviso.show()
 
     # ------------------------------------------------------------------ arrasto
+    def _artistas(self, chave: str) -> list:
+        r = self.figura.rotulos[chave]
+        return [a for a in (r.texto, r.seta) if a is not None]
+
     def _pegar(self, evento):
         chave = self._por_texto.get(id(evento.artist))
-        if chave is None or evento.mouseevent.xdata is None or evento.mouseevent.button != 1:
+        if (chave is None or evento.mouseevent.xdata is None or evento.mouseevent.button != 1
+                or (self.barra is not None and self.barra.mode)):
             return
         x, y = evento.artist.get_position()
         self._arrastando = (chave, x - evento.mouseevent.xdata, y - evento.mouseevent.ydata)
+        # blitting: fundo sem o rótulo e a sua seta; a cada movimento, só eles são desenhados por cima
+        for a in self._artistas(chave):
+            a.set_animated(True)
+        self.canvas.draw()
+        self._fundo = self.canvas.copy_from_bbox(self.figura.fig.bbox)
+        self._desenhar_arrastado(chave)
+
+    def _desenhar_arrastado(self, chave: str):
+        self.canvas.restore_region(self._fundo)
+        for a in self._artistas(chave):
+            self.figura.ax.draw_artist(a)
+        self.canvas.blit(self.figura.fig.bbox)
+
+    def _seguir_seta(self, chave: str):
+        r = self.figura.rotulos[chave]
+        x, y = r.texto.get_position()
+        if r.seta is None:
+            return
+        if hasattr(r.seta, "xyann"):  # seta manual (annotate): o texto da anotação acompanha o rótulo
+            r.seta.xyann = (x, y)
+        else:  # seta automática (FancyArrowPatch): a ponta de origem acompanha o rótulo
+            r.seta.set_positions((x, y), (r.x, r.y))
 
     def _mover(self, evento):
         if self._arrastando is None or evento.xdata is None:
             return
         chave, ox, oy = self._arrastando
         self.figura.rotulos[chave].texto.set_position((evento.xdata + ox, evento.ydata + oy))
-        self.canvas.draw_idle()
+        self._seguir_seta(chave)
+        self._desenhar_arrastado(chave)
 
     def _soltar(self, _evento):
         if self._arrastando is None:
             return
         chave = self._arrastando[0]
         self._arrastando = None
-        dx, dy = deslocamento_atual(self.figura.rotulos[chave])
+        for a in self._artistas(chave):
+            a.set_animated(False)
+        self._fixar(chave)
+
+    def _fixar(self, chave: str):
+        """Depois de soltar: a seta passa a ser a manual (como em `posicionar`) e o deslocamento vai para o projeto."""
+        r = self.figura.rotulos[chave]
+        dx, dy = deslocamento_atual(r)
+        if r.seta is not None:
+            r.seta.remove()
+            r.seta = None
+        if self.figura.setas and (abs(dx) + abs(dy)) > 0:
+            r.seta = self.figura.ax.annotate("", xy=(r.x, r.y), xytext=(r.x + dx, r.y + dy),
+                                             arrowprops=self.figura.setas, zorder=2.5)
+        if self.canvas is not None:
+            self.canvas.draw_idle()
         self.rotulo_movido.emit(chave, dx, dy)
 
     def arrastar(self, chave: str, dx: float, dy: float):
         """Move um rótulo como se fosse arrastado (usado nos testes e por atalhos)."""
         r = self.figura.rotulos[chave]
         r.texto.set_position((r.x + dx, r.y + dy))
-        self.rotulo_movido.emit(chave, dx, dy)
+        self._fixar(chave)
 
     def alvo(self, evento) -> tuple[str, object]:
         """O que está sob o mouse: ('rotulo', chave), ('ponto', id do indivíduo) ou ('fundo', None)."""

@@ -7,8 +7,8 @@ from pathlib import Path
 from PySide6.QtCore import QLocale, QSettings, Qt, QThreadPool, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QLabel,
-                               QMainWindow, QMenu, QMessageBox, QProgressBar, QScrollArea, QSplitter, QStyle,
-                               QTabWidget, QToolBar, QVBoxLayout)
+                               QMainWindow, QMenu, QMessageBox, QProgressBar, QPushButton, QScrollArea, QSplitter,
+                               QStyle, QTabWidget, QToolBar, QVBoxLayout)
 
 from .. import __url__, __version__
 from ..analise import Analise
@@ -83,6 +83,9 @@ class JanelaPrincipal(QMainWindow):
         self._pontes: set = set()
         self.pool = QThreadPool(self)
         self.pool.setMaxThreadCount(1)  # figuras e cálculos em série: o matplotlib não é seguro entre threads
+        self.pool_testes = QThreadPool(self)  # testes estatísticos (sem matplotlib): não seguram as figuras
+        self.pool_testes.setMaxThreadCount(1)
+        self._ativas: set = set()
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
         self.timer.setInterval(ATRASO_MS)
@@ -133,9 +136,14 @@ class JanelaPrincipal(QMainWindow):
         self.progresso = QProgressBar()
         self.progresso.setMaximumWidth(260)
         self.progresso.hide()
+        self.bt_cancelar = QPushButton(tr("ui.cancelar"))
+        self.bt_cancelar.setObjectName("cancelar")
+        self.bt_cancelar.clicked.connect(self.cancelar_tarefas)
+        self.bt_cancelar.hide()
         self.situacao = QLabel(tr("ui.situacao.inicio"))
         self.statusBar().addWidget(self.situacao, 1)
         self.statusBar().addPermanentWidget(self.progresso)
+        self.statusBar().addPermanentWidget(self.bt_cancelar)
         self._menus()
         self._barra()
         if self.projeto.dados["dados"].get("caminho"):
@@ -221,38 +229,56 @@ class JanelaPrincipal(QMainWindow):
             acao.setChecked(True)
 
     # ------------------------------------------------------------------ tarefas
-    def rodar(self, funcao, concluir, mensagem: str = "", falhar=None):
-        """Roda `funcao(progresso)` em segundo plano, com a barra de progresso."""
+    def rodar(self, funcao, concluir, mensagem: str = "", falhar=None, pool=None):
+        """Roda `funcao(progresso)` em segundo plano, com a barra de progresso e o botão Cancelar."""
         self.progresso.setRange(0, 0)
         self.progresso.show()
+        self.bt_cancelar.show()
         if mensagem:
             self.situacao.setText(mensagem)
         tarefa = Tarefa(funcao)
 
-        def fim(resultado):
+        def encerrar():
             self._pontes.discard(ponte)
-            self.progresso.hide()
+            self._ativas.discard(tarefa)
+            if not self._ativas:
+                self.progresso.hide()
+                self.bt_cancelar.hide()
+
+        def fim(resultado):
+            encerrar()
             if mensagem and self.situacao.text() == mensagem:
                 self.situacao.setText(tr("ui.situacao.concluido"))
             concluir(resultado)
 
         def erro(texto):
-            self._pontes.discard(ponte)
-            self.progresso.hide()
+            encerrar()
             (falhar or self.mostrar_erro)(texto)
+
+        def cancelada():
+            encerrar()
+            self.situacao.setText(tr("ui.situacao.cancelado"))
 
         def andamento(_etapa, feito, total):
             if total:
                 self.progresso.setRange(0, total)
                 self.progresso.setValue(feito)
 
-        ponte = Ponte(fim, erro, andamento)
+        ponte = Ponte(fim, erro, andamento, cancelada)
         ponte.tarefa = tarefa  # mantém os sinais vivos até a tarefa terminar
         self._pontes.add(ponte)
+        self._ativas.add(tarefa)
         tarefa.sinais.concluida.connect(ponte.concluida)
         tarefa.sinais.falhou.connect(ponte.falhou)
         tarefa.sinais.progresso.connect(ponte.progresso)
-        self.pool.start(tarefa)
+        tarefa.sinais.cancelada.connect(ponte.cancelada)
+        (pool or self.pool).start(tarefa)
+        return tarefa
+
+    def cancelar_tarefas(self):
+        """Pede às tarefas em andamento (e às da fila) que parem no próximo passo."""
+        for tarefa in list(self._ativas):
+            tarefa.cancelar = True
 
     def mostrar_erro(self, texto: str):
         self.situacao.setText(f"<span style='color:#a00'>{texto.splitlines()[0]}</span>")
@@ -266,7 +292,7 @@ class JanelaPrincipal(QMainWindow):
 
     def esperar(self, ms: int = 60_000) -> bool:
         """Espera as tarefas em andamento (usado nos testes e antes de fechar)."""
-        ok = self.pool.waitForDone(ms)
+        ok = self.pool_testes.waitForDone(ms) and self.pool.waitForDone(ms)
         QApplication.processEvents()
         return ok
 
@@ -462,6 +488,8 @@ class JanelaPrincipal(QMainWindow):
                 canvas.rotulo_movido.connect(lambda el, dx, dy, fid=e["id"]: self.rotulo_movido(fid, el, dx, dy))
                 canvas.restaurar.connect(lambda el, fid=e["id"]: self.restaurar_rotulos(fid, el))
                 canvas.menu_pedido.connect(lambda tipo, chave, fid=e["id"]: self.menu_figura(fid, tipo, chave))
+                canvas.pedido_salvar.connect(lambda fid=e["id"]: self.salvar_figura(fid))
+                canvas.pedido_copiar.connect(lambda fid=e["id"]: self.copiar_figura(fid))
                 self.abas_figuras.addTab(canvas, self.titulo_figura(e))
             self.abas_figuras.setCurrentIndex(max(0, min(atual, len(especs) - 1)))
             self.abas_figuras.blockSignals(False)
@@ -546,11 +574,11 @@ class JanelaPrincipal(QMainWindow):
         self.pool.start(tarefa, -1)
 
     def rotulo_movido(self, figura: str, elemento: str, dx: float, dy: float):
+        """O canvas já mostra o rótulo no lugar novo (com a seta manual): só grava o deslocamento no projeto."""
         for p in (self.projeto, self.analise.projeto if self.analise else None):
             if p is not None:
                 p.guardar_deslocamento(figura, elemento, dx, dy)
         self.modificado = True
-        self._redesenhar(figura)
 
     def restaurar_rotulos(self, figura: str, elemento=None):
         for p in (self.projeto, self.analise.projeto if self.analise else None):
@@ -564,6 +592,55 @@ class JanelaPrincipal(QMainWindow):
             if e["id"] == figura:
                 self.abas_figuras.widget(i).desatualizada = True
         self.renderizar_atual()
+
+    # ------------------------------------------------------------------ salvar e copiar uma figura
+    def salvar_figura(self, figura: str, caminho=None):
+        """Grava uma figura como o "Exportar tudo" (300 dpi, recorte justo, fundo branco), no formato da extensão."""
+        espec = next((e for e in self.especs if e["id"] == figura), None)
+        if espec is None or self.analise is None:
+            return
+        if caminho is None:
+            caminho, filtro = QFileDialog.getSaveFileName(self, tr("ui.figura.salvar"), f"{figura}.png",
+                                                          tr("ui.filtro_figura"))
+            if not caminho:
+                return
+            if not Path(caminho).suffix:
+                caminho += "." + ("svg" if "svg" in filtro.lower() else "pdf" if "pdf" in filtro.lower() else "png")
+        caminho = Path(caminho)
+        a = self.analise
+
+        def tarefa(_p):
+            from ..exportar import salvar_figura
+
+            fmt = caminho.suffix.lstrip(".").lower() or "png"
+            return salvar_figura(a.figura(espec).fig, caminho.parent, caminho.stem, (fmt,))[0]
+
+        self.rodar(tarefa, lambda arq: self.situacao.setText(tr("ui.figura.salva", arquivo=str(arq))),
+                   tr("ui.situacao.desenhando"))
+
+    def copiar_figura(self, figura: str):
+        """Copia a figura (PNG a 300 dpi) para a área de transferência."""
+        espec = next((e for e in self.especs if e["id"] == figura), None)
+        if espec is None or self.analise is None:
+            return
+        a = self.analise
+
+        def tarefa(_p):
+            import io
+
+            from ..viz.estilo import DPI
+
+            buf = io.BytesIO()
+            a.figura(espec).fig.savefig(buf, format="png", dpi=DPI, bbox_inches="tight", facecolor="white")
+            return buf.getvalue()
+
+        def concluir(dados):
+            from PySide6.QtGui import QImage
+
+            QApplication.clipboard().setImage(QImage.fromData(dados))
+            self.situacao.setText(tr("ui.figura.copiada"))
+
+        self.rodar(tarefa, concluir, tr("ui.situacao.desenhando"))
 
     # ------------------------------------------------------------------ menu da figura
     def montar_menu_figura(self, figura: str, tipo: str, chave=None) -> QMenu:
