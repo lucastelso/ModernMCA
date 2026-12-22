@@ -76,6 +76,20 @@ You choose the number of clusters, whether to **consolidate** (reassign each ind
 the display number and **name** of each cluster. The tables show the members, the merges, the description of each
 cluster by test values and the typical and deviant individuals.
 
+The **Individuals figures** box controls the labels of the individuals in the individuals cloud, the focus figures and
+the dendrogram:
+
+* **Individual labels**: automatic (everyone up to 200 individuals), all, none, only the highlighted cluster (in focus
+  figures), the most typical of each cluster, the borderline ones of each cluster, the highest contribution or cos² in
+  the plane, or only those picked by hand. **How many** sets N for the criteria.
+* **Label text**: the identifier or any column of the file. A column with one value per row (a name, for instance) is
+  marked *ignored* when the data are opened: it stays out of the analysis but can still be the label text.
+* **Pick individuals…** opens a searchable list to force each label (always show or always hide). You can also
+  right-click a point in the figure. Forced labels apply in any mode.
+* **Label size**, **label the other clusters in focus figures** and **dendrogram leaves** (up to 60, the last merges, or
+  all, each with its label).
+* Right-click the background of an individuals figure to change its labels only (**Individual labels in this figure**).
+
 ![Clustering](img/janela_classes_en.png)
 
 ### Supplementary
@@ -118,6 +132,11 @@ gathers every note, with a search box.
 * **Drag a label** with the mouse to move it; the new position is saved in the project. Right-click a label to
   restore its automatic position, or every label of the figure.
 * The preview keeps the proportions of the exported file, so what you see is what you get.
+* The figure appears at once. When its label layout has not been computed yet, the labels start at their points and
+  settle a moment later (**Adjusting labels…**). Layouts are kept in the system cache folder, so reopening a project is
+  immediate, and while the program is idle it prepares the other figures in the background.
+* The figure bar has home view, pan, zoom, **Save figure…** (PNG at 300 dpi, SVG or PDF, the same output as Export
+  everything), **Copy** (to paste into a text editor) and **Restore labels**.
 * The tabs include: categories (all and active only), individuals (with cluster outlines), one **focus** figure per
   cluster, individuals with supplementary elements, dendrogram, jumps, eigenvalues and the association heat map.
 
@@ -154,7 +173,10 @@ language and export figures in the other.
 * **Linux: the app does not open and mentions `xcb`**: install the Qt runtime libraries
   (`sudo apt install libxcb-cursor0 libxkbcommon-x11-0` or `sudo dnf install xcb-util-cursor libxkbcommon-x11`). The
   `.deb` and `.rpm` packages install them for you.
-* **Large tables**: automatic label adjustment slows down with many labels. It already runs fewer iterations above 40
-  labels; you can also turn off **Adjust labels** while exploring and turn it on before exporting.
+* **Large tables**: with many labels, the automatic adjustment takes a few seconds (it already runs fewer iterations
+  above 40 labels). The figure shows up right away and the labels settle when it finishes. With many individuals, pick
+  a label criterion (typical, borderline, contribution) instead of labelling everyone.
+* **Long tasks**: permutation tests and robustness run in their own queue; the **Cancel** button in the status bar
+  stops them at the next step.
 * **Check an installation**: `modernmca --selftest` runs a small analysis end to end and writes the result to a
   temporary folder.

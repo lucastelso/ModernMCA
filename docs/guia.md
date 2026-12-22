@@ -77,6 +77,22 @@ quer **consolidar** (realocar cada indivíduo ao centro mais próximo) e o núme
 classe. As tabelas mostram os membros, as fusões, a caracterização de cada classe por valor-teste e os indivíduos
 típicos e desviantes.
 
+O quadro **Figuras dos indivíduos** controla os rótulos dos indivíduos na nuvem dos indivíduos, nas figuras de foco e
+no dendrograma:
+
+* **Rótulos dos indivíduos**: automático (todos até 200 indivíduos), todos, nenhum, só a classe em foco (nas figuras de
+  foco), os mais típicos de cada classe, os de fronteira de cada classe, os de maior contribuição ou cos² no plano, ou
+  só os escolhidos à mão. **Quantos** define o N dos critérios.
+* **Texto do rótulo**: o identificador ou qualquer coluna do arquivo. Uma coluna com um valor por linha (um nome, por
+  exemplo) recebe o papel *ignorada* ao abrir os dados: fica fora da análise, mas pode dar o texto dos rótulos.
+* **Escolher indivíduos…** abre uma lista com busca para forçar o rótulo de cada um (sempre mostrar ou sempre
+  esconder). Também dá para clicar com o botão direito sobre um ponto da figura. Os rótulos forçados valem em qualquer
+  modo.
+* **Tamanho dos rótulos**, **rotular as outras classes nas figuras de foco** e **folhas do dendrograma** (até 60, as
+  últimas fusões, ou todas, cada uma com o seu rótulo).
+* Com o botão direito no fundo de uma figura de indivíduos, os rótulos mudam só nela (**Rótulos dos indivíduos nesta
+  figura**).
+
 ![Classificação](img/janela_classes_pt.png)
 
 ### Suplementares
@@ -119,6 +135,11 @@ busca.
 * **Arraste um rótulo** com o mouse para movê-lo; a nova posição fica salva no projeto. Com o botão direito sobre um
   rótulo, dá para restaurar a posição automática dele ou de todos os rótulos da figura.
 * A prévia mantém as proporções do arquivo exportado: o que você vê é o que sai no arquivo.
+* A figura aparece na hora. Quando o layout dos rótulos ainda não foi calculado, eles começam junto aos pontos e se
+  acomodam logo depois (**Ajustando os rótulos…**). Os layouts ficam guardados na pasta de cache do sistema, então
+  reabrir um projeto é imediato, e com o programa parado as outras figuras são preparadas em segundo plano.
+* A barra da figura tem vista inicial, mover, zoom, **Salvar figura…** (PNG a 300 dpi, SVG ou PDF, o mesmo resultado do
+  Exportar tudo), **Copiar** (para colar num editor de texto) e **Restaurar rótulos**.
 * As abas incluem: categorias (todas e só as ativas), indivíduos (com os contornos das classes), uma figura de
   **foco** por classe, indivíduos com os suplementares, dendrograma, saltos, autovalores e o mapa de calor das
   associações.
@@ -157,7 +178,10 @@ as figuras no outro.
 * **Linux: o programa não abre e menciona `xcb`**: instale as bibliotecas do Qt
   (`sudo apt install libxcb-cursor0 libxkbcommon-x11-0` ou `sudo dnf install xcb-util-cursor libxkbcommon-x11`). Os
   pacotes `.deb` e `.rpm` já instalam essas dependências.
-* **Tabelas grandes**: o ajuste automático dos rótulos fica lento com muitos rótulos. Ele já faz menos iterações acima
-  de 40 rótulos; você também pode desligar **Ajustar rótulos** enquanto explora e religar antes de exportar.
+* **Tabelas grandes**: com muitos rótulos, o ajuste automático leva alguns segundos (ele já faz menos iterações acima
+  de 40 rótulos). A figura aparece logo e os rótulos se acomodam quando o ajuste termina. Com muitos indivíduos,
+  escolha um critério de rótulo (típicos, fronteira, contribuição) em vez de rotular todos.
+* **Tarefas longas**: os testes por permutação e a robustez rodam numa fila própria; o botão **Cancelar**, na barra de
+  status, para a tarefa no próximo passo.
 * **Conferir uma instalação**: `modernmca --selftest` roda uma análise pequena de ponta a ponta e grava o resultado
   numa pasta temporária.

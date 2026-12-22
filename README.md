@@ -39,7 +39,7 @@ recomputed in the background.
 | **Clustering** | Ward hierarchical clustering on the first axes, number of clusters suggested by the largest jump, optional consolidation, description of the clusters by test values, typical and deviant individuals. |
 | **Tests** | χ² with permutation p-value, Cramér's V, adjusted residuals, heat map of all pairs, cluster × variable, circularity test, Kruskal-Wallis and correlations for numeric variables, robustness (drop each variable in turn). |
 | **Help on every number** | A **"?"** button next to each measure, parameter, test and table column explains what it measures, how to read it, what to watch out for, and the reference. When there is a result, it adds a line such as "V = 0.41: moderate association (Cohen, 1988)". |
-| **Figures** | Clouds of categories and individuals, cluster outlines, one figure per cluster, dendrogram, jumps, eigenvalues and association heat map. Choose the shape, colour and label of each category, and **drag labels** with the mouse. |
+| **Figures** | Clouds of categories and individuals, cluster outlines, one figure per cluster, dendrogram, jumps, eigenvalues and association heat map. Choose the shape, colour and label of each category, choose which **individuals get labels** (typical, borderline, highest contribution, picked by hand) and **drag labels** with the mouse. Figures appear at once; label layouts are cached. |
 | **Export everything** | One click writes the figures (PNG 300 dpi, SVG, PDF), every table (CSV and one XLSX workbook), an interactive HTML map and the project file. |
 | **Reproducible** | The whole analysis is saved in a small `.acm.json` project file, which the command line can regenerate (`modernmca gerar`). |
 
