@@ -4,8 +4,6 @@ Cada painel edita `janela.projeto.dados` e emite `alterado` (a janela recalcula 
 """
 from __future__ import annotations
 
-import io
-
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox,
@@ -20,27 +18,55 @@ from ..viz.marcadores import CATALOGO, PRESETS, estilos_por_grupo, marcador
 from .comum import CabecalhoAjuda, com_ajuda
 
 _ICONES: dict = {}
+_CAMINHOS: dict = {}
+
+
+def _caminho_marcador(forma: str):
+    """O contorno do marcador do matplotlib como QPainterPath (coordenadas em unidades do marcador, y para cima)."""
+    if forma not in _CAMINHOS:
+        from matplotlib.markers import MarkerStyle
+        from matplotlib.path import Path as CaminhoMpl
+        from PySide6.QtGui import QPainterPath
+
+        estilo = MarkerStyle(forma)
+        caminho = estilo.get_path().transformed(estilo.get_transform())
+        qp = QPainterPath()
+        for v, codigo in caminho.iter_segments(simplify=False):
+            if codigo == CaminhoMpl.MOVETO:
+                qp.moveTo(v[0], -v[1])
+            elif codigo == CaminhoMpl.LINETO:
+                qp.lineTo(v[0], -v[1])
+            elif codigo == CaminhoMpl.CURVE3:
+                qp.quadTo(v[0], -v[1], v[2], -v[3])
+            elif codigo == CaminhoMpl.CURVE4:
+                qp.cubicTo(v[0], -v[1], v[2], -v[3], v[4], -v[5])
+            elif codigo == CaminhoMpl.CLOSEPOLY:
+                qp.closeSubpath()
+        _CAMINHOS[forma] = qp
+    return _CAMINHOS[forma]
 
 
 def icone_marcador(codigo: str, cor: str = "#333333") -> QIcon:
-    """Ícone de um marcador do catálogo, desenhado pelo próprio matplotlib."""
+    """Ícone de um marcador do catálogo (a mesma forma do matplotlib, desenhada direto com o QPainter)."""
     chave = (codigo, cor)
     if chave not in _ICONES:
-        from matplotlib.backends.backend_agg import FigureCanvasAgg
-        from matplotlib.figure import Figure
+        from PySide6.QtGui import QPainter, QPen
 
-        fig = Figure(figsize=(0.32, 0.32), dpi=60)
-        FigureCanvasAgg(fig)
-        ax = fig.add_axes((0, 0, 1, 1))
-        ax.set_axis_off()
         forma, vazado = marcador(codigo)
-        ax.scatter([0], [0], marker=forma, s=90, facecolors="none" if vazado else cor, edgecolors=cor,
-                   linewidth=1.5)
-        ax.set_xlim(-1, 1)
-        ax.set_ylim(-1, 1)
-        buf = io.BytesIO()
-        fig.savefig(buf, format="png", transparent=True)
-        _ICONES[chave] = QIcon(QPixmap.fromImage(QImage.fromData(buf.getvalue())))
+        lado = 20
+        imagem = QImage(lado, lado, QImage.Format_ARGB32_Premultiplied)
+        imagem.fill(Qt.transparent)
+        pintor = QPainter(imagem)
+        pintor.setRenderHint(QPainter.Antialiasing)
+        pintor.translate(lado / 2, lado / 2)
+        pintor.scale(12, 12)
+        caneta = QPen(QColor(cor))
+        caneta.setWidthF((1.8 if vazado else 1.0) / 12)
+        pintor.setPen(caneta)
+        pintor.setBrush(Qt.NoBrush if vazado else QColor(cor))
+        pintor.drawPath(_caminho_marcador(forma))
+        pintor.end()
+        _ICONES[chave] = QIcon(QPixmap.fromImage(imagem))
     return _ICONES[chave]
 
 

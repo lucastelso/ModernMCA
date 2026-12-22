@@ -103,7 +103,8 @@ class CanvasFigura(QWidget):
             self.barra.deleteLater()
         self.aviso.hide()
         self.figura = figura_acm
-        enquadrar(figura_acm.fig)
+        if not getattr(figura_acm, "enquadrada", False):
+            enquadrar(figura_acm.fig)
         self.canvas = CanvasEscalado(figura_acm.fig)
         self.moldura = MolduraProporcional(self.canvas)
         self.barra = NavigationToolbar2QT(self.canvas, self)

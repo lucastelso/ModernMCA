@@ -136,6 +136,10 @@ def cah_ward(F, n_classes: int = 3, consolidar: bool = False, max_iter: int = 10
         inercia_total=total, inercia_entre=entre, iteracoes_consolidacao=iteracoes, convergiu=convergiu)
 
 
+COLUNAS_CARACTERIZACAO = ["classe", "tipo", "variavel", "categoria", "rotulo", "n_classe", "n_na_classe",
+                          "pct_na_classe", "pct_geral", "v_teste", "p_valor"]
+
+
 def caracterizar_classes(classes: pd.Series, ativas: pd.DataFrame, suplementares: pd.DataFrame | None = None,
                          rotulos: Mapping[str, str] | None = None) -> pd.DataFrame:
     """Categorias sobre e sub-representadas em cada classe (valor-teste hipergeométrico).
@@ -144,10 +148,14 @@ def caracterizar_classes(classes: pd.Series, ativas: pd.DataFrame, suplementares
     indivíduos com valor na variável: v = (n_kj − n_k n_j / n) / dp, em que dp² = n_k (n − n_k)/(n − 1) ·
     (n_j/n)(1 − n_j/n) é a variância hipergeométrica. |v| ≥ 2 serve de referência. `p_valor` é a probabilidade
     hipergeométrica exata (unilateral, no sentido do desvio).
+
+    As contagens saem de uma tabela cruzada por variável e as contas são feitas em vetor, com as mesmas operações (e
+    na mesma ordem) do cálculo casela a casela.
     """
     from scipy.stats import hypergeom
     rotulos = rotulos or {}
-    linhas = []
+    ordem_classes = sorted(classes.unique())
+    partes = []
     for tipo, base in (("ativa", ativas), ("suplementar", suplementares)):
         if base is None:
             continue
@@ -155,23 +163,38 @@ def caracterizar_classes(classes: pd.Series, ativas: pd.DataFrame, suplementares
         for var in base.columns:
             validos = base[var].dropna()
             n_val = len(validos)
-            for cat, mask in validos.groupby(validos).groups.items():
-                chave = nome_categoria(var, cat)
-                membros = set(mask)
-                nj = len(membros)
-                for c in sorted(classes.unique()):
-                    cls = set(classes.index[classes == c]) & set(validos.index)
-                    nk, nkj = len(cls), len(cls & membros)
-                    esp = nk * nj / n_val
-                    var_h = nk * (n_val - nk) / (n_val - 1) * (nj / n_val) * (1 - nj / n_val) if n_val > 1 else 0
-                    vt = (nkj - esp) / np.sqrt(var_h) if var_h > 0 else 0.0
-                    dist = hypergeom(n_val, nj, nk)
-                    p = dist.sf(nkj - 1) if nkj >= esp else dist.cdf(nkj)
-                    linhas.append({"classe": c, "tipo": tipo, "variavel": var, "categoria": chave,
-                                   "rotulo": rotulos.get(chave, chave), "n_classe": nk, "n_na_classe": nkj,
-                                   "pct_na_classe": 100 * nkj / nk if nk else np.nan,
-                                   "pct_geral": 100 * nj / n_val, "v_teste": vt, "p_valor": float(p)})
-    return pd.DataFrame(linhas).sort_values(["classe", "v_teste"], ascending=[True, False], kind="stable")
+            if n_val == 0:
+                continue
+            cont = pd.crosstab(classes.loc[validos.index], validos).reindex(index=ordem_classes, fill_value=0)
+            # linhas da saída na ordem categoria → classe, como no laço original
+            nkj = cont.to_numpy(dtype=np.int64).T  # categorias × classes
+            nj = nkj.sum(axis=1, keepdims=True)
+            nk = nkj.sum(axis=0, keepdims=True)
+            nj, nk = np.broadcast_to(nj, nkj.shape), np.broadcast_to(nk, nkj.shape)
+            esp = nk * nj / n_val
+            if n_val > 1:
+                var_h = nk * (n_val - nk) / (n_val - 1) * (nj / n_val) * (1 - nj / n_val)
+            else:
+                var_h = np.zeros(nkj.shape)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                vt = np.where(var_h > 0, (nkj - esp) / np.sqrt(np.where(var_h > 0, var_h, 1.0)), 0.0)
+                pct = np.where(nk > 0, 100 * nkj / np.where(nk > 0, nk, 1), np.nan)
+            acima = nkj >= esp
+            p = np.where(acima, hypergeom.sf(nkj - 1, n_val, nj, nk), hypergeom.cdf(nkj, n_val, nj, nk))
+            cats = [nome_categoria(var, c) for c in cont.columns]
+            n_cat, n_cl = nkj.shape
+            partes.append(pd.DataFrame({
+                "classe": np.tile(np.asarray(ordem_classes, dtype=object), n_cat),
+                "tipo": tipo, "variavel": var,
+                "categoria": np.repeat(np.asarray(cats, dtype=object), n_cl),
+                "rotulo": np.repeat(np.asarray([rotulos.get(c, c) for c in cats], dtype=object), n_cl),
+                "n_classe": nk.ravel(), "n_na_classe": nkj.ravel(), "pct_na_classe": pct.ravel(),
+                "pct_geral": (100 * nj / n_val).ravel(), "v_teste": vt.ravel(), "p_valor": p.ravel().astype(float)}))
+    if not partes:
+        return pd.DataFrame(columns=COLUNAS_CARACTERIZACAO)
+    tab = pd.concat(partes, ignore_index=True)
+    tab["classe"] = tab["classe"].infer_objects()
+    return tab.sort_values(["classe", "v_teste"], ascending=[True, False], kind="stable")
 
 
 def tipicos_e_desviantes(F: pd.DataFrame, classes: pd.Series, coordenadas: pd.DataFrame | None = None) -> pd.DataFrame:
@@ -182,9 +205,11 @@ def tipicos_e_desviantes(F: pd.DataFrame, classes: pd.Series, coordenadas: pd.Da
     """
     F = F.loc[classes.index]
     centros = F.groupby(classes).mean()
-    propria = [np.linalg.norm(F.loc[i] - centros.loc[classes[i]]) for i in F.index]
-    outra = [min((np.linalg.norm(F.loc[i] - centros.loc[c]) for c in centros.index if c != classes[i]), default=np.nan)
-             for i in F.index]
+    X, C = F.to_numpy(), centros.to_numpy()
+    pos = centros.index.get_indexer(classes.to_numpy())
+    norma = np.linalg.norm
+    propria = [norma(X[i] - C[pos[i]]) for i in range(len(X))]
+    outra = [min((norma(X[i] - C[j]) for j in range(len(C)) if j != pos[i]), default=np.nan) for i in range(len(X))]
     dist = pd.DataFrame({"classe": classes, "dist_centro_propria": propria, "dist_centro_mais_proxima_outra": outra},
                         index=F.index)
     dist["razao"] = dist["dist_centro_propria"] / dist["dist_centro_mais_proxima_outra"]

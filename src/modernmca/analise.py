@@ -196,6 +196,15 @@ class Analise:
     # ------------------------------------------------------------------ tabelas
     def tabelas(self) -> dict[str, pd.DataFrame]:
         """Todas as tabelas de resultado, por identificador estável."""
+        return {**self.tabelas_base(), **self.tabelas_testes()}
+
+    def tabelas_testes(self) -> dict[str, pd.DataFrame]:
+        """As tabelas dos testes estatísticos que já rodaram (sem cálculo: os resultados ficam nos atributos)."""
+        return {nome: getattr(self, nome) for nome in ("associacoes", "classe_x", "circularidade", "kruskal",
+                                                       "correlacoes", "robustez") if getattr(self, nome) is not None}
+
+    def tabelas_base(self) -> dict[str, pd.DataFrame]:
+        """As tabelas da ACM, dos suplementares e da CAH (as que exigem cálculo; a interface as faz em 2º plano)."""
         m = self.modelo
         n = max(max(self.cfg["analise"]["plano"]) + 1, 2)
         rot = self.projeto.rotulos()
@@ -227,10 +236,6 @@ class Analise:
             F = pd.DataFrame(m.F_[:, : self.cah.n_eixos], index=m.row_index_)
             out["cah_tipicos"] = cah_mod.tipicos_e_desviantes(F, nomeadas, m.row_coordinates(2))
             out["cah_perfil"] = cah_mod.perfil_classes(nomeadas, V.loc[m.row_index_, ativas + sup])
-        for nome in ("associacoes", "classe_x", "circularidade", "kruskal", "correlacoes", "robustez"):
-            valor = getattr(self, nome)
-            if valor is not None:
-                out[nome] = valor
         return out
 
     # ------------------------------------------------------------------ figuras

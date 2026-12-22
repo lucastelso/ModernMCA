@@ -366,17 +366,18 @@ class JanelaPrincipal(QMainWindow):
             a = Analise(Projeto(dados, caminho))
             a.leitura = leitura
             a.executar(testes_estatisticos=False, progresso=progresso)
-            return a
+            return a, a.tabelas_base()
 
-        def concluir(a):
+        def concluir(resultado):
             if g != self.geracao:
                 return
+            a, self._tabelas_base = resultado
             self.analise = a
             for p in (self.painel_analise, self.painel_classificacao):
                 p.resultado(a)
             self.painel_testes.atualizar()
-            self.atualizar_tabelas()
             self.atualizar_figuras()
+            self.atualizar_tabelas()
             if a.avisos:
                 self.mostrar_avisos(a.avisos)
             else:
@@ -396,16 +397,35 @@ class JanelaPrincipal(QMainWindow):
         self.rodar(tarefa, concluir, tr("ui.situacao.calculando"), falhar)
 
     def atualizar_tabelas(self):
+        """Mostra as tabelas já calculadas (em 2º plano) mais as dos testes. As abas que continuam são atualizadas no
+        lugar, sem perder a posição da rolagem nem a largura das colunas."""
         if self.analise is None:
             return
-        atual = self.abas_tabelas.tabText(self.abas_tabelas.currentIndex())
+        tabs = {**(getattr(self, "_tabelas_base", None) or {}), **self.analise.tabelas_testes()}
+        vistas = {self.abas_tabelas.widget(i).objectName(): self.abas_tabelas.widget(i)
+                  for i in range(self.abas_tabelas.count())}
+        nomes = [f"tabela_{n}" for n in tabs]
+        if nomes == list(vistas):
+            for nome, df in tabs.items():
+                vista = vistas[f"tabela_{nome}"]
+                rolagem = vista.verticalScrollBar().value()
+                vista.model().definir(df)
+                vista.verticalScrollBar().setValue(rolagem)
+            return
+        atual = self.abas_tabelas.currentWidget().objectName() if self.abas_tabelas.count() else None
+        self.abas_tabelas.blockSignals(True)
         self.abas_tabelas.clear()
-        for nome, df in self.analise.tabelas().items():
-            vista = tabela_pandas(df)
-            vista.setObjectName(f"tabela_{nome}")
+        for nome, df in tabs.items():
+            vista = vistas.get(f"tabela_{nome}")
+            if vista is None:
+                vista = tabela_pandas(df)
+                vista.setObjectName(f"tabela_{nome}")
+            else:
+                vista.model().definir(df)
             self.abas_tabelas.addTab(vista, tr(f"ui.tabela.{nome}"))
-            if tr(f"ui.tabela.{nome}") == atual:
+            if vista.objectName() == atual:
                 self.abas_tabelas.setCurrentWidget(vista)
+        self.abas_tabelas.blockSignals(False)
 
     def _resultados_testes(self):
         """Novos resultados do painel Testes: tabelas e, se surgiu o mapa de associações, a aba da figura."""
@@ -463,7 +483,15 @@ class JanelaPrincipal(QMainWindow):
         def falhar(texto):
             canvas.mensagem(texto.splitlines()[0])
 
-        self.rodar(lambda _p: a.figura(espec), concluir, tr("ui.situacao.desenhando"), falhar)
+        def desenhar(_p):
+            from .canvas import enquadrar
+
+            fig = a.figura(espec)
+            enquadrar(fig.fig)  # aqui, e não na thread da interface
+            fig.enquadrada = True
+            return fig
+
+        self.rodar(desenhar, concluir, tr("ui.situacao.desenhando"), falhar)
 
     def rotulo_movido(self, figura: str, elemento: str, dx: float, dy: float):
         for p in (self.projeto, self.analise.projeto if self.analise else None):

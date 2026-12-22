@@ -310,3 +310,28 @@ def test_clique_direito_acha_rotulo_ponto_e_fundo(janela):
     assert canvas.alvo(evento) == ("ponto", ids[0])
     x0, y0 = fig.ax.transAxes.transform((0.999, 0.999))
     assert canvas.alvo(MouseEvent("button_press_event", canvas.canvas, x0, y0, button=3))[0] == "fundo"
+
+
+def test_tabelas_calculadas_em_segundo_plano_e_atualizadas_no_lugar(janela):
+    assert "categorias" in janela._tabelas_base
+    vistas = [janela.abas_tabelas.widget(i) for i in range(janela.abas_tabelas.count())]
+    janela.projeto.dados["categorias"].setdefault("Renda_alta", {})["rotulo"] = "Renda alta!"
+    janela.recalcular()
+    janela.esperar()
+    janela.esperar()
+    assert [janela.abas_tabelas.widget(i) for i in range(janela.abas_tabelas.count())] == vistas
+    cat = next(v for v in vistas if v.objectName() == "tabela_categorias").model().df
+    assert cat.loc["Renda_alta", "rotulo"] == "Renda alta!"
+
+
+def test_icones_de_marcador_rapidos():
+    import time
+
+    from modernmca.app import paineis
+    from modernmca.viz.marcadores import CATALOGO
+
+    paineis._ICONES.clear()
+    inicio = time.perf_counter()
+    icones = [paineis.icone_marcador(c, "#123456") for c in CATALOGO]
+    assert time.perf_counter() - inicio < 0.5
+    assert all(not i.isNull() for i in icones)
