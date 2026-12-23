@@ -24,13 +24,13 @@ import numpy as np
 import pandas as pd
 
 from . import __url__, __version__
-from .i18n import CATALOGS, language_of, tr_in
+from .i18n import CATALOGS, language_of, localize_number, tr_in
 
 
 # -------------------------------------------------------------------------------------------------- utilities
 def _num(value: float, decimals: int, language: str) -> str:
     text = f"{value:.{decimals}f}"
-    return text.replace(".", ",") if language == "pt_BR" else text
+    return localize_number(text, language)
 
 
 def _list(items: list[str], language: str) -> str:

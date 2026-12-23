@@ -37,7 +37,7 @@ from PySide6.QtWidgets import (
 )
 
 from .. import help
-from ..i18n import CATALOGS, current_language, tr
+from ..i18n import CATALOGS, current_language, localize_number, tr
 from . import theme
 
 
@@ -141,6 +141,16 @@ class MeasuresGuide(QDialog):
 
 
 # ------------------------------------------------------------------------------------------------- tables
+def display_value(column, value):
+    """Identifier values of some result columns shown in the GUI language (the tables and files keep the identifier):
+    the kind of variable in the cluster profiling and the clusters in the cluster × variables test."""
+    if column == "kind" and value in ("active", "supplementary"):
+        return tr(f"ui.role.{value}")
+    if column in ("variable_a", "variable_b") and value == "cluster":
+        return tr("ui.tests.cluster_col")
+    return value
+
+
 def format_value(value, language: str | None = None) -> str:
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return ""
@@ -153,7 +163,7 @@ def format_value(value, language: str | None = None) -> str:
             text = str(int(value))
         else:
             text = f"{value:.4f}"
-        return text.replace(".", ",") if (language or current_language()) == "pt_BR" else text
+        return localize_number(text, language)
     return str(value)
 
 
@@ -243,7 +253,7 @@ class PandasModel(QAbstractTableModel):
             return None
         value = self.df.iat[index.row(), index.column()]
         if role == Qt.DisplayRole:
-            return format_value(value)
+            return format_value(display_value(self.df.columns[index.column()], value))
         if role == Qt.UserRole:
             v = _number(value)
             return v if v is not None else ("" if value is None or (isinstance(value, float) and math.isnan(value))

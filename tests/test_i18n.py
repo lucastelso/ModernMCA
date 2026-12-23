@@ -18,10 +18,11 @@ def fields(text: str) -> set[str]:
 
 
 def test_same_keys_and_fields():
-    pt, en = i18n.CATALOGS["pt_BR"], i18n.CATALOGS["en"]
-    assert set(pt) == set(en)
-    for key in pt:
-        assert fields(pt[key]) == fields(en[key]), key
+    en = i18n.CATALOGS["en"]
+    for language, catalog in i18n.CATALOGS.items():
+        assert set(catalog) == set(en), language
+        for key in en:
+            assert fields(catalog[key]) == fields(en[key]), (language, key)
 
 
 def test_used_codes_are_in_catalog():
@@ -37,7 +38,7 @@ def test_used_codes_are_in_catalog():
 
 
 @pytest.mark.parametrize("code,language", [("pt_BR.UTF-8", "pt_BR"), ("pt-PT", "pt_BR"), ("en_US", "en"),
-                                           ("de_DE.UTF-8", "en"), (None, "en")])
+                                           ("fr_FR.UTF-8", "fr"), ("fr-CA", "fr"), ("de_DE.UTF-8", "en"), (None, "en")])
 def test_language_of(code, language):
     assert i18n.language_of(code) == language
 
@@ -65,6 +66,14 @@ def test_about_shows_license_and_source_code():
     from modernmca import __url__
     from modernmca.i18n import tr_in
 
-    for language in ("pt_BR", "en"):
+    for language in i18n.LANGUAGES:
         text = tr_in(language, "ui.about", version="9.9", url=__url__)
         assert "AGPL" in text and f'href="{__url__}"' in text and "9.9" in text
+
+
+def test_decimal_comma_and_french_typography():
+    assert i18n.localize_number("3.14", "fr") == "3,14" and i18n.localize_number("3.14", "en") == "3.14"
+    assert i18n.decimal_comma("pt_BR") and not i18n.decimal_comma("en")
+    assert i18n.tr_in("fr", "cli.stage", stage="a", done=1, total=2) == "a\u00a0: 1/2"
+    assert i18n.tr_in("fr", "fig.axis.none", n=1, pct="41,5") == "Axe 1 (41,5\u202f% de l'inertie)"
+    assert set(i18n.NATIVE_NAMES.values()) == {"English", "Français", "Português"}

@@ -1,8 +1,9 @@
 # Histórico de mudanças
 
-Todas as mudanças relevantes do ModernMCA (in English: [CHANGELOG.md](CHANGELOG.md)). O formato segue o
-[Keep a Changelog](https://keepachangelog.com/pt-BR/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
-Toda versão tem uma seção nos dois arquivos; as notas do release no GitHub são montadas a partir dos dois.
+Todas as mudanças relevantes do ModernMCA (in English: [CHANGELOG.md](CHANGELOG.md); en français :
+[CHANGELOG.fr.md](CHANGELOG.fr.md)). O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/) e o projeto
+usa [versionamento semântico](https://semver.org/lang/pt-BR/). Toda versão tem uma seção em cada arquivo; as notas do
+release no GitHub são montadas a partir deles.
 
 ## [0.3.1] - 2026-12-23
 

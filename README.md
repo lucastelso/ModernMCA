@@ -14,14 +14,14 @@
   <a href="https://github.com/lucastelso/ModernMCA/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/lucastelso/ModernMCA/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-1f77b4">
   <a href="LICENSE"><img alt="AGPL-3.0 license" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
-  <img alt="English and Portuguese" src="https://img.shields.io/badge/interface-English%20%7C%20Portugu%C3%AAs-ff7f0e">
+  <img alt="English, French and Portuguese" src="https://img.shields.io/badge/interface-English%20%7C%20Fran%C3%A7ais%20%7C%20Portugu%C3%AAs-ff7f0e">
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.pt-BR.md">Português</a> · <a href="docs/guide.md">User guide</a> · <a href="CHANGELOG.md">Changelog</a>
+  <b>English</b> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português</a> · <a href="docs/guide.md">User guide</a> · <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-![ModernMCA main window: the cloud of categories with the inertia selector on the toolbar](docs/img/janela_categorias_en.png)
+![ModernMCA main window: the cloud of categories with the inertia selector on the toolbar](docs/img/window_categories_en.png)
 
 ---
 
@@ -46,16 +46,16 @@ recomputed in the background.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/janela_classes_en.png" alt="Clustering: individuals with cluster outlines and the description of each cluster"></td>
-    <td width="50%"><img src="docs/img/janela_testes_en.png" alt="Tests panel: chi-square, permutation p-value, Cramér's V and the heat map of all pairs"></td>
+    <td width="50%"><img src="docs/img/window_clusters_en.png" alt="Clustering: individuals with cluster outlines and the description of each cluster"></td>
+    <td width="50%"><img src="docs/img/window_tests_en.png" alt="Tests panel: chi-square, permutation p-value, Cramér's V and the heat map of all pairs"></td>
   </tr>
   <tr>
     <td align="center"><sub>Ward clustering on the first axes, with the description of each cluster</sub></td>
     <td align="center"><sub>Association tests with permutation p-values</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/img/assistente_en.png" alt="Import assistant"></td>
-    <td width="50%"><img src="docs/img/ajuda_en.png" alt="Help window for Cramér's V"></td>
+    <td width="50%"><img src="docs/img/wizard_en.png" alt="Import assistant"></td>
+    <td width="50%"><img src="docs/img/help_en.png" alt="Help window for Cramér's V"></td>
   </tr>
   <tr>
     <td align="center"><sub>The import assistant detects the format and the identifier column</sub></td>
@@ -75,7 +75,7 @@ Get the files from the **[latest release](https://github.com/lucastelso/ModernMC
 | Any Linux from 2022 on | `ModernMCA-…-x86_64.AppImage` | `chmod +x ModernMCA-*.AppImage` and run it |
 
 After installing, open **Help → Open example** to load a fictitious survey of cultural practices and try every panel.
-The interface follows the system language (Portuguese or English) and the system appearance; **File → Preferences**
+The interface follows the system language (English, French or Portuguese) and the system appearance; **File → Preferences**
 changes the language and switches between light and dark (also in **View → Appearance**).
 
 <details>
@@ -99,12 +99,12 @@ needed: they are the files written by **Export everything**.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/fig_nuvem_categorias_en.png" alt="Cloud of categories"></td>
-    <td width="50%"><img src="docs/img/fig_nuvem_individuos_en.png" alt="Cloud of individuals with clusters"></td>
+    <td width="50%"><img src="docs/img/fig_categories_cloud_en.png" alt="Cloud of categories"></td>
+    <td width="50%"><img src="docs/img/fig_individuals_cloud_en.png" alt="Cloud of individuals with clusters"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/img/fig_dendrograma_en.png" alt="Dendrogram"></td>
-    <td width="50%"><img src="docs/img/fig_associacoes_en.png" alt="Heat map of Cramér's V"></td>
+    <td width="50%"><img src="docs/img/fig_dendrogram_en.png" alt="Dendrogram"></td>
+    <td width="50%"><img src="docs/img/fig_associations_en.png" alt="Heat map of Cramér's V"></td>
   </tr>
 </table>
 
@@ -212,7 +212,7 @@ packaging/linux/build.sh             # AppImage, .deb and .rpm from dist/modernm
 
 Pushing a `v*` tag builds the Linux and Windows packages on GitHub Actions, runs `--selftest` on each one (including
 the `.deb` on Ubuntu and Debian, the `.rpm` on Fedora and the AppImage on Ubuntu 22.04) and publishes the release.
-Interface strings live in `src/modernmca/i18n/` and help texts in `src/modernmca/ajuda/`, always in both languages.
+Interface strings live in `src/modernmca/i18n/` and help texts in `src/modernmca/help/`, always in every language.
 
 ## License
 

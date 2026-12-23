@@ -1,0 +1,246 @@
+{
+  "schema": 2,
+  "data": {
+    "path": "enquete_culturelle.csv",
+    "sha256": "fa3dfd4e71f464b8a700e982d4b91a80ae5b9bbf8827b675633c5f48dc8254cb",
+    "format": "variables",
+    "id_column": "id",
+    "separator": "auto",
+    "position": "auto",
+    "sheet": 0,
+    "grouping": null
+  },
+  "variables": {
+    "Diplôme": {
+      "role": "active",
+      "group": "Capital scolaire"
+    },
+    "Revenu": {
+      "role": "active",
+      "group": "Capital économique"
+    },
+    "Musique": {
+      "role": "active",
+      "group": "Goûts"
+    },
+    "Lecture": {
+      "role": "active",
+      "group": "Pratiques"
+    },
+    "Musées": {
+      "role": "active",
+      "group": "Pratiques"
+    },
+    "Vacances": {
+      "role": "active",
+      "group": "Capital économique"
+    },
+    "Sport": {
+      "role": "active",
+      "group": "Pratiques"
+    },
+    "Information": {
+      "role": "active",
+      "group": "Goûts"
+    },
+    "Sexe": {
+      "role": "supplementary"
+    },
+    "Tranche d'âge": {
+      "role": "supplementary"
+    },
+    "Âge": {
+      "role": "numeric"
+    }
+  },
+  "recoding": {},
+  "categories": {
+    "Diplôme_primaire": {
+      "label": "Diplôme : primaire"
+    },
+    "Diplôme_secondaire": {
+      "label": "Diplôme : secondaire"
+    },
+    "Diplôme_supérieur": {
+      "label": "Diplôme : supérieur"
+    },
+    "Diplôme_troisième cycle": {
+      "label": "Diplôme : troisième cycle"
+    },
+    "Revenu_faible": {
+      "label": "Revenu : faible"
+    },
+    "Revenu_moyen": {
+      "label": "Revenu : moyen"
+    },
+    "Revenu_élevé": {
+      "label": "Revenu : élevé"
+    },
+    "Musique_variété": {
+      "label": "Musique : variété"
+    },
+    "Musique_rock": {
+      "label": "Musique : rock"
+    },
+    "Musique_jazz": {
+      "label": "Musique : jazz"
+    },
+    "Musique_classique": {
+      "label": "Musique : classique"
+    },
+    "Lecture_aucun livre": {
+      "label": "Lecture : aucun livre"
+    },
+    "Lecture_1 à 4 livres": {
+      "label": "Lecture : 1 à 4 livres"
+    },
+    "Lecture_5 ou plus": {
+      "label": "Lecture : 5 ou plus"
+    },
+    "Musées_jamais": {
+      "label": "Musées : jamais"
+    },
+    "Musées_parfois": {
+      "label": "Musées : parfois"
+    },
+    "Musées_souvent": {
+      "label": "Musées : souvent"
+    },
+    "Vacances_à la maison": {
+      "label": "Vacances : à la maison"
+    },
+    "Vacances_dans le pays": {
+      "label": "Vacances : dans le pays"
+    },
+    "Vacances_à l'étranger": {
+      "label": "Vacances : à l'étranger"
+    },
+    "Sport_aucun": {
+      "label": "Sport : aucun"
+    },
+    "Sport_football": {
+      "label": "Sport : football"
+    },
+    "Sport_salle de sport": {
+      "label": "Sport : salle de sport"
+    },
+    "Sport_golf ou tennis": {
+      "label": "Sport : golf ou tennis"
+    },
+    "Information_télévision": {
+      "label": "Information : télévision"
+    },
+    "Information_sites d'actualité": {
+      "label": "Information : sites d'actualité"
+    },
+    "Information_presse écrite": {
+      "label": "Information : presse écrite"
+    },
+    "Sexe_F": {
+      "label": "Femmes"
+    },
+    "Sexe_H": {
+      "label": "Hommes"
+    },
+    "Tranche d'âge_18-29": {
+      "label": "Âge 18-29"
+    },
+    "Tranche d'âge_30-49": {
+      "label": "Âge 30-49"
+    },
+    "Tranche d'âge_50+": {
+      "label": "Âge 50+"
+    }
+  },
+  "analysis": {
+    "correction": "greenacre",
+    "n_axes": 5,
+    "plane": [
+      0,
+      1
+    ],
+    "orientation": {
+      "0": [
+        "Diplôme_troisième cycle",
+        1
+      ],
+      "1": [
+        "Revenu_élevé",
+        1
+      ]
+    },
+    "flip": [],
+    "label_criterion": "contrib_axes",
+    "criterion_value": null,
+    "below_criterion": "fade"
+  },
+  "clustering": {
+    "active": true,
+    "n_axes": null,
+    "consolidate": true,
+    "k": 4,
+    "renumber": {},
+    "names": {
+      "1": "Faible capital",
+      "2": "Pôle économique",
+      "3": "Pôle culturel",
+      "4": "Positions moyennes"
+    },
+    "contours": true,
+    "method": "auto"
+  },
+  "supplementary": {
+    "weighted": null,
+    "individuals": null,
+    "n_perm": 10000,
+    "seed": 42
+  },
+  "tests": {
+    "active": true,
+    "n_perm": 2000,
+    "seed": 42,
+    "pairs": "all",
+    "cluster": true,
+    "circularity": [],
+    "robustness": true,
+    "redundancy_threshold": 0.7
+  },
+  "figures": {
+    "preset": "dissertation",
+    "font": "DejaVu Serif",
+    "font_size": 12,
+    "language": "fr",
+    "legend_title": "Variables",
+    "supplementary_legend": null,
+    "adjust_labels": true,
+    "common_limits": {
+      "margins": [
+        0.09,
+        0.18,
+        0.09,
+        0.09
+      ],
+      "relative": true
+    },
+    "list": null,
+    "individuals": {
+      "labels": "auto",
+      "n": 5,
+      "measure": "contribution",
+      "column": null,
+      "size": 10,
+      "other_clusters": true,
+      "force": {},
+      "leaves": 60
+    },
+    "options": {},
+    "extras": [],
+    "hidden": [],
+    "orders": {},
+    "bootstrap": {
+      "replicas": 500,
+      "seed": 42
+    }
+  },
+  "offsets": {}
+}

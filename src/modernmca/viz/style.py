@@ -13,7 +13,7 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter
 
-from ..i18n import language_of, tr_in
+from ..i18n import decimal_comma, localize_number, tr_in
 
 FONTS = ("DejaVu Serif", "Times New Roman", "Liberation Serif")
 DPI = 300
@@ -45,12 +45,12 @@ def new_figure(figsize=(10, 8)) -> tuple[Figure, object]:
 
 def decimal(value: float, decimals: int = 1, language: str = "pt_BR") -> str:
     text = f"{value:.{decimals}f}"
-    return text.replace(".", ",") if language_of(language) == "pt_BR" else text
+    return localize_number(text, language)
 
 
 def formatter(language: str = "pt_BR") -> FuncFormatter:
     """Axis ticks with up to 2 decimals, no trailing zeros, and the decimal comma where the language uses it."""
-    comma = language_of(language) == "pt_BR"
+    comma = decimal_comma(language)
 
     def fmt(v, _):
         if v == 0:

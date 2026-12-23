@@ -14,6 +14,7 @@ import warnings
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+SUFFIX = {"pt_BR": "pt", "en": "en", "fr": "fr"}  # language -> suffix of the image files
 
 
 def _neutral_copy(project: Path) -> Path:
@@ -44,16 +45,16 @@ def capture(folder: Path, language: str):
     from modernmca.i18n import set_language
 
     app = QApplication.instance() or QApplication(sys.argv)
-    app.setOrganizationName("ModernMCA-capturas")
+    app.setOrganizationName("ModernMCA-screenshots")
     QSettings().setValue("language", language)
     QSettings().remove("recent")  # the start screen comes out without file paths
     QSettings().remove("window")
     for key in QSettings().allKeys():
-        if key.startswith("instrucoes/"):
+        if key.startswith("instructions/"):
             QSettings().remove(key)
     set_language(language)
     install_qt_translations(app, language)
-    suffix = "en" if language == "en" else "pt"
+    suffix = SUFFIX[language]
     j = MainWindow()
     j.confirm_on_close = False
     j.resize(1680, 1050)
@@ -93,7 +94,7 @@ def capture(folder: Path, language: str):
     table_tab("hac_characterization")
     j.grab().save(str(folder / f"window_clusters_{suffix}.png"))
 
-    j.panel_tabs.setCurrentIndex(5)  # Testes
+    j.panel_tabs.setCurrentIndex(5)  # Tests
     pt = j.tests_panel
     pt.var_a.setCurrentIndex(0)
     pt.var_b.setCurrentIndex(2)
@@ -133,15 +134,15 @@ def capture(folder: Path, language: str):
 def export_figures(folder: Path, language: str):
     """README gallery: figures exported by the program (the same as "Export everything", at a lower resolution)."""
     from modernmca.analysis import Analysis
-    from modernmca.example import example_path
+    from modernmca.example import _CULTURAL_EXTRA, example_path
     from modernmca.i18n import set_language
     from modernmca.project import Project
 
     set_language(language)
-    suffix = "en" if language == "en" else "pt"
+    suffix = SUFFIX[language]
     a = Analysis(Project.load(example_path(language))).run()
     specs = a.figure_specs() + [{"id": "subclouds", "kind": "subclouds", "ellipses": "concentration",
-                                            "variable": "Age group" if language == "en" else "Faixa etária"}]
+                                "variable": _CULTURAL_EXTRA[language]["age_group"]}]
     for spec in specs:
         if spec["id"] in ("categories_cloud", "individuals_cloud", "dendrogram", "associations", "subclouds"):
             fig = a.figure(spec).fig
@@ -153,7 +154,7 @@ def main(argv=None):
     folder = Path(argv[0] if argv else "docs/img")
     folder.mkdir(parents=True, exist_ok=True)
     warnings.simplefilter("ignore")
-    for language in ("pt_BR", "en"):
+    for language in SUFFIX:
         capture(folder, language)
         export_figures(folder, language)
     print("\n".join(sorted(str(p) for p in folder.glob("*.png"))))

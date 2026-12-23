@@ -35,7 +35,7 @@ from ..analysis import Analysis
 from ..core import inputs
 from ..core.messages import MCAError
 from ..export import export_everything
-from ..i18n import language_of, set_language, tr
+from ..i18n import NATIVE_NAMES, language_of, set_language, tr
 from ..project import EXTENSION, Project
 from . import theme
 from .canvas import FigureWidget
@@ -68,8 +68,8 @@ class PreferencesDialog(QDialog):
         form = QFormLayout(self)
         self.language = QComboBox()
         self.language.addItem(tr("ui.pref.system"), "")
-        self.language.addItem("Português", "pt_BR")
-        self.language.addItem("English", "en")
+        for code, name in NATIVE_NAMES.items():
+            self.language.addItem(name, code)
         current = QSettings().value("language", "")
         self.language.setCurrentIndex(max(self.language.findData(current), 0))
         form.addRow(tr("ui.pref.language"), self.language)

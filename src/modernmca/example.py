@@ -34,26 +34,62 @@ def example_data(n: int = 60, seed: int = 1) -> pd.DataFrame:
 # Two latent factors, in the spirit of social spaces: the volume of capital (f1) and its structure (f2: cultural
 # on the positive side, economic on the negative one). The data are made up; they only serve to show the program.
 
-_CULTURAL_VARIABLES = {
-    # name pt, name en, combination (f1, f2), proportions, categories pt, categories en, group pt, group en
-    "Escolaridade": ("Education", (1.0, 0.5), (0.25, 0.35, 0.28, 0.12),
-                     ["fundamental", "médio", "superior", "pós-graduação"],
-                     ["primary", "secondary", "college", "postgraduate"], "Capital escolar", "Educational capital"),
-    "Renda": ("Income", (1.0, -0.7), (0.35, 0.40, 0.25), ["baixa", "média", "alta"], ["low", "middle", "high"],
-              "Capital econômico", "Economic capital"),
-    "Música": ("Music", (0.5, 1.0), (0.32, 0.26, 0.27, 0.15), ["sertanejo", "rock", "MPB", "erudita"],
-               ["country", "rock", "jazz", "classical"], "Gostos", "Tastes"),
-    "Leitura": ("Reading", (0.7, 1.0), (0.35, 0.40, 0.25), ["nenhum livro", "1 a 4 livros", "5 ou mais"],
-                ["no books", "1 to 4 books", "5 or more"], "Práticas", "Practices"),
-    "Museus": ("Museums", (0.6, 1.0), (0.45, 0.35, 0.20), ["nunca", "às vezes", "com frequência"],
-               ["never", "sometimes", "often"], "Práticas", "Practices"),
-    "Férias": ("Holidays", (1.0, -0.6), (0.40, 0.38, 0.22), ["em casa", "no país", "no exterior"],
-               ["at home", "in the country", "abroad"], "Capital econômico", "Economic capital"),
-    "Esporte": ("Sport", (0.8, -0.9), (0.30, 0.30, 0.25, 0.15), ["nenhum", "futebol", "academia", "golfe ou tênis"],
-                ["none", "football", "gym", "golf or tennis"], "Práticas", "Practices"),
-    "Jornal": ("News", (0.6, 0.6), (0.45, 0.35, 0.20), ["TV aberta", "portais", "jornal impresso"],
-               ["broadcast TV", "news sites", "printed paper"], "Gostos", "Tastes"),
+# each variable: combination (f1, f2), proportions and, per language, (name, categories in scale order, legend group)
+_CULTURAL_VARIABLES = [
+    ((1.0, 0.5), (0.25, 0.35, 0.28, 0.12), {
+        "pt_BR": ("Escolaridade", ["fundamental", "médio", "superior", "pós-graduação"], "Capital escolar"),
+        "en": ("Education", ["primary", "secondary", "college", "postgraduate"], "Educational capital"),
+        "fr": ("Diplôme", ["primaire", "secondaire", "supérieur", "troisième cycle"], "Capital scolaire")}),
+    ((1.0, -0.7), (0.35, 0.40, 0.25), {
+        "pt_BR": ("Renda", ["baixa", "média", "alta"], "Capital econômico"),
+        "en": ("Income", ["low", "middle", "high"], "Economic capital"),
+        "fr": ("Revenu", ["faible", "moyen", "élevé"], "Capital économique")}),
+    ((0.5, 1.0), (0.32, 0.26, 0.27, 0.15), {
+        "pt_BR": ("Música", ["sertanejo", "rock", "MPB", "erudita"], "Gostos"),
+        "en": ("Music", ["country", "rock", "jazz", "classical"], "Tastes"),
+        "fr": ("Musique", ["variété", "rock", "jazz", "classique"], "Goûts")}),
+    ((0.7, 1.0), (0.35, 0.40, 0.25), {
+        "pt_BR": ("Leitura", ["nenhum livro", "1 a 4 livros", "5 ou mais"], "Práticas"),
+        "en": ("Reading", ["no books", "1 to 4 books", "5 or more"], "Practices"),
+        "fr": ("Lecture", ["aucun livre", "1 à 4 livres", "5 ou plus"], "Pratiques")}),
+    ((0.6, 1.0), (0.45, 0.35, 0.20), {
+        "pt_BR": ("Museus", ["nunca", "às vezes", "com frequência"], "Práticas"),
+        "en": ("Museums", ["never", "sometimes", "often"], "Practices"),
+        "fr": ("Musées", ["jamais", "parfois", "souvent"], "Pratiques")}),
+    ((1.0, -0.6), (0.40, 0.38, 0.22), {
+        "pt_BR": ("Férias", ["em casa", "no país", "no exterior"], "Capital econômico"),
+        "en": ("Holidays", ["at home", "in the country", "abroad"], "Economic capital"),
+        "fr": ("Vacances", ["à la maison", "dans le pays", "à l'étranger"], "Capital économique")}),
+    ((0.8, -0.9), (0.30, 0.30, 0.25, 0.15), {
+        "pt_BR": ("Esporte", ["nenhum", "futebol", "academia", "golfe ou tênis"], "Práticas"),
+        "en": ("Sport", ["none", "football", "gym", "golf or tennis"], "Practices"),
+        "fr": ("Sport", ["aucun", "football", "salle de sport", "golf ou tennis"], "Pratiques")}),
+    ((0.6, 0.6), (0.45, 0.35, 0.20), {
+        "pt_BR": ("Jornal", ["TV aberta", "portais", "jornal impresso"], "Gostos"),
+        "en": ("News", ["broadcast TV", "news sites", "printed paper"], "Tastes"),
+        "fr": ("Information", ["télévision", "sites d'actualité", "presse écrite"], "Goûts")}),
+]
+# per language: names of sex, age group and age, the sex codes, the labels and the prefix of the ids
+_CULTURAL_EXTRA = {
+    "pt_BR": {"sex": "Sexo", "age_group": "Faixa etária", "age": "Idade", "codes": ("F", "M"),
+              "sex_labels": ("Mulheres", "Homens"), "age_label": "Idade", "id": "E",
+              "clusters": ["Pouco capital", "Polo econômico", "Polo cultural", "Posições médias"],
+              "legend": "Variáveis", "label": "{var}: {cat}", "file": "pesquisa_cultural"},
+    "en": {"sex": "Sex", "age_group": "Age group", "age": "Age", "codes": ("F", "M"),
+           "sex_labels": ("Women", "Men"), "age_label": "Age", "id": "R",
+           "clusters": ["Low capital", "Economic pole", "Cultural pole", "Middle positions"],
+           "legend": "Variables", "label": "{var}: {cat}", "file": "cultural_survey"},
+    "fr": {"sex": "Sexe", "age_group": "Tranche d'âge", "age": "Âge", "codes": ("F", "H"),
+           "sex_labels": ("Femmes", "Hommes"), "age_label": "Âge", "id": "R",
+           "clusters": ["Faible capital", "Pôle économique", "Pôle culturel", "Positions moyennes"],
+           "legend": "Variables", "label": "{var} : {cat}", "file": "enquete_culturelle"},
 }
+
+
+def _example_language(language) -> str:
+    from .i18n import language_of
+
+    return language_of(str(language))
 
 
 def _cut_prop(x, props, labels):
@@ -64,56 +100,56 @@ def _cut_prop(x, props, labels):
 def cultural_survey(n: int = 240, seed: int = 7, language: str = "pt_BR") -> pd.DataFrame:
     """Fictitious survey of cultural practices: 8 active variables, 2 categorical supplementary ones (sex and age group)
     and age (numeric). The same data in every language; only the text of the categories changes."""
-    en = str(language).lower().startswith("en")
+    lang = _example_language(language)
+    extra = _CULTURAL_EXTRA[lang]
     rng = np.random.default_rng(seed)
     f1, f2 = rng.normal(size=n), rng.normal(size=n)
     columns = {}
-    for name, (name_en, (a, b), props, cats, cats_en, _g, _g_en) in _CULTURAL_VARIABLES.items():
+    for (a, b), props, texts in _CULTURAL_VARIABLES:
+        name, cats, _group = texts[lang]
         x = a * f1 + b * f2 + rng.normal(scale=0.75, size=n)
-        columns[name_en if en else name] = _cut_prop(x, props, cats_en if en else cats)
+        columns[name] = _cut_prop(x, props, cats)
     age = np.clip(np.round(45 + 9 * f1 - 5 * f2 + rng.normal(scale=11, size=n)), 18, 85).astype(int)
-    sex = np.where(rng.random(n) < 0.5 + 0.08 * np.tanh(f2), "F", "M")
+    female, male = extra["codes"]
+    sex = np.where(rng.random(n) < 0.5 + 0.08 * np.tanh(f2), female, male)
     age_band = pd.cut(age, [0, 29, 49, 200], labels=["18-29", "30-49", "50+"]).astype(str)
-    columns["Sex" if en else "Sexo"] = sex
-    columns["Age group" if en else "Faixa etária"] = age_band
-    columns["Age" if en else "Idade"] = age
-    X = pd.DataFrame(columns, index=[f"{'R' if en else 'E'}{i:03d}" for i in range(1, n + 1)])
+    columns[extra["sex"]] = sex
+    columns[extra["age_group"]] = age_band
+    columns[extra["age"]] = age
+    X = pd.DataFrame(columns, index=[f"{extra['id']}{i:03d}" for i in range(1, n + 1)])
     X.index.name = "id"
     return X
 
 
 def cultural_survey_project(data_path, language: str = "pt_BR") -> dict:
     """Dictionary of the example's `.acm.json`: roles, legend groups, cluster names and figures."""
-    en = str(language).lower().startswith("en")
-    variables = {}
-    for name, (name_en, _c, _p, _cats, _cats_en, group, group_en) in _CULTURAL_VARIABLES.items():
-        variables[name_en if en else name] = {"role": "active", "group": group_en if en else group}
-    for name_pt, name_en, role in (("Sexo", "Sex", "supplementary"), ("Faixa etária", "Age group", "supplementary"),
-                                    ("Idade", "Age", "numeric")):
-        variables[name_en if en else name_pt] = {"role": role}
-    categories = {}
-    for name, (name_en, _c, _p, cats, cats_en, _g, _g_en) in _CULTURAL_VARIABLES.items():
-        var = name_en if en else name
-        for cat in (cats_en if en else cats):
-            categories[f"{var}_{cat}"] = {"label": f"{var}: {cat}"}
-    sup = {"Sex_F": "Women", "Sex_M": "Men"} if en else {"Sexo_F": "Mulheres", "Sexo_M": "Homens"}
+    lang = _example_language(language)
+    extra = _CULTURAL_EXTRA[lang]
+    variables, categories = {}, {}
+    for _c, _p, texts in _CULTURAL_VARIABLES:
+        name, cats, group = texts[lang]
+        variables[name] = {"role": "active", "group": group}
+        for cat in cats:
+            categories[f"{name}_{cat}"] = {"label": extra["label"].format(var=name, cat=cat)}
+    variables[extra["sex"]] = {"role": "supplementary"}
+    variables[extra["age_group"]] = {"role": "supplementary"}
+    variables[extra["age"]] = {"role": "numeric"}
+    for code, label in zip(extra["codes"], extra["sex_labels"]):
+        categories[f"{extra['sex']}_{code}"] = {"label": label}
     for band in ("18-29", "30-49", "50+"):
-        sup[f"{'Age group' if en else 'Faixa etária'}_{band}"] = f"{'Age' if en else 'Idade'} {band}"
-    categories.update({c: {"label": r} for c, r in sup.items()})
-    names = (["Low capital", "Economic pole", "Cultural pole", "Middle positions"] if en else
-             ["Pouco capital", "Polo econômico", "Polo cultural", "Posições médias"])
+        categories[f"{extra['age_group']}_{band}"] = {"label": f"{extra['age_label']} {band}"}
+    education, income = _CULTURAL_VARIABLES[0][2][lang], _CULTURAL_VARIABLES[1][2][lang]
     return {
         "data": {"path": str(data_path), "format": "variables", "id_column": "id"},
         "variables": variables,
         "categories": categories,
         "analysis": {"correction": "greenacre", "n_axes": 5, "plane": [0, 1],
-                     "orientation": {"0": ["Education_postgraduate" if en else "Escolaridade_pós-graduação", 1],
-                                    "1": ["Income_high" if en else "Renda_alta", 1]}},
+                     "orientation": {"0": [f"{education[0]}_{education[1][-1]}", 1],
+                                     "1": [f"{income[0]}_{income[1][-1]}", 1]}},
         "clustering": {"active": True, "consolidate": True, "k": 4,
-                       "names": {str(i + 1): n for i, n in enumerate(names)}},
+                       "names": {str(i + 1): n for i, n in enumerate(extra["clusters"])}},
         "tests": {"active": True, "n_perm": 2000, "seed": 42},
-        "figures": {"language": "en" if en else "pt_BR", "preset": "dissertation",
-                    "legend_title": "Variables" if en else "Variáveis"},
+        "figures": {"language": lang, "preset": "dissertation", "legend_title": extra["legend"]},
     }
 
 
@@ -126,12 +162,12 @@ def write_examples(folder) -> list:
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     files = []
-    for language, name in (("pt_BR", "pesquisa_cultural"), ("en", "cultural_survey")):
-        csv = folder / f"{name}.csv"
+    for language, extra in _CULTURAL_EXTRA.items():
+        csv = folder / f"{extra['file']}.csv"
         cultural_survey(language=language).to_csv(csv, encoding="utf-8", lineterminator="\n")
         proj = Project(cultural_survey_project(csv, language))
         proj.set_data(csv, proj.data["data"])
-        files += [csv, proj.save(folder / f"{name}.acm.json")]
+        files += [csv, proj.save(folder / f"{extra['file']}.acm.json")]
     return files
 
 
@@ -139,5 +175,4 @@ def example_path(language: str = "pt_BR"):
     """Example project shipped with the package (the one in the requested language)."""
     from pathlib import Path
 
-    name = "cultural_survey" if str(language).lower().startswith("en") else "pesquisa_cultural"
-    return Path(__file__).with_name("examples") / f"{name}.acm.json"
+    return Path(__file__).with_name("examples") / f"{_CULTURAL_EXTRA[_example_language(language)]['file']}.acm.json"

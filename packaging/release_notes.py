@@ -2,8 +2,8 @@
 
     python packaging/release_notes.py 0.2.0 > notes.md
 
-For each language: the version's section of its changelog (`CHANGELOG.md`, `CHANGELOG.pt-BR.md`) and the download
-instructions (`release_notes.en.md`, `release_notes.pt-BR.md`). Exits with an error if the version has no section in
+For each language: the version's section of its changelog (`CHANGELOG.md`, `CHANGELOG.fr.md`, `CHANGELOG.pt-BR.md`)
+and the download instructions (`release_notes.en.md`, `release_notes.fr.md`, `release_notes.pt-BR.md`). Exits with an error if the version has no section in
 one of the changelogs: every release comes out in every language. Standard library only (it runs in the publishing
 job without installing anything).
 """
@@ -15,7 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = (("English", "CHANGELOG.md", "release_notes.en.md"),
-           ("Português", "CHANGELOG.pt-BR.md", "release_notes.pt-BR.md"))
+             ("Français", "CHANGELOG.fr.md", "release_notes.fr.md"),
+             ("Português", "CHANGELOG.pt-BR.md", "release_notes.pt-BR.md"))
 
 
 def versions(text: str) -> list[str]:

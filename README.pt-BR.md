@@ -14,14 +14,14 @@
   <a href="https://github.com/lucastelso/ModernMCA/actions/workflows/ci.yml"><img alt="Testes" src="https://github.com/lucastelso/ModernMCA/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-1f77b4">
   <a href="LICENSE"><img alt="Licença AGPL-3.0" src="https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-blue"></a>
-  <img alt="Português e inglês" src="https://img.shields.io/badge/interface-Portugu%C3%AAs%20%7C%20English-ff7f0e">
+  <img alt="Português, inglês e francês" src="https://img.shields.io/badge/interface-Portugu%C3%AAs%20%7C%20English%20%7C%20Fran%C3%A7ais-ff7f0e">
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>Português</b> · <a href="docs/guia.md">Guia de uso</a> · <a href="CHANGELOG.md">Mudanças</a>
+  <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <b>Português</b> · <a href="docs/guide.pt-BR.md">Guia de uso</a> · <a href="CHANGELOG.pt-BR.md">Mudanças</a>
 </p>
 
-![Janela principal do ModernMCA: a nuvem de categorias e o seletor da taxa de inércia na barra de ferramentas](docs/img/janela_categorias_pt.png)
+![Janela principal do ModernMCA: a nuvem de categorias e o seletor da taxa de inércia na barra de ferramentas](docs/img/window_categories_pt.png)
 
 ---
 
@@ -46,16 +46,16 @@ mudança é recalculada em segundo plano.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/janela_classes_pt.png" alt="Classificação: indivíduos com os contornos das classes e a caracterização de cada classe"></td>
-    <td width="50%"><img src="docs/img/janela_testes_pt.png" alt="Painel Testes: qui-quadrado, p-valor por permutação, V de Cramér e o mapa de calor de todos os pares"></td>
+    <td width="50%"><img src="docs/img/window_clusters_pt.png" alt="Classificação: indivíduos com os contornos das classes e a caracterização de cada classe"></td>
+    <td width="50%"><img src="docs/img/window_tests_pt.png" alt="Painel Testes: qui-quadrado, p-valor por permutação, V de Cramér e o mapa de calor de todos os pares"></td>
   </tr>
   <tr>
     <td align="center"><sub>CAH de Ward nos primeiros eixos, com a caracterização de cada classe</sub></td>
     <td align="center"><sub>Testes de associação com p-valor por permutação</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/img/assistente_pt.png" alt="Assistente de importação"></td>
-    <td width="50%"><img src="docs/img/ajuda_pt.png" alt="Janela de ajuda do V de Cramér"></td>
+    <td width="50%"><img src="docs/img/wizard_pt.png" alt="Assistente de importação"></td>
+    <td width="50%"><img src="docs/img/help_pt.png" alt="Janela de ajuda do V de Cramér"></td>
   </tr>
   <tr>
     <td align="center"><sub>O assistente de importação detecta o formato e a coluna de identificação</sub></td>
@@ -75,7 +75,7 @@ Pegue os arquivos na **[versão mais recente](https://github.com/lucastelso/Mode
 | Qualquer Linux de 2022 em diante | `ModernMCA-…-x86_64.AppImage` | `chmod +x ModernMCA-*.AppImage` e rode |
 
 Depois de instalar, abra **Ajuda → Abrir exemplo** para carregar uma pesquisa fictícia de práticas culturais e
-experimentar todos os painéis. A interface segue o idioma (português ou inglês) e a aparência do sistema; em
+experimentar todos os painéis. A interface segue o idioma (português, inglês ou francês) e a aparência do sistema; em
 **Arquivo → Preferências** dá para trocar o idioma e escolher entre clara e escura (também em **Exibir →
 Aparência**).
 
@@ -100,12 +100,12 @@ os arquivos gravados por **Exportar tudo**.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/fig_nuvem_categorias_pt.png" alt="Nuvem de categorias"></td>
-    <td width="50%"><img src="docs/img/fig_nuvem_individuos_pt.png" alt="Nuvem de indivíduos com as classes"></td>
+    <td width="50%"><img src="docs/img/fig_categories_cloud_pt.png" alt="Nuvem de categorias"></td>
+    <td width="50%"><img src="docs/img/fig_individuals_cloud_pt.png" alt="Nuvem de indivíduos com as classes"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/img/fig_dendrograma_pt.png" alt="Dendrograma"></td>
-    <td width="50%"><img src="docs/img/fig_associacoes_pt.png" alt="Mapa de calor do V de Cramér"></td>
+    <td width="50%"><img src="docs/img/fig_dendrogram_pt.png" alt="Dendrograma"></td>
+    <td width="50%"><img src="docs/img/fig_associations_pt.png" alt="Mapa de calor do V de Cramér"></td>
   </tr>
 </table>
 
@@ -214,7 +214,7 @@ packaging/linux/build.sh             # AppImage, .deb e .rpm a partir de dist/mo
 
 Uma tag `v*` compila os pacotes de Linux e Windows no GitHub Actions, roda o `--selftest` em cada um (inclusive o
 `.deb` no Ubuntu e no Debian, o `.rpm` no Fedora e o AppImage no Ubuntu 22.04) e publica o release. Os textos da
-interface ficam em `src/modernmca/i18n/` e os da ajuda em `src/modernmca/ajuda/`, sempre nos dois idiomas.
+interface ficam em `src/modernmca/i18n/` e os da ajuda em `src/modernmca/help/`, sempre em todos os idiomas.
 
 ## Licença
 

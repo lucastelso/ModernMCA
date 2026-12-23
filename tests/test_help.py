@@ -17,13 +17,13 @@ SRC = Path(__file__).parents[1] / "src" / "modernmca"
 
 
 def test_same_entries_in_every_language():
-    pt, en = help.CATALOGS["pt_BR"], help.CATALOGS["en"]
-    assert set(pt) == set(en)
-    for key in pt:
-        for cat in (pt, en):
-            assert cat[key]["title"] and cat[key]["measures"], key
+    en = help.CATALOGS["en"]
+    for language, cat in help.CATALOGS.items():
+        assert set(cat) == set(en), language
+        for key in en:
+            assert cat[key]["title"] and cat[key]["measures"], (language, key)
             assert set(cat[key]) == {"title", "measures", "reading", "caveats", "ref"}
-        assert bool(pt[key]["ref"]) == bool(en[key]["ref"]), key
+            assert bool(cat[key]["ref"]) == bool(en[key]["ref"]), (language, key)
 
 
 @pytest.fixture(scope="module")
@@ -58,7 +58,7 @@ def test_every_shown_column_has_help(full_tables):
         index_names = [n for n in tab.index.names if n and n != "id"]  # "id" is the index of the user's data
         for col in list(tab.columns) + index_names:
             key = help.column_key(col)
-            for language in ("pt_BR", "en"):
+            for language in help.CATALOGS:
                 if help.text(key, language) is None:
                     missing.add((name, str(col), key, language))
     assert not missing, sorted(missing)
@@ -75,7 +75,7 @@ def test_keys_used_in_gui_exist():
         used |= set(re.findall(r'MEASURES = \(([^)]*)\)', text) and
                       re.findall(r'"([a-zA-Z0-9_]+)"', re.findall(r'MEASURES = \(([^)]*)\)', text)[0]))
     assert len(used) > 30
-    for language in ("pt_BR", "en"):
+    for language in help.CATALOGS:
         assert {u for u in used if help.text(u, language) is None} == set(), language
 
 
@@ -97,6 +97,9 @@ def test_result_reading():
     assert help.column_key("Ctr 2") == "contribution"
     assert help.column_key("p_permutation_1") == "p_permutation_axis"
     assert help.tooltip("V_Cramer", "pt_BR").startswith("V de Cramér:")
+    assert "association forte" in help.result_reading("V_Cramer", 0.52, "fr")
+    assert "0,52" in help.result_reading("V_Cramer", 0.52, "fr")
+    assert help.tooltip("V_Cramer", "fr").startswith("V de Cramér\u00a0:")
 
 
 def test_every_shown_column_has_translated_header(full_tables):

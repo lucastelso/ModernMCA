@@ -10,10 +10,10 @@ from __future__ import annotations
 import math
 import re
 
-from ..i18n import current_language, language_of, tr_in
-from . import en, pt_BR
+from ..i18n import current_language, language_of, localize_number, tr_in
+from . import en, fr, pt_BR
 
-CATALOGS = {"pt_BR": pt_BR.HELP, "en": en.HELP}
+CATALOGS = {"en": en.HELP, "fr": fr.HELP, "pt_BR": pt_BR.HELP}
 
 # columns whose name is not the help key
 _ALIASES = {
@@ -51,7 +51,7 @@ def tooltip(key: str, language: str | None = None) -> str:
     if not t:
         return ""
     first = t["measures"].split(". ")[0].rstrip(".") + "."
-    return f"{t['title']}: {first}"
+    return tr_in(language_of(language or current_language()), "help.tooltip", title=t["title"], text=first)
 
 
 def inputs(language: str | None = None) -> dict[str, dict]:
@@ -60,7 +60,7 @@ def inputs(language: str | None = None) -> dict[str, dict]:
 
 def _num(value: float, decimals: int, language: str) -> str:
     s = f"{value:.{decimals}f}"
-    return s.replace(".", ",") if language == "pt_BR" else s
+    return localize_number(s, language)
 
 
 def result_reading(key: str, value, language: str | None = None, **context) -> str | None:

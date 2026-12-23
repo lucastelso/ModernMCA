@@ -20,7 +20,7 @@ DisableProgramGroupPage=yes
 LicenseFile=..\..\LICENSE
 OutputDir=..\..\dist
 OutputBaseFilename=ModernMCA-{#Version}-windows-x64-setup
-SetupIconFile=..\icones\modernmca.ico
+SetupIconFile=..\icons\modernmca.ico
 UninstallDisplayIcon={app}\ModernMCA.exe
 Compression=lzma2/ultra64
 LZMAUseSeparateProcess=yes
@@ -34,6 +34,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

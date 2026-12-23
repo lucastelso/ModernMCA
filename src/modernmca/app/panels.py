@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..i18n import current_language, tr
+from ..i18n import NATIVE_NAMES, localize_number, tr
 from ..viz.categories import CRITERIA
 from ..viz.markers import CATALOG, PRESETS, marker, styles_by_group
 from ..viz.style import FONTS
@@ -360,7 +360,7 @@ class CategoriesPanel(Panel):
             n = freq.get(cat, 0)
             pct = 100 * n / total if total else 0.0
             item_n = _item_fixed(str(n))
-            item_pct = _item_fixed(f"{pct:.1f}".replace(".", ",") if current_language() == "pt_BR" else f"{pct:.1f}")
+            item_pct = _item_fixed(localize_number(f"{pct:.1f}"))
             for item in (item_n, item_pct):
                 item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
             if pct < self.RARE:
@@ -481,7 +481,7 @@ class AnalysisPanel(Panel):
         self.font = _combo([(f, f) for f in FONTS])
         self.font_size = QSpinBox()
         self.font_size.setRange(6, 30)
-        self.language = _combo([(None, tr("ui.language.interface")), ("pt_BR", "Português"), ("en", "English")])
+        self.language = _combo([(None, tr("ui.language.interface")), *NATIVE_NAMES.items()])
         self.adjust = QCheckBox()
         form.addRow(tr("ui.analysis.correction"), with_help(self.correction, "correction"))
         form.addRow(tr("ui.analysis.n_axes"), with_help(self.n_axes, "n_axes"))
@@ -717,7 +717,7 @@ class ClusteringPanel(Panel):
             self._blocker = False
             return
         self.suggested.setText(tr("ui.clustering.suggested", k=analysis.hac.k_suggested, n=analysis.hac.n_axes,
-                                 pct=f"{analysis.hac.pct_between_inertia:.1f}"))
+                                 pct=localize_number(f"{analysis.hac.pct_between_inertia:.1f}")))
         raw_clusters = analysis.raw_clusters
         for raw in sorted(raw_clusters.unique()):
             shown = int(analysis.clusters[raw_clusters == raw].iloc[0])

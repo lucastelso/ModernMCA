@@ -251,6 +251,34 @@ def test_open_example(qtbot, tmp_path):
     j.wait()
 
 
+def test_gui_in_french(qtbot, tmp_path):
+    """The French GUI: menus and panels, the French example, figure axes with a decimal comma, translated headers."""
+    from modernmca.app.common import header
+    from modernmca.app.window import MainWindow
+
+    set_language("fr")
+    try:
+        j = MainWindow()
+        j.confirm_on_close = False
+        qtbot.addWidget(j)
+        assert j.menuBar().actions()[0].text() == "Fichier"
+        assert j.panel_tabs.tabText(1) == "Modalités"
+        path = j.open_example(tmp_path)
+        assert path.name == "enquete_culturelle.acm.json"
+        j.project.data["figures"]["adjust_labels"] = False
+        j.recompute()
+        j.wait()
+        j.wait()
+        assert j.analysis.cluster_name(3) == "Pôle culturel"
+        label = j.figure_tabs.widget(0).figure.ax.get_xlabel()
+        assert label.startswith("Axe 1 (") and "," in label and "\u202f% de l'inertie ajustée" in label
+        assert header("mass") == "Masse" and header("v.test 1") == "Valeur-test 1"
+        assert "," in j.clustering_panel.suggested.text()
+        j.wait()
+    finally:
+        set_language("pt_BR")
+
+
 def _show_figure(window, fid):
     window.recompute()
     window.wait()

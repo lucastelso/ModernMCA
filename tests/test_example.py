@@ -11,7 +11,7 @@ from modernmca.example import cultural_survey, example_path
 from modernmca.project import Project
 
 
-@pytest.mark.parametrize("language", ["pt_BR", "en"])
+@pytest.mark.parametrize("language", ["pt_BR", "en", "fr"])
 def test_example_files_match_generator(language):
     proj = example_path(language)
     assert proj.exists()
@@ -20,7 +20,7 @@ def test_example_files_match_generator(language):
     pd.testing.assert_frame_equal(csv, generated, check_names=False)
 
 
-@pytest.mark.parametrize("language", ["pt_BR", "en"])
+@pytest.mark.parametrize("language", ["pt_BR", "en", "fr"])
 def test_example_runs_and_has_the_four_clusters(language):
     p = Project.load(example_path(language))
     assert p.warnings == []  # SHA-256 confere
@@ -32,6 +32,6 @@ def test_example_runs_and_has_the_four_clusters(language):
     assert a.clusters.nunique() == 4
     # orientation: postgraduate on the right of axis 1, high income at the top of axis 2
     G = a.model.column_coordinates()
-    pos = "Education_postgraduate" if language == "en" else "Escolaridade_pós-graduação"
-    high = "Income_high" if language == "en" else "Renda_alta"
+    pos = {"en": "Education_postgraduate", "pt_BR": "Escolaridade_pós-graduação", "fr": "Diplôme_troisième cycle"}[language]
+    high = {"en": "Income_high", "pt_BR": "Renda_alta", "fr": "Revenu_élevé"}[language]
     assert G.loc[pos, "Dim 1"] > 0 and G.loc[high, "Dim 2"] > 0

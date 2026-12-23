@@ -93,7 +93,7 @@ TEXTS: dict[str, str] = {
     "cli.formats": "formatos das figuras, separados por vírgula (png, svg, pdf)",
     "cli.no_html": "não gera o relatório HTML nem o mapa interativo",
     "cli.no_tests": "não roda os testes estatísticos",
-    "cli.language": "idioma das mensagens e das figuras (pt_BR ou en)",
+    "cli.language": "idioma das mensagens e das figuras (en, fr ou pt_BR)",
     "cli.selftest": "roda um exemplo completo e confere o resultado",
     "cli.generated": "{n} arquivo(s) gravado(s) em {folder}.",
     "cli.stage": "{stage}: {done}/{total}",
@@ -102,6 +102,7 @@ TEXTS: dict[str, str] = {
     "cli.error": "erro: {error}",
     "cli.warning": "aviso: {warning}",
     # ------------------------------------------------------------------ help: in your result
+    "help.tooltip": "{title}: {text}",
     "help.result.v.strong": "V = {v}: associação forte pela convenção de Cohen (1988).",
     "help.result.v.moderate": "V = {v}: associação moderada pela convenção de Cohen (1988).",
     "help.result.v.weak": "V = {v}: associação fraca pela convenção de Cohen (1988).",

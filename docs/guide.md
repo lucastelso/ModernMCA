@@ -1,17 +1,17 @@
 # ModernMCA user guide
 
-[Português](guia.md) · [Back to the README](../README.md)
+[Français](guide.fr.md) · [Português](guide.pt-BR.md) · [Back to the README](../README.md)
 
 This guide follows the app from top to bottom: opening data, the six panels on the left, the figures and tables on
 the right, saving and exporting. The screenshots use the fictitious survey of cultural practices that ships with the
 app (**Help → Open example**).
 
-![Start screen](img/inicio_en.png)
+![Start screen](img/start_en.png)
 
 With no data open, the **start screen** shows the four steps of the work, buttons to open data, a project or the
 example, and the recent files (also in **File → Open recent**).
 
-![Main window](img/janela_categorias_en.png)
+![Main window](img/window_categories_en.png)
 
 The window has four parts:
 
@@ -42,7 +42,7 @@ and ODS are accepted. Two layouts work:
   The columns are grouped into variables by a separator (`_`, `=`, `:`), at its first or last occurrence. In
   automatic mode, the grouping that makes each block sum to 1 on every row is chosen.
 
-![Import assistant](img/assistente_en.png)
+![Import assistant](img/wizard_en.png)
 
 The **import assistant** shows the detected format, the identifier column (a column with one distinct value per row)
 and a preview. For a 0/1 table you can rename the variable or the category of each column before confirming.
@@ -121,7 +121,7 @@ the dendrogram:
   all, each with its label).
 * Right-click the background of an individuals figure to change its labels only (**Individual labels in this figure**).
 
-![Clustering](img/janela_classes_en.png)
+![Clustering](img/window_clusters_en.png)
 
 ### Supplementary
 
@@ -135,7 +135,7 @@ the dendrogram:
 
 ### Tests
 
-![Tests](img/janela_testes_en.png)
+![Tests](img/window_tests_en.png)
 
 * **Test the pair**: the crosstab, adjusted residuals, χ², degrees of freedom, asymptotic p-value, **permutation
   p-value**, Cramér's V and the share of cells with expected count below 5. A line under the values reads the result
@@ -156,7 +156,7 @@ it, what to be careful about, and a reference. When there is already a result, a
 value (for example, "V = 0.41: moderate association by Cohen's (1988) convention"). **Help → Guide to the measures**
 gathers every note, with a search box.
 
-![Help window](img/ajuda_en.png)
+![Help window](img/help_en.png)
 
 ## 4. Figures
 
@@ -187,7 +187,7 @@ gathers every note, with a search box.
   category's position, 500 replicates), individuals in the background and passive categories;
 * title and size (in centimetres) of each figure.
 
-![Individuals by category, with concentration ellipses](img/fig_subnuvens_en.png)
+![Individuals by category, with concentration ellipses](img/fig_subclouds_en.png)
 
 **Figures → Manage figures…** lists every figure: untick those you do not want in the tabs and in Export everything,
 edit the options of any of them (default figures included) or remove the added ones. Supplementary individuals, when
@@ -238,9 +238,9 @@ modernmca --selftest
 
 ## 7. Language and appearance
 
-The interface opens in Portuguese when the system language is Portuguese, and in English otherwise. **File →
-Preferences** changes it. The figure language is set separately, in the Analysis panel, so you can work in one
-language and export figures in the other.
+The interface opens in French when the system language is French, in Portuguese when it is Portuguese, and in
+English otherwise. **File → Preferences** changes it. The figure language is set separately, in the Analysis panel,
+so you can work in one language and export figures in another.
 
 The appearance follows the system. **View → Appearance** (or **File → Preferences**) switches to **Light** or **Dark**
 at once, without reopening the window or recomputing the analysis, and the choice is remembered. Figures keep their

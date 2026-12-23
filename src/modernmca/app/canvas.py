@@ -215,7 +215,7 @@ class FigureWidget(QWidget):
 
     def hint(self, event) -> str | None:
         """Tooltip text of the point under the mouse: its name and coordinates in the plane."""
-        from ..i18n import current_language
+        from ..i18n import localize_number
 
         found = self.point_under(event)
         if found is None:
@@ -226,7 +226,7 @@ class FigureWidget(QWidget):
 
         def num(v):
             text = f"{v:.3f}"
-            return text.replace(".", ",") if current_language() == "pt_BR" else text
+            return localize_number(text)
 
         name = self.figure.names.get(key, str(key).removeprefix("sup:").removeprefix("ind:"))
         return tr("ui.figure.point_hint", name=name, x=x + 1, y=y + 1, vx=num(vx), vy=num(vy))

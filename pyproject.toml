@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "modernmca"
 version = "0.3.1"
-description = "Análise de Correspondências Múltiplas (ACM) e classificação, do núcleo estatístico às figuras / Multiple Correspondence Analysis, from the statistical core to the figures"
+description = "Multiple Correspondence Analysis (MCA) and clustering, from the statistical core to publication-ready figures"
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "Lucas" }]
@@ -17,6 +17,7 @@ classifiers = [
     "Environment :: X11 Applications :: Qt",
     "Intended Audience :: Science/Research",
     "Natural Language :: English",
+    "Natural Language :: French",
     "Natural Language :: Portuguese (Brazilian)",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",

@@ -1,17 +1,17 @@
 # Guia de uso do ModernMCA
 
-[English](guide.md) · [Voltar ao README](../README.pt-BR.md)
+[English](guide.md) · [Français](guide.fr.md) · [Voltar ao README](../README.pt-BR.md)
 
 Este guia percorre o programa de cima para baixo: abrir os dados, os seis painéis da esquerda, as figuras e as tabelas
 da direita, salvar e exportar. As capturas usam a pesquisa fictícia de práticas culturais que acompanha o programa
 (**Ajuda → Abrir exemplo**).
 
-![Tela inicial](img/inicio_pt.png)
+![Tela inicial](img/start_pt.png)
 
 Sem dados abertos, a **tela inicial** mostra os quatro passos do trabalho, os botões para abrir dados, um projeto ou
 o exemplo e os arquivos recentes (também em **Arquivo → Abrir recente**).
 
-![Janela principal](img/janela_categorias_pt.png)
+![Janela principal](img/window_categories_pt.png)
 
 A janela tem quatro partes:
 
@@ -41,7 +41,7 @@ separador, UTF-8 ou Latin-1), XLSX e ODS, em dois formatos:
   `Escolaridade=superior`. As colunas são agrupadas em variáveis por um separador (`_`, `=`, `:`), na primeira ou na
   última ocorrência. No modo automático, vale o agrupamento em que cada bloco soma 1 em todas as linhas.
 
-![Assistente de importação](img/assistente_pt.png)
+![Assistente de importação](img/wizard_pt.png)
 
 O **assistente de importação** mostra o formato detectado, a coluna de identificação (uma coluna com um valor diferente
 por linha) e uma prévia. Numa tabela 0/1, dá para renomear a variável ou a categoria de cada coluna antes de confirmar.
@@ -123,7 +123,7 @@ no dendrograma:
 * Com o botão direito no fundo de uma figura de indivíduos, os rótulos mudam só nela (**Rótulos dos indivíduos nesta
   figura**).
 
-![Classificação](img/janela_classes_pt.png)
+![Classificação](img/window_clusters_pt.png)
 
 ### Suplementares
 
@@ -137,7 +137,7 @@ no dendrograma:
 
 ### Testes
 
-![Testes](img/janela_testes_pt.png)
+![Testes](img/window_tests_pt.png)
 
 * **Testar o par**: a tabela cruzada, os resíduos ajustados, o χ², os graus de liberdade, o p-valor assintótico, o
   **p-valor por permutação**, o V de Cramér e a parcela de caselas com frequência esperada abaixo de 5. Uma linha
@@ -158,7 +158,7 @@ os cuidados e uma referência. Quando já há resultado, uma linha **"No seu res
 "V = 0,41: associação moderada pela convenção de Cohen (1988)"). **Ajuda → Guia das medidas** reúne todas as notas, com
 busca.
 
-![Janela de ajuda](img/ajuda_pt.png)
+![Janela de ajuda](img/help_pt.png)
 
 ## 4. Figuras
 
@@ -190,7 +190,7 @@ busca.
   de cada categoria, 500 réplicas), os indivíduos ao fundo e as categorias passivas;
 * título e tamanho (em centímetros) de cada figura.
 
-![Indivíduos por categoria, com as elipses de concentração](img/fig_subnuvens_pt.png)
+![Indivíduos por categoria, com as elipses de concentração](img/fig_subclouds_pt.png)
 
 **Figuras → Gerenciar figuras…** mostra todas as figuras: desmarque as que não quer nas abas e no Exportar tudo,
 edite as opções de qualquer uma (inclusive das figuras padrão) ou remova as acrescentadas. Os indivíduos suplementares,
@@ -242,9 +242,9 @@ O `generate` roda a análise, os testes e a exportação exatamente como **Expor
 
 ## 7. Idioma e aparência
 
-A interface abre em português quando o idioma do sistema é português, e em inglês nos demais casos. **Arquivo →
-Preferências** muda isso. O idioma das figuras é separado, no painel Análise: dá para trabalhar num idioma e exportar
-as figuras no outro.
+A interface abre em português quando o idioma do sistema é português, em francês quando é francês e em inglês nos
+demais casos. **Arquivo → Preferências** muda isso. O idioma das figuras é separado, no painel Análise: dá para
+trabalhar num idioma e exportar as figuras em outro.
 
 A aparência segue a do sistema. **Exibir → Aparência** (ou **Arquivo → Preferências**) troca para **Clara** ou
 **Escura** na hora, sem reabrir a janela nem refazer a análise, e a escolha fica guardada para as próximas vezes. As

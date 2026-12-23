@@ -15,7 +15,7 @@ description: |-
   Multiple Correspondence Analysis (MCA) desktop app.
   Standard, specific and fuzzy MCA, Ward clustering, supplementary elements,
   permutation tests (chi-square, Cramer's V) and publication-ready figures,
-  with an interface in English and Portuguese.
+  with an interface in English, French and Portuguese.
 contents:
   - src: ./dist/modernmca
     dst: /opt/modernmca

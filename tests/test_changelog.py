@@ -18,7 +18,7 @@ def _versions(file: str) -> list[str]:
 
 
 def test_changelogs_have_the_same_versions():
-    assert _versions("CHANGELOG.md") == _versions("CHANGELOG.pt-BR.md")
+    assert _versions("CHANGELOG.md") == _versions("CHANGELOG.pt-BR.md") == _versions("CHANGELOG.fr.md")
 
 
 def test_current_version_is_first_in_changelog():
@@ -32,10 +32,11 @@ def test_current_version_is_first_in_changelog():
 @pytest.mark.parametrize("version", _versions("CHANGELOG.md"))
 def test_release_notes_in_every_language(version):
     text = release_notes.notes(version)
-    english, portuguese = text.split("\n---\n")
+    english, french, portuguese = text.split("\n---\n")
     assert english.startswith("## English") and "### Download" in english and "| System |" in english
+    assert french.strip().startswith("## Français") and "| Système |" in french
     assert portuguese.strip().startswith("## Português") and "| Sistema |" in portuguese
-    assert len(english) > 300 and len(portuguese) > 300
+    assert min(len(english), len(french), len(portuguese)) > 300
 
 
 def test_version_without_section_fails():

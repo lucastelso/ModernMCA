@@ -14,7 +14,7 @@ from .. import help
 from ..core import robustness, stattests
 from ..i18n import tr
 from .canvas import FigureWidget
-from .common import HelpButton, Task, format_value, pandas_table, with_help
+from .common import HelpButton, format_value, pandas_table, with_help
 
 MEASURES = ("n", "chi2", "dof", "p_asymptotic", "p_permutation", "V_Cramer", "pct_expected_below_5")
 

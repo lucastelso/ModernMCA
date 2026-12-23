@@ -1,8 +1,9 @@
 # Changelog
 
-All notable changes to ModernMCA (em português: [CHANGELOG.pt-BR.md](CHANGELOG.pt-BR.md)). The format follows
-[Keep a Changelog](https://keepachangelog.com/) and the project uses [semantic versioning](https://semver.org/). Every
-version has a section in both files; the GitHub release notes are built from the two.
+All notable changes to ModernMCA (en français : [CHANGELOG.fr.md](CHANGELOG.fr.md); em português:
+[CHANGELOG.pt-BR.md](CHANGELOG.pt-BR.md)). The format follows [Keep a Changelog](https://keepachangelog.com/) and the
+project uses [semantic versioning](https://semver.org/). Every version has a section in each file; the GitHub release
+notes are built from them.
 
 ## [0.3.1] - 2026-12-23
 

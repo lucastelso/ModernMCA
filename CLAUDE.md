@@ -6,8 +6,9 @@ phases unless the author says otherwise. `docs/plano_app.md` (not versioned) hol
 ## Rules
 
 - **Development language is English**: code (modules, identifiers, comments, docstrings), tests, commit messages, CI,
-  scripts and the technical documentation. Portuguese (and every other GUI language) lives only in the translation
-  catalogs, the help texts, the example data and the user documentation (READMEs, guides, changelogs).
+  scripts and the technical documentation. The GUI languages (English, French and Brazilian Portuguese) live only in
+  the translation catalogs, the help texts, the example data and the user documentation (READMEs, guides,
+  changelogs), always in all three.
 - Environment and dependencies only with `uv` (`uv sync`, `uv run pytest`, `uv add`). Python ≥ 3.12 (`.python-version`
   pins 3.14, the one used for the packages; CI tests 3.12, 3.14, 3.15 and the minimum versions of the dependencies).
 - **The private fixtures (`tests/private_data/`) never go into git.** The repository is public. No data, results or
@@ -16,8 +17,11 @@ phases unless the author says otherwise. `docs/plano_app.md` (not versioned) hol
   `.gitignore` also ignores the old name of the folder (`tests/dados_privados/`).
 - **The golden tests run before every commit**: `uv run pytest` (with `tests/private_data/` present, no `golden` test
   may be skipped or fail).
-- **GUI strings only through the translation catalog** (`modernmca.i18n.tr`, catalogs `i18n/pt_BR.py` and `i18n/en.py`,
-  always with the same keys). Core warnings and errors are raised as `MCAWarning`/`MCAError` (`core/messages.py`), with
+- **GUI strings only through the translation catalog** (`modernmca.i18n.tr`, catalogs `i18n/en.py`, `i18n/fr.py` and
+  `i18n/pt_BR.py`, registered in `i18n.LANGUAGE_INFO`, always with the same keys). The French texts are written with an
+  ordinary space before « : ; ? ! % »; `i18n.fr.typography` turns it into the French no-break spaces. Numbers shown to
+  the user go through `i18n.localize_number`/`decimal_comma` (French and Portuguese use a decimal comma): never compare
+  the language with `"pt_BR"` to decide it. Core warnings and errors are raised as `MCAWarning`/`MCAError` (`core/messages.py`), with
   a code that is a catalog key. Table column names (`Dim 1`, `Ctr 1`, `v.test 1`, `pct_greenacre` etc.) are stable
   identifiers, used in the regression tests; the GUI translates the headers when showing them.
 - Commits without Claude's `Co-Authored-By` line.
@@ -60,25 +64,27 @@ a renamed key needs a migration.
   categories), `theme.py` (light, dark or system appearance; highlight colours and auxiliary text always through
   `theme.color` and `theme.secondary_text`, never fixed colours, so they stay readable on dark).
   Statistical tests run in `tests_pool`; figures and computations that use matplotlib, in `pool`;
-- `src/modernmca/help/`: texts of the "?" button (`pt_BR.py`, `en.py`, same keys). Every table column, measure,
+- `src/modernmca/help/`: texts of the "?" button (`en.py`, `fr.py`, `pt_BR.py`, same keys). Every table column, measure,
   parameter and test shown needs an entry in every language (`tests/test_help.py`). The texts are original and
   general: do not copy sentences or examples from the thesis;
 - `src/modernmca/i18n/`: catalogs; `tests/`: public tests with synthetic data and `test_golden.py` with the private
   fixtures (including `tests/private_data/dissertacao.acm.json`, the golden project); `legado/`: versions of June
   2026 (historical, not translated).
 - `src/modernmca/example.py` + `src/modernmca/examples/`: synthetic data of the selftest and the fictitious survey of
-  cultural practices (Help → Open example, screenshots and README). After changing the generator, run
+  cultural practices, one per language (`pesquisa_cultural`, `cultural_survey`, `enquete_culturelle`: the same data,
+  only the texts change; Help → Open example, screenshots and README). After changing the generator, run
   `write_examples("src/modernmca/examples")` (`tests/test_example.py` checks the files);
 - `packaging/`: PyInstaller (one-dir), AppImage/.deb/.rpm (`linux/build.sh`, nfpm), Inno Setup (`windows/`) and the
   icon (`icons/`); `.github/workflows/`: `ci.yml` (tests) and `release.yml` (tag `v*` → packages, `--selftest` in
   containers and the Release, with the notes of the changelogs);
-- `README.md` (English) and `README.pt-BR.md`, `docs/guide.md` and `docs/guia.md`, with the images of `docs/img/`,
-  made by `scripts/screenshots.py` from the fictitious example (never with the private data).
+- `README.md` (English), `README.fr.md` and `README.pt-BR.md`, `docs/guide.md`, `docs/guide.fr.md` and
+  `docs/guide.pt-BR.md`, with the images of `docs/img/` (suffix `_en`, `_fr`, `_pt`), made by `scripts/screenshots.py`
+  from the fictitious example (never with the private data).
 
 Release: update the version in `pyproject.toml` and `src/modernmca/__init__.py`, write the version's section **in
-every changelog** (`CHANGELOG.md` and `CHANGELOG.pt-BR.md`; `tests/test_changelog.py` checks), create the tag `vX.Y.Z`
-and push it; the workflow publishes the Release with a body in every language (`packaging/release_notes.py`, which
-joins the sections of the changelogs and `packaging/release_notes.{en,pt-BR}.md`).
+every changelog** (`CHANGELOG.md`, `CHANGELOG.fr.md` and `CHANGELOG.pt-BR.md`; `tests/test_changelog.py` checks),
+create the tag `vX.Y.Z` and push it; the workflow publishes the Release with a body in every language
+(`packaging/release_notes.py`, which joins the sections of the changelogs and `packaging/release_notes.{en,fr,pt-BR}.md`).
 
 GUI tests: `pytest-qt` in offscreen mode (`QT_QPA_PLATFORM=offscreen`); on windows created in a test, set
 `confirm_on_close = False` (otherwise the "Save changes?" dialog hangs pytest). No code path exercised by a test may

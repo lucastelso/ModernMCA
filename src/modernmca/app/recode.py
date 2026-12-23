@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from ..i18n import current_language, tr
+from ..i18n import localize_number, tr
 from .common import with_help
 
 
@@ -29,7 +29,7 @@ def _fixed(text: str) -> QTableWidgetItem:
 
 def _pct(value: float) -> str:
     text = f"{value:.1f}"
-    return text.replace(".", ",") if current_language() == "pt_BR" else text
+    return localize_number(text)
 
 
 class RecodeDialog(QDialog):

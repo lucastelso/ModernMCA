@@ -37,7 +37,7 @@ PLUGINS_OUT = ["platformthemes/*gtk3*", "tls/*", "networkinformation/*", "egldev
                 "wayland-graphics-integration-server/*", "wayland-graphics-integration-client/*server*",
                 "imageformats/*icns*", "imageformats/*tga*", "imageformats/*tiff*", "imageformats/*wbmp*",
                 "imageformats/*webp*"]
-QT_TRANSLATIONS = ("_pt_BR.qm", "_pt.qm", "_en.qm")  # the GUI languages (install_qt_translations)
+QT_TRANSLATIONS = ("_pt_BR.qm", "_pt.qm", "_en.qm", "_fr.qm")  # the GUI languages (install_qt_translations)
 
 
 def _out(dest: str) -> bool:

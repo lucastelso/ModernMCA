@@ -1,0 +1,241 @@
+id,Diplôme,Revenu,Musique,Lecture,Musées,Vacances,Sport,Information,Sexe,Tranche d'âge,Âge
+R001,secondaire,moyen,jazz,aucun livre,jamais,à la maison,golf ou tennis,sites d'actualité,H,30-49,34
+R002,supérieur,moyen,classique,5 ou plus,parfois,à la maison,football,sites d'actualité,H,50+,52
+R003,secondaire,faible,variété,1 à 4 livres,parfois,à la maison,golf ou tennis,télévision,H,30-49,40
+R004,secondaire,moyen,variété,aucun livre,parfois,à la maison,aucun,télévision,H,30-49,41
+R005,supérieur,moyen,rock,aucun livre,jamais,à la maison,salle de sport,télévision,H,30-49,38
+R006,primaire,faible,classique,1 à 4 livres,parfois,à la maison,aucun,sites d'actualité,H,30-49,34
+R007,primaire,élevé,jazz,1 à 4 livres,jamais,dans le pays,golf ou tennis,télévision,F,30-49,37
+R008,secondaire,élevé,variété,1 à 4 livres,jamais,à l'étranger,golf ou tennis,sites d'actualité,F,50+,68
+R009,primaire,faible,rock,1 à 4 livres,parfois,dans le pays,football,télévision,H,50+,50
+R010,secondaire,moyen,variété,aucun livre,jamais,à la maison,golf ou tennis,télévision,F,50+,50
+R011,secondaire,élevé,variété,aucun livre,jamais,à l'étranger,golf ou tennis,télévision,H,50+,61
+R012,secondaire,moyen,jazz,aucun livre,parfois,dans le pays,football,sites d'actualité,F,30-49,39
+R013,secondaire,faible,rock,5 ou plus,parfois,à la maison,aucun,sites d'actualité,F,30-49,41
+R014,primaire,faible,rock,aucun livre,parfois,à la maison,aucun,télévision,H,30-49,40
+R015,supérieur,élevé,variété,1 à 4 livres,jamais,dans le pays,salle de sport,télévision,H,30-49,48
+R016,primaire,moyen,jazz,5 ou plus,jamais,à l'étranger,salle de sport,télévision,H,30-49,47
+R017,secondaire,faible,jazz,1 à 4 livres,souvent,à la maison,aucun,sites d'actualité,F,30-49,33
+R018,primaire,faible,rock,aucun livre,souvent,dans le pays,aucun,télévision,H,50+,67
+R019,primaire,faible,rock,aucun livre,jamais,à la maison,aucun,télévision,H,18-29,24
+R020,primaire,faible,variété,aucun livre,jamais,à la maison,aucun,télévision,F,30-49,37
+R021,primaire,faible,variété,aucun livre,jamais,à la maison,aucun,télévision,H,30-49,32
+R022,secondaire,faible,rock,5 ou plus,parfois,dans le pays,football,sites d'actualité,H,18-29,18
+R023,primaire,faible,rock,1 à 4 livres,jamais,à la maison,aucun,presse écrite,H,30-49,32
+R024,troisième cycle,moyen,jazz,1 à 4 livres,parfois,à l'étranger,football,presse écrite,H,30-49,39
+R025,supérieur,élevé,rock,1 à 4 livres,jamais,dans le pays,salle de sport,télévision,H,50+,67
+R026,secondaire,élevé,jazz,5 ou plus,parfois,à la maison,football,télévision,H,30-49,38
+R027,primaire,faible,variété,aucun livre,jamais,à la maison,aucun,télévision,H,18-29,18
+R028,primaire,faible,jazz,1 à 4 livres,parfois,à la maison,aucun,télévision,H,30-49,32
+R029,secondaire,moyen,variété,aucun livre,parfois,à l'étranger,football,sites d'actualité,F,50+,53
+R030,supérieur,élevé,jazz,1 à 4 livres,jamais,à l'étranger,salle de sport,télévision,F,30-49,41
+R031,primaire,faible,rock,1 à 4 livres,jamais,à la maison,aucun,télévision,H,30-49,31
+R032,primaire,moyen,variété,aucun livre,jamais,à l'étranger,salle de sport,télévision,F,30-49,32
+R033,secondaire,faible,jazz,5 ou plus,parfois,à la maison,aucun,sites d'actualité,H,18-29,25
+R034,secondaire,faible,jazz,5 ou plus,souvent,à la maison,aucun,presse écrite,H,30-49,39
+R035,supérieur,élevé,jazz,5 ou plus,jamais,à l'étranger,football,sites d'actualité,H,50+,79
+R036,supérieur,faible,rock,1 à 4 livres,parfois,à la maison,aucun,sites d'actualité,F,30-49,42
+R037,troisième cycle,faible,classique,aucun livre,parfois,dans le pays,football,télévision,F,30-49,46
+R038,secondaire,élevé,variété,aucun livre,jamais,à l'étranger,golf ou tennis,télévision,H,50+,79
+R039,secondaire,élevé,jazz,1 à 4 livres,jamais,à la maison,football,télévision,F,50+,50
+R040,secondaire,moyen,rock,1 à 4 livres,jamais,dans le pays,salle de sport,télévision,H,50+,63
+R041,secondaire,moyen,jazz,5 ou plus,parfois,à la maison,aucun,télévision,F,50+,57
+R042,secondaire,élevé,rock,aucun livre,jamais,à l'étranger,salle de sport,télévision,F,50+,50
+R043,primaire,moyen,variété,aucun livre,jamais,à la maison,salle de sport,télévision,F,30-49,38
+R044,secondaire,faible,classique,5 ou plus,jamais,dans le pays,salle de sport,presse écrite,F,30-49,49
+R045,troisième cycle,moyen,classique,5 ou plus,souvent,à la maison,football,presse écrite,F,50+,55
+R046,primaire,faible,jazz,1 à 4 livres,jamais,à la maison,aucun,sites d'actualité,F,30-49,32
+R047,supérieur,élevé,classique,5 ou plus,parfois,à l'étranger,football,presse écrite,H,30-49,44
+R048,supérieur,faible,jazz,5 ou plus,souvent,à la maison,aucun,sites d'actualité,H,18-29,18
+R049,primaire,élevé,variété,aucun livre,souvent,dans le pays,aucun,télévision,F,30-49,35
+R050,supérieur,élevé,jazz,aucun livre,souvent,dans le pays,golf ou tennis,presse écrite,F,30-49,43
+R051,secondaire,élevé,variété,aucun livre,jamais,à l'étranger,salle de sport,télévision,F,50+,62
+R052,secondaire,faible,jazz,1 à 4 livres,parfois,à la maison,aucun,presse écrite,H,18-29,26
+R053,supérieur,moyen,jazz,1 à 4 livres,parfois,dans le pays,football,télévision,F,18-29,22
+R054,supérieur,faible,rock,5 ou plus,parfois,à la maison,aucun,presse écrite,H,50+,53
+R055,secondaire,faible,jazz,5 ou plus,parfois,dans le pays,aucun,sites d'actualité,F,30-49,49
+R056,supérieur,moyen,variété,1 à 4 livres,parfois,dans le pays,salle de sport,sites d'actualité,F,50+,52
+R057,secondaire,moyen,jazz,1 à 4 livres,parfois,dans le pays,salle de sport,sites d'actualité,F,50+,62
+R058,supérieur,élevé,rock,5 ou plus,parfois,dans le pays,salle de sport,presse écrite,H,50+,73
+R059,supérieur,élevé,rock,1 à 4 livres,parfois,à l'étranger,salle de sport,presse écrite,F,30-49,46
+R060,primaire,faible,rock,aucun livre,jamais,à l'étranger,aucun,sites d'actualité,H,50+,50
+R061,supérieur,moyen,classique,5 ou plus,parfois,à la maison,football,presse écrite,F,30-49,44
+R062,secondaire,faible,rock,1 à 4 livres,souvent,à la maison,football,télévision,F,30-49,43
+R063,supérieur,moyen,variété,1 à 4 livres,parfois,dans le pays,football,presse écrite,F,50+,57
+R064,primaire,moyen,variété,aucun livre,parfois,à la maison,football,sites d'actualité,H,18-29,29
+R065,primaire,faible,variété,aucun livre,jamais,dans le pays,salle de sport,sites d'actualité,H,30-49,36
+R066,secondaire,faible,jazz,1 à 4 livres,souvent,dans le pays,aucun,presse écrite,F,18-29,26
+R067,supérieur,moyen,classique,5 ou plus,parfois,dans le pays,golf ou tennis,sites d'actualité,F,30-49,42
+R068,supérieur,moyen,rock,5 ou plus,souvent,dans le pays,golf ou tennis,sites d'actualité,F,50+,54
+R069,primaire,faible,rock,aucun livre,parfois,dans le pays,aucun,télévision,H,18-29,19
+R070,primaire,moyen,variété,aucun livre,jamais,dans le pays,football,télévision,H,30-49,32
+R071,supérieur,élevé,jazz,1 à 4 livres,souvent,à l'étranger,football,presse écrite,H,50+,58
+R072,primaire,faible,rock,5 ou plus,parfois,à la maison,aucun,télévision,H,18-29,22
+R073,secondaire,moyen,rock,aucun livre,jamais,à la maison,football,télévision,H,30-49,47
+R074,secondaire,faible,jazz,1 à 4 livres,parfois,dans le pays,golf ou tennis,télévision,H,18-29,24
+R075,troisième cycle,élevé,classique,1 à 4 livres,souvent,dans le pays,salle de sport,sites d'actualité,H,30-49,49
+R076,secondaire,moyen,jazz,1 à 4 livres,parfois,à la maison,aucun,sites d'actualité,F,30-49,45
+R077,secondaire,moyen,variété,aucun livre,jamais,à l'étranger,salle de sport,télévision,H,50+,50
+R078,secondaire,moyen,variété,1 à 4 livres,jamais,à la maison,football,télévision,F,30-49,36
+R079,secondaire,moyen,rock,1 à 4 livres,jamais,à l'étranger,football,presse écrite,F,50+,57
+R080,troisième cycle,faible,classique,5 ou plus,souvent,à l'étranger,football,sites d'actualité,H,50+,54
+R081,primaire,moyen,rock,aucun livre,jamais,à la maison,football,télévision,F,30-49,45
+R082,secondaire,faible,jazz,1 à 4 livres,parfois,dans le pays,football,télévision,H,30-49,40
+R083,troisième cycle,moyen,classique,5 ou plus,souvent,dans le pays,aucun,presse écrite,H,30-49,48
+R084,supérieur,moyen,variété,1 à 4 livres,jamais,dans le pays,football,presse écrite,H,30-49,40
+R085,secondaire,moyen,variété,1 à 4 livres,parfois,à la maison,salle de sport,sites d'actualité,F,50+,59
+R086,primaire,faible,jazz,1 à 4 livres,parfois,à la maison,aucun,télévision,H,30-49,39
+R087,supérieur,élevé,rock,1 à 4 livres,parfois,à l'étranger,football,télévision,H,30-49,47
+R088,secondaire,moyen,variété,1 à 4 livres,jamais,dans le pays,football,sites d'actualité,F,30-49,46
+R089,troisième cycle,élevé,jazz,5 ou plus,souvent,dans le pays,football,sites d'actualité,H,50+,59
+R090,troisième cycle,moyen,classique,5 ou plus,souvent,dans le pays,aucun,presse écrite,F,50+,52
+R091,primaire,faible,rock,aucun livre,parfois,dans le pays,aucun,presse écrite,F,50+,56
+R092,troisième cycle,moyen,classique,aucun livre,jamais,dans le pays,salle de sport,sites d'actualité,F,50+,56
+R093,secondaire,moyen,rock,1 à 4 livres,jamais,dans le pays,salle de sport,télévision,F,50+,57
+R094,secondaire,élevé,rock,1 à 4 livres,souvent,dans le pays,football,presse écrite,H,50+,54
+R095,secondaire,moyen,variété,1 à 4 livres,jamais,à l'étranger,salle de sport,sites d'actualité,H,50+,65
+R096,primaire,élevé,variété,1 à 4 livres,parfois,à l'étranger,salle de sport,télévision,F,50+,55
+R097,primaire,faible,classique,5 ou plus,parfois,à la maison,aucun,presse écrite,F,18-29,18
+R098,secondaire,moyen,variété,1 à 4 livres,jamais,à l'étranger,golf ou tennis,télévision,H,50+,67
+R099,secondaire,faible,rock,1 à 4 livres,souvent,à la maison,aucun,télévision,F,18-29,26
+R100,primaire,faible,classique,1 à 4 livres,jamais,à la maison,aucun,sites d'actualité,F,18-29,18
+R101,supérieur,moyen,jazz,1 à 4 livres,parfois,dans le pays,aucun,sites d'actualité,H,30-49,39
+R102,supérieur,faible,rock,1 à 4 livres,souvent,à la maison,football,télévision,H,18-29,24
+R103,troisième cycle,faible,classique,5 ou plus,souvent,dans le pays,football,sites d'actualité,H,50+,60
+R104,troisième cycle,élevé,rock,5 ou plus,parfois,à l'étranger,golf ou tennis,sites d'actualité,H,50+,72
+R105,primaire,moyen,variété,1 à 4 livres,jamais,à la maison,salle de sport,sites d'actualité,F,18-29,23
+R106,primaire,moyen,variété,aucun livre,jamais,dans le pays,football,sites d'actualité,F,50+,52
+R107,secondaire,moyen,jazz,1 à 4 livres,souvent,à la maison,football,sites d'actualité,H,30-49,42
+R108,troisième cycle,moyen,classique,5 ou plus,souvent,à la maison,aucun,presse écrite,H,50+,63
+R109,supérieur,élevé,classique,5 ou plus,souvent,dans le pays,football,sites d'actualité,F,18-29,27
+R110,secondaire,moyen,jazz,1 à 4 livres,jamais,dans le pays,football,télévision,H,18-29,23
+R111,supérieur,élevé,jazz,1 à 4 livres,parfois,à l'étranger,golf ou tennis,sites d'actualité,F,50+,56
+R112,secondaire,moyen,variété,1 à 4 livres,parfois,dans le pays,golf ou tennis,télévision,F,30-49,48
+R113,secondaire,faible,jazz,aucun livre,jamais,à la maison,aucun,télévision,F,30-49,30
+R114,supérieur,faible,jazz,1 à 4 livres,parfois,à la maison,aucun,sites d'actualité,F,18-29,22
+R115,supérieur,moyen,rock,1 à 4 livres,jamais,dans le pays,football,sites d'actualité,F,30-49,49
+R116,secondaire,faible,variété,1 à 4 livres,jamais,à la maison,aucun,télévision,F,50+,52
+R117,supérieur,moyen,rock,1 à 4 livres,souvent,à la maison,aucun,sites d'actualité,H,18-29,28
+R118,primaire,faible,variété,aucun livre,jamais,dans le pays,football,télévision,F,50+,50
+R119,troisième cycle,moyen,classique,1 à 4 livres,parfois,dans le pays,salle de sport,presse écrite,H,30-49,46
+R120,secondaire,faible,variété,1 à 4 livres,souvent,à la maison,football,sites d'actualité,H,50+,73
+R121,secondaire,faible,rock,5 ou plus,parfois,dans le pays,salle de sport,sites d'actualité,H,30-49,48
+R122,supérieur,faible,classique,5 ou plus,souvent,à la maison,aucun,presse écrite,F,18-29,28
+R123,supérieur,moyen,jazz,1 à 4 livres,parfois,à la maison,aucun,sites d'actualité,H,50+,53
+R124,primaire,faible,variété,aucun livre,jamais,à la maison,aucun,télévision,F,30-49,33
+R125,primaire,faible,variété,aucun livre,jamais,à la maison,football,télévision,H,30-49,37
+R126,supérieur,moyen,jazz,5 ou plus,souvent,dans le pays,football,presse écrite,H,50+,54
+R127,primaire,moyen,variété,aucun livre,jamais,à la maison,salle de sport,télévision,F,30-49,30
+R128,secondaire,élevé,variété,aucun livre,jamais,à l'étranger,golf ou tennis,sites d'actualité,H,30-49,40
+R129,primaire,faible,rock,aucun livre,parfois,à la maison,aucun,télévision,H,30-49,47
+R130,supérieur,moyen,jazz,5 ou plus,souvent,à l'étranger,salle de sport,sites d'actualité,F,30-49,44
+R131,secondaire,moyen,rock,5 ou plus,jamais,à la maison,football,télévision,H,30-49,31
+R132,supérieur,élevé,variété,1 à 4 livres,parfois,à l'étranger,golf ou tennis,télévision,F,50+,64
+R133,secondaire,moyen,variété,1 à 4 livres,parfois,dans le pays,salle de sport,télévision,F,30-49,31
+R134,primaire,faible,variété,aucun livre,jamais,à la maison,football,télévision,H,18-29,20
+R135,troisième cycle,élevé,classique,1 à 4 livres,souvent,à l'étranger,golf ou tennis,presse écrite,H,30-49,48
+R136,supérieur,moyen,classique,5 ou plus,souvent,dans le pays,aucun,presse écrite,H,30-49,41
+R137,secondaire,moyen,rock,aucun livre,parfois,dans le pays,salle de sport,télévision,F,30-49,44
+R138,secondaire,moyen,jazz,aucun livre,jamais,à l'étranger,football,sites d'actualité,F,50+,59
+R139,secondaire,élevé,jazz,aucun livre,jamais,dans le pays,salle de sport,sites d'actualité,H,30-49,44
+R140,supérieur,faible,variété,1 à 4 livres,jamais,à la maison,aucun,télévision,F,30-49,42
+R141,troisième cycle,élevé,jazz,5 ou plus,jamais,à l'étranger,salle de sport,presse écrite,F,50+,62
+R142,secondaire,élevé,jazz,aucun livre,jamais,à la maison,salle de sport,télévision,H,30-49,34
+R143,supérieur,moyen,jazz,1 à 4 livres,parfois,dans le pays,salle de sport,presse écrite,H,30-49,46
+R144,secondaire,moyen,variété,aucun livre,jamais,dans le pays,football,télévision,H,30-49,33
+R145,secondaire,faible,jazz,1 à 4 livres,souvent,à la maison,aucun,sites d'actualité,H,30-49,46
+R146,secondaire,faible,rock,1 à 4 livres,souvent,à la maison,aucun,télévision,H,30-49,33
+R147,troisième cycle,élevé,classique,5 ou plus,souvent,dans le pays,football,presse écrite,H,50+,51
+R148,supérieur,moyen,variété,aucun livre,jamais,dans le pays,football,sites d'actualité,H,30-49,31
+R149,supérieur,faible,classique,5 ou plus,souvent,dans le pays,salle de sport,presse écrite,H,50+,52
+R150,secondaire,moyen,rock,aucun livre,parfois,dans le pays,aucun,sites d'actualité,H,30-49,37
+R151,secondaire,moyen,variété,aucun livre,jamais,à la maison,football,télévision,H,30-49,48
+R152,supérieur,moyen,variété,aucun livre,parfois,à la maison,football,télévision,F,30-49,42
+R153,primaire,élevé,variété,aucun livre,jamais,dans le pays,football,télévision,H,30-49,38
+R154,supérieur,élevé,variété,aucun livre,jamais,dans le pays,salle de sport,télévision,H,50+,62
+R155,secondaire,moyen,jazz,5 ou plus,parfois,à la maison,aucun,sites d'actualité,F,30-49,46
+R156,secondaire,faible,jazz,aucun livre,jamais,à la maison,salle de sport,sites d'actualité,H,30-49,37
+R157,primaire,faible,rock,aucun livre,jamais,à la maison,aucun,télévision,F,30-49,44
+R158,supérieur,moyen,jazz,5 ou plus,parfois,à la maison,football,sites d'actualité,F,18-29,29
+R159,troisième cycle,élevé,rock,1 à 4 livres,jamais,à l'étranger,golf ou tennis,sites d'actualité,F,50+,65
+R160,primaire,moyen,variété,aucun livre,jamais,à la maison,football,télévision,F,30-49,44
+R161,primaire,faible,rock,1 à 4 livres,jamais,à la maison,aucun,télévision,F,18-29,26
+R162,supérieur,élevé,jazz,1 à 4 livres,parfois,dans le pays,salle de sport,sites d'actualité,F,30-49,41
+R163,supérieur,élevé,jazz,1 à 4 livres,parfois,dans le pays,golf ou tennis,sites d'actualité,H,50+,58
+R164,primaire,faible,rock,aucun livre,parfois,à la maison,aucun,sites d'actualité,F,30-49,44
+R165,supérieur,moyen,classique,1 à 4 livres,jamais,dans le pays,football,sites d'actualité,F,50+,59
+R166,secondaire,moyen,variété,aucun livre,jamais,dans le pays,golf ou tennis,télévision,H,30-49,43
+R167,primaire,faible,variété,aucun livre,jamais,dans le pays,football,télévision,H,50+,52
+R168,supérieur,moyen,jazz,1 à 4 livres,souvent,dans le pays,salle de sport,presse écrite,F,30-49,47
+R169,supérieur,moyen,rock,5 ou plus,souvent,à la maison,aucun,sites d'actualité,F,30-49,47
+R170,secondaire,élevé,variété,aucun livre,jamais,à l'étranger,golf ou tennis,télévision,H,50+,65
+R171,supérieur,faible,jazz,1 à 4 livres,parfois,à la maison,aucun,presse écrite,F,30-49,35
+R172,supérieur,faible,classique,5 ou plus,souvent,à l'étranger,golf ou tennis,presse écrite,F,50+,73
+R173,secondaire,faible,jazz,5 ou plus,parfois,à la maison,aucun,sites d'actualité,H,30-49,36
+R174,secondaire,moyen,variété,aucun livre,jamais,à l'étranger,aucun,télévision,H,30-49,32
+R175,primaire,faible,variété,aucun livre,jamais,dans le pays,aucun,sites d'actualité,F,50+,51
+R176,primaire,faible,variété,aucun livre,jamais,dans le pays,football,télévision,H,30-49,35
+R177,troisième cycle,moyen,classique,5 ou plus,souvent,dans le pays,football,presse écrite,H,30-49,41
+R178,primaire,faible,jazz,aucun livre,jamais,dans le pays,football,presse écrite,F,18-29,18
+R179,troisième cycle,faible,classique,5 ou plus,parfois,à la maison,aucun,presse écrite,F,50+,51
+R180,secondaire,moyen,variété,1 à 4 livres,jamais,dans le pays,salle de sport,sites d'actualité,F,50+,57
+R181,supérieur,moyen,rock,5 ou plus,jamais,dans le pays,salle de sport,télévision,H,30-49,49
+R182,primaire,élevé,rock,aucun livre,jamais,dans le pays,salle de sport,sites d'actualité,F,50+,60
+R183,supérieur,élevé,jazz,5 ou plus,parfois,à l'étranger,golf ou tennis,sites d'actualité,F,50+,71
+R184,supérieur,faible,jazz,1 à 4 livres,parfois,à la maison,aucun,presse écrite,F,30-49,37
+R185,supérieur,élevé,rock,1 à 4 livres,jamais,à l'étranger,salle de sport,télévision,H,50+,60
+R186,troisième cycle,faible,classique,5 ou plus,souvent,à la maison,aucun,télévision,H,30-49,32
+R187,troisième cycle,élevé,classique,5 ou plus,parfois,dans le pays,salle de sport,sites d'actualité,F,50+,50
+R188,supérieur,élevé,rock,1 à 4 livres,jamais,à l'étranger,salle de sport,sites d'actualité,H,50+,68
+R189,troisième cycle,moyen,rock,aucun livre,parfois,dans le pays,golf ou tennis,sites d'actualité,H,50+,55
+R190,secondaire,moyen,rock,1 à 4 livres,jamais,à la maison,aucun,télévision,F,18-29,28
+R191,primaire,faible,variété,aucun livre,jamais,à la maison,football,télévision,H,30-49,37
+R192,supérieur,élevé,variété,aucun livre,parfois,à l'étranger,golf ou tennis,télévision,F,50+,54
+R193,supérieur,élevé,rock,5 ou plus,jamais,à l'étranger,golf ou tennis,sites d'actualité,H,30-49,49
+R194,secondaire,moyen,variété,1 à 4 livres,parfois,dans le pays,football,télévision,F,50+,50
+R195,primaire,élevé,rock,1 à 4 livres,parfois,à l'étranger,salle de sport,sites d'actualité,H,50+,51
+R196,secondaire,élevé,variété,aucun livre,jamais,dans le pays,golf ou tennis,sites d'actualité,H,30-49,41
+R197,troisième cycle,élevé,classique,5 ou plus,parfois,à l'étranger,salle de sport,presse écrite,H,30-49,40
+R198,supérieur,moyen,jazz,5 ou plus,souvent,dans le pays,football,presse écrite,H,50+,68
+R199,primaire,moyen,variété,1 à 4 livres,jamais,à l'étranger,golf ou tennis,télévision,H,30-49,32
+R200,troisième cycle,moyen,jazz,5 ou plus,souvent,à l'étranger,salle de sport,sites d'actualité,F,50+,61
+R201,primaire,moyen,variété,aucun livre,jamais,à la maison,football,télévision,F,30-49,44
+R202,supérieur,élevé,jazz,1 à 4 livres,jamais,à l'étranger,salle de sport,télévision,F,50+,65
+R203,troisième cycle,moyen,jazz,1 à 4 livres,parfois,à la maison,football,sites d'actualité,H,30-49,32
+R204,secondaire,élevé,rock,aucun livre,souvent,à l'étranger,salle de sport,presse écrite,H,50+,52
+R205,troisième cycle,élevé,classique,5 ou plus,souvent,dans le pays,football,presse écrite,F,50+,56
+R206,supérieur,élevé,rock,1 à 4 livres,parfois,dans le pays,golf ou tennis,presse écrite,F,50+,71
+R207,secondaire,faible,jazz,1 à 4 livres,jamais,à la maison,aucun,sites d'actualité,H,18-29,26
+R208,primaire,faible,variété,aucun livre,jamais,à la maison,aucun,télévision,F,18-29,18
+R209,secondaire,élevé,variété,5 ou plus,parfois,à l'étranger,salle de sport,presse écrite,H,50+,67
+R210,secondaire,faible,rock,5 ou plus,parfois,à la maison,aucun,télévision,H,30-49,45
+R211,secondaire,élevé,rock,1 à 4 livres,souvent,à l'étranger,salle de sport,télévision,F,50+,50
+R212,troisième cycle,moyen,classique,5 ou plus,souvent,dans le pays,golf ou tennis,sites d'actualité,H,30-49,43
+R213,primaire,faible,variété,aucun livre,parfois,à la maison,aucun,sites d'actualité,F,30-49,35
+R214,primaire,moyen,variété,aucun livre,jamais,dans le pays,football,télévision,F,30-49,33
+R215,secondaire,moyen,variété,1 à 4 livres,parfois,dans le pays,football,sites d'actualité,F,50+,57
+R216,troisième cycle,faible,rock,aucun livre,jamais,dans le pays,football,télévision,F,30-49,31
+R217,supérieur,faible,classique,1 à 4 livres,parfois,à la maison,football,sites d'actualité,F,30-49,39
+R218,secondaire,élevé,variété,aucun livre,jamais,dans le pays,golf ou tennis,télévision,F,30-49,48
+R219,secondaire,moyen,rock,1 à 4 livres,jamais,à la maison,aucun,télévision,H,18-29,25
+R220,secondaire,faible,variété,aucun livre,jamais,à la maison,golf ou tennis,télévision,F,30-49,42
+R221,supérieur,moyen,jazz,1 à 4 livres,souvent,dans le pays,aucun,sites d'actualité,F,30-49,41
+R222,primaire,moyen,variété,aucun livre,jamais,dans le pays,salle de sport,télévision,H,30-49,37
+R223,primaire,faible,variété,aucun livre,jamais,à la maison,salle de sport,télévision,H,30-49,44
+R224,supérieur,moyen,jazz,1 à 4 livres,parfois,dans le pays,salle de sport,sites d'actualité,H,30-49,34
+R225,supérieur,faible,jazz,1 à 4 livres,parfois,à la maison,aucun,sites d'actualité,H,30-49,38
+R226,secondaire,élevé,variété,1 à 4 livres,jamais,dans le pays,salle de sport,télévision,H,50+,61
+R227,secondaire,faible,variété,1 à 4 livres,jamais,à la maison,football,télévision,H,30-49,45
+R228,supérieur,moyen,variété,aucun livre,jamais,dans le pays,football,sites d'actualité,H,50+,55
+R229,primaire,moyen,variété,aucun livre,jamais,à la maison,salle de sport,télévision,H,18-29,28
+R230,secondaire,faible,rock,1 à 4 livres,parfois,à la maison,aucun,sites d'actualité,F,18-29,19
+R231,primaire,moyen,rock,aucun livre,jamais,dans le pays,salle de sport,télévision,F,50+,53
+R232,secondaire,moyen,rock,1 à 4 livres,jamais,à l'étranger,salle de sport,télévision,F,30-49,47
+R233,supérieur,moyen,jazz,5 ou plus,parfois,à l'étranger,football,presse écrite,F,50+,69
+R234,supérieur,élevé,jazz,1 à 4 livres,jamais,à l'étranger,salle de sport,télévision,H,50+,59
+R235,troisième cycle,élevé,classique,5 ou plus,souvent,à l'étranger,golf ou tennis,presse écrite,H,50+,51
+R236,primaire,moyen,variété,aucun livre,jamais,dans le pays,football,télévision,F,30-49,46
+R237,secondaire,élevé,jazz,aucun livre,parfois,à l'étranger,golf ou tennis,télévision,H,50+,50
+R238,secondaire,moyen,variété,aucun livre,jamais,à l'étranger,golf ou tennis,télévision,F,30-49,37
+R239,supérieur,faible,classique,5 ou plus,souvent,à la maison,football,presse écrite,H,50+,64
+R240,primaire,faible,rock,aucun livre,jamais,à la maison,aucun,télévision,H,30-49,37

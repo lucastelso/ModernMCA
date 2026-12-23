@@ -93,7 +93,7 @@ TEXTS: dict[str, str] = {
     "cli.formats": "figure formats, comma-separated (png, svg, pdf)",
     "cli.no_html": "skip the HTML report and the interactive map",
     "cli.no_tests": "skip the statistical tests",
-    "cli.language": "language of messages and figures (pt_BR or en)",
+    "cli.language": "language of messages and figures (en, fr or pt_BR)",
     "cli.selftest": "run a complete example and check the result",
     "cli.generated": "{n} file(s) written to {folder}.",
     "cli.stage": "{stage}: {done}/{total}",
@@ -102,6 +102,7 @@ TEXTS: dict[str, str] = {
     "cli.error": "error: {error}",
     "cli.warning": "warning: {warning}",
     # ------------------------------------------------------------------ help: in your result
+    "help.tooltip": "{title}: {text}",
     "help.result.v.strong": "V = {v}: strong association by Cohen's (1988) convention.",
     "help.result.v.moderate": "V = {v}: moderate association by Cohen's (1988) convention.",
     "help.result.v.weak": "V = {v}: weak association by Cohen's (1988) convention.",
