@@ -1,5 +1,5 @@
-"""Interface (pytest-qt, offscreen): abrir as duas formas da matriz, editar categoria, arrastar rótulo, salvar e
-reabrir o projeto, testes, exportar tudo e idiomas."""
+"""GUI (pytest-qt, offscreen): opening both forms of the matrix, editing a category, dragging a label, saving and
+reopening the project, tests, export everything and languages."""
 from __future__ import annotations
 
 import os
@@ -14,13 +14,13 @@ pytest.importorskip("pytestqt")
 
 from PySide6.QtCore import QSettings  # noqa: E402
 
-from modernmca.i18n import definir_idioma  # noqa: E402
+from modernmca.i18n import set_language  # noqa: E402
 
-CONFIG = {"formato": "auto", "coluna_id": "auto", "separador": "auto", "posicao": "auto", "agrupamento": None}
+CONFIG = {"format": "auto", "id_column": "auto", "separator": "auto", "position": "auto", "grouping": None}
 
 
 @pytest.fixture(autouse=True)
-def _ambiente(tmp_path, qapp):
+def _environment(tmp_path, qapp):
     QSettings.setDefaultFormat(QSettings.IniFormat)
     QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path / "config"))
     qapp.setOrganizationName("ModernMCA-testes")
@@ -29,408 +29,408 @@ def _ambiente(tmp_path, qapp):
 
 
 @pytest.fixture
-def arquivos(tmp_path, X_sint):
-    X_sint.assign(Nota=range(len(X_sint))).to_csv(tmp_path / "dados.csv")
-    pd.get_dummies(X_sint, prefix_sep="=").astype(int).to_csv(tmp_path / "disjuntiva.csv")
+def files(tmp_path, X_synth):
+    X_synth.assign(Nota=range(len(X_synth))).to_csv(tmp_path / "data.csv")
+    pd.get_dummies(X_synth, prefix_sep="=").astype(int).to_csv(tmp_path / "disjunctive.csv")
     return tmp_path
 
 
 @pytest.fixture
-def janela(qtbot, arquivos):
-    from modernmca.app.janela import JanelaPrincipal
+def window(qtbot, files):
+    from modernmca.app.window import MainWindow
 
-    j = JanelaPrincipal()
-    j.confirmar_ao_fechar = False
+    j = MainWindow()
+    j.confirm_on_close = False
     qtbot.addWidget(j)
-    j.projeto.dados["figuras"]["ajustar_rotulos"] = False
-    j.abrir_dados(arquivos / "dados.csv", CONFIG)
-    j.projeto.dados["figuras"]["ajustar_rotulos"] = False
-    j.projeto.dados["testes"]["n_perm"] = 99
-    j.recalcular()
-    j.esperar()
-    j.esperar()
+    j.project.data["figures"]["adjust_labels"] = False
+    j.open_data(files / "data.csv", CONFIG)
+    j.project.data["figures"]["adjust_labels"] = False
+    j.project.data["tests"]["n_perm"] = 99
+    j.recompute()
+    j.wait()
+    j.wait()
     yield j
-    j.modificado = False
-    j.esperar()
+    j.modified = False
+    j.wait()
 
 
-def test_abrir_tabela_de_variaveis(janela):
-    a = janela.analise
+def test_open_variables_table(window):
+    a = window.analysis
     assert a is not None
-    assert janela.projeto.papel("Nota") == "numerica"  # papel sugerido: número com muitos valores
-    assert a.modelo.n_variables_ == 6
-    figuras = [janela.abas_figuras.tabText(i) for i in range(janela.abas_figuras.count())]
-    assert figuras[0] == "Categorias" and "Dendrograma" in figuras
-    assert janela.abas_figuras.widget(0).figura is not None
-    assert janela.abas_tabelas.count() >= 10
+    assert window.project.role("Nota") == "numeric"  # suggested role: a number with many values
+    assert a.model.n_variables_ == 6
+    figures = [window.figure_tabs.tabText(i) for i in range(window.figure_tabs.count())]
+    assert figures[0] == "Categorias" and "Dendrograma" in figures
+    assert window.figure_tabs.widget(0).figure is not None
+    assert window.table_tabs.count() >= 10
 
 
-def test_abrir_disjuntiva_da_o_mesmo_resultado(qtbot, arquivos, janela):
-    from modernmca.app.assistente import AssistenteImportacao
-    from modernmca.app.janela import JanelaPrincipal
+def test_opening_disjunctive_gives_same_result(qtbot, files, window):
+    from modernmca.app.import_wizard import ImportWizard
+    from modernmca.app.window import MainWindow
 
-    assistente = AssistenteImportacao(arquivos / "disjuntiva.csv")
-    qtbot.addWidget(assistente)
-    assert assistente.leitura.formato == "disjuntiva"
-    assert assistente.grupos.rowCount() == 17
-    assistente.grupos.item(0, 1).setText("RendaX")  # editar o agrupamento
-    assert assistente.configuracao()["agrupamento"] is not None
-    assistente.grupos.item(0, 1).setText("Escola")
-    j2 = JanelaPrincipal()
-    j2.confirmar_ao_fechar = False
+    wizard = ImportWizard(files / "disjunctive.csv")
+    qtbot.addWidget(wizard)
+    assert wizard.reading.file_format == "disjunctive"
+    assert wizard.groups.rowCount() == 17
+    wizard.groups.item(0, 1).setText("RendaX")  # edit the grouping
+    assert wizard.settings()["grouping"] is not None
+    wizard.groups.item(0, 1).setText("Escola")
+    j2 = MainWindow()
+    j2.confirm_on_close = False
     qtbot.addWidget(j2)
-    j2.abrir_dados(arquivos / "disjuntiva.csv", CONFIG)
-    j2.esperar()
-    j2.esperar()
+    j2.open_data(files / "disjunctive.csv", CONFIG)
+    j2.wait()
+    j2.wait()
     import numpy as np
 
-    np.testing.assert_allclose(j2.analise.modelo.eigenvalues_raw_, janela.analise.modelo.eigenvalues_raw_)
-    j2.modificado = False
+    np.testing.assert_allclose(j2.analysis.model.eigenvalues_raw_, window.analysis.model.eigenvalues_raw_)
+    j2.modified = False
 
 
-def test_editar_forma_e_rotulo_de_categoria(janela):
-    pc = janela.painel_categorias
-    i = pc.linha("Renda_alta")
+def test_edit_category_shape_and_label(window):
+    pc = window.categories_panel
+    i = pc.row("Renda_alta")
     assert i >= 0
-    pc.tabela.item(i, 1).setText("Renda: alta")
-    forma = pc.tabela.cellWidget(i, 3)
-    forma.setCurrentIndex(forma.findData("h_vazado"))
-    modo = pc.tabela.cellWidget(i, 6)
-    modo.setCurrentIndex(modo.findData("mostrar"))
-    assert janela.projeto.categoria("Renda_alta") == {"rotulo": "Renda: alta", "marcador": "h_vazado",
-                                                       "modo_rotulo": "mostrar"}
-    janela.recalcular()
-    janela.esperar()
-    janela.esperar()
-    fig = janela.abas_figuras.widget(0).figura
-    assert fig.rotulos["Renda_alta"].texto.get_text() == "Renda: alta"
-    assert "Renda: alta" in janela.analise.tabelas()["categorias"]["rotulo"].values
+    pc.table.item(i, 1).setText("Renda: alta")
+    shape = pc.table.cellWidget(i, 3)
+    shape.setCurrentIndex(shape.findData("h_hollow"))
+    mode = pc.table.cellWidget(i, 6)
+    mode.setCurrentIndex(mode.findData("show"))
+    assert window.project.category("Renda_alta") == {"label": "Renda: alta", "marker": "h_hollow",
+                                                       "label_mode": "show"}
+    window.recompute()
+    window.wait()
+    window.wait()
+    fig = window.figure_tabs.widget(0).figure
+    assert fig.labels["Renda_alta"].text.get_text() == "Renda: alta"
+    assert "Renda: alta" in window.analysis.tables()["categories"]["label"].values
 
 
-def test_arrastar_rotulo_salvar_e_reabrir(qtbot, janela, tmp_path):
-    from modernmca.app.janela import JanelaPrincipal
+def test_drag_label_save_and_reopen(qtbot, window, tmp_path):
+    from modernmca.app.window import MainWindow
 
-    canvas = janela.abas_figuras.widget(0)
-    chave = next(k for k in canvas.figura.rotulos if not k.startswith("sup:"))
-    canvas.arrastar(chave, 0.25, -0.1)
-    janela.esperar()
-    assert janela.projeto.deslocamentos("nuvem_categorias")[chave] == pytest.approx((0.25, -0.1))
-    from modernmca.viz.rotulos import deslocamento_atual
+    canvas = window.figure_tabs.widget(0)
+    key = next(k for k in canvas.figure.labels if not k.startswith("sup:"))
+    canvas.drag(key, 0.25, -0.1)
+    window.wait()
+    assert window.project.offsets("categories_cloud")[key] == pytest.approx((0.25, -0.1))
+    from modernmca.viz.labels import current_offset
 
-    assert deslocamento_atual(janela.abas_figuras.widget(0).figura.rotulos[chave]) == pytest.approx((0.25, -0.1))
-    janela.salvar_como(tmp_path / "projeto")
-    assert (tmp_path / "projeto.acm.json").exists() and not janela.modificado
-    j2 = JanelaPrincipal()
-    j2.confirmar_ao_fechar = False
+    assert current_offset(window.figure_tabs.widget(0).figure.labels[key]) == pytest.approx((0.25, -0.1))
+    window.save_as(tmp_path / "project")
+    assert (tmp_path / "project.acm.json").exists() and not window.modified
+    j2 = MainWindow()
+    j2.confirm_on_close = False
     qtbot.addWidget(j2)
-    j2.abrir_projeto(tmp_path / "projeto.acm.json")
-    j2.esperar()
-    j2.esperar()
-    assert j2.projeto.deslocamentos("nuvem_categorias")[chave] == pytest.approx((0.25, -0.1))
-    assert deslocamento_atual(j2.abas_figuras.widget(0).figura.rotulos[chave]) == pytest.approx((0.25, -0.1))
-    janela.restaurar_rotulos("nuvem_categorias", chave)
-    assert chave not in janela.projeto.deslocamentos("nuvem_categorias")
-    j2.modificado = False
+    j2.open_project(tmp_path / "project.acm.json")
+    j2.wait()
+    j2.wait()
+    assert j2.project.offsets("categories_cloud")[key] == pytest.approx((0.25, -0.1))
+    assert current_offset(j2.figure_tabs.widget(0).figure.labels[key]) == pytest.approx((0.25, -0.1))
+    window.restore_labels("categories_cloud", key)
+    assert key not in window.project.offsets("categories_cloud")
+    j2.modified = False
 
 
-def test_painel_testes_e_exportar_tudo(janela, tmp_path):
-    pt = janela.painel_testes
+def test_tests_panel_and_export_everything(window, tmp_path):
+    pt = window.tests_panel
     pt.var_a.setCurrentText("Renda")
     pt.var_b.setCurrentText("Escola")
-    pt.testar_par()
-    janela.esperar()
-    assert pt.valores["V_Cramer"].text() not in ("", "—")
-    assert "V = " in pt.leitura.text()
-    pt.todos_pares()
-    janela.esperar()
-    assert pt.tab_pares.model().rowCount() == 21  # 6 ativas + a classe: 7 variáveis, 21 pares
-    pt.robustez()
-    janela.esperar()
-    abas = [janela.abas_tabelas.tabText(i) for i in range(janela.abas_tabelas.count())]
-    assert "Associações" in abas and "Robustez" in abas
-    janela.exportar(tmp_path / "saida")
-    janela.esperar(120_000)
-    assert (tmp_path / "saida" / "tabelas.xlsx").exists()
-    assert "associacoes" in pd.ExcelFile(tmp_path / "saida" / "tabelas.xlsx").sheet_names
-    assert (tmp_path / "saida" / "figuras" / "nuvem_categorias.pdf").exists()
+    pt.test_pair()
+    window.wait()
+    assert pt.values["V_Cramer"].text() not in ("", "—")
+    assert "V = " in pt.reading.text()
+    pt.all_pairs()
+    window.wait()
+    assert pt.tab_pairs.model().rowCount() == 21  # 6 active + the cluster: 7 variables, 21 pairs
+    pt.robustness()
+    window.wait()
+    tabs = [window.table_tabs.tabText(i) for i in range(window.table_tabs.count())]
+    assert "Associações" in tabs and "Robustez" in tabs
+    window.export(tmp_path / "output")
+    window.wait(120_000)
+    assert (tmp_path / "output" / "tables.xlsx").exists()
+    assert "associations" in pd.ExcelFile(tmp_path / "output" / "tables.xlsx").sheet_names
+    assert (tmp_path / "output" / "figures" / "categories_cloud.pdf").exists()
 
 
-def test_trocar_idioma(janela):
-    nova = janela.aplicar_idioma("en")
-    nova.esperar()
-    nova.esperar()
+def test_switch_language(window):
+    new = window.apply_language("en")
+    new.wait()
+    new.wait()
     try:
-        assert nova.menuBar().actions()[0].text() == "File"
-        assert nova.abas_paineis.tabText(0) == "Variables"
-        assert QSettings().value("idioma") == "en"
-        assert "Axis 1" in nova.abas_figuras.widget(0).figura.ax.get_xlabel()
+        assert new.menuBar().actions()[0].text() == "File"
+        assert new.panel_tabs.tabText(0) == "Variables"
+        assert QSettings().value("language") == "en"
+        assert "Axis 1" in new.figure_tabs.widget(0).figure.ax.get_xlabel()
     finally:
-        nova.modificado = False
-        nova.close()
-        definir_idioma("pt_BR")
+        new.modified = False
+        new.close()
+        set_language("pt_BR")
 
 
-def test_idioma_inicial(monkeypatch):
+def test_initial_language(monkeypatch):
     from PySide6.QtCore import QLocale
 
-    from modernmca.app import janela as mod
+    from modernmca.app import window as mod
 
     monkeypatch.setattr(mod.QLocale, "system", staticmethod(lambda: QLocale("pt_BR")))
-    assert mod.idioma_inicial() == "pt_BR"
+    assert mod.initial_language() == "pt_BR"
     monkeypatch.setattr(mod.QLocale, "system", staticmethod(lambda: QLocale("de_DE")))
-    assert mod.idioma_inicial() == "en"
-    QSettings().setValue("idioma", "pt_BR")
-    assert mod.idioma_inicial() == "pt_BR"
+    assert mod.initial_language() == "en"
+    QSettings().setValue("language", "pt_BR")
+    assert mod.initial_language() == "pt_BR"
 
 
-def test_ajuda_e_guia(qtbot):
-    from modernmca.app.comum import BotaoAjuda, GuiaMedidas, html_ajuda
+def test_help_and_guide(qtbot):
+    from modernmca.app.common import HelpButton, MeasuresGuide, help_html
 
-    botao = BotaoAjuda("V_Cramer", valor=lambda: 0.52)
-    qtbot.addWidget(botao)
-    botao.click()
-    assert "No seu resultado" in botao.janela.texto.toHtml()
-    assert "forte" in botao.janela.texto.toHtml()
-    guia = GuiaMedidas()
-    qtbot.addWidget(guia)
-    guia.busca.setText("Cramér")
-    visiveis = [guia.lista.item(i).text() for i in range(guia.lista.count()) if not guia.lista.item(i).isHidden()]
-    assert visiveis and all(isinstance(v, str) for v in visiveis)
-    assert "Referência" in html_ajuda("chi2")
-
-
-def test_seletor_de_inercia_na_barra(janela):
-    """Barra principal: Bruta | Benzécri | Greenacre, em sincronia com o painel Análise e com o rótulo dos eixos."""
-    acoes = janela.acoes_inercia
-    assert set(acoes) == {"none", "benzecri", "greenacre"}
-    assert acoes["greenacre"].isChecked()
-    for valor in ("none", "benzecri", "greenacre"):
-        acoes[valor].trigger()
-        assert janela.projeto.dados["analise"]["correcao"] == valor
-        assert janela.painel_analise.correcao.currentData() == valor
-        assert janela.timer.isActive()  # o recálculo foi agendado
-        janela.recalcular()
-        janela.esperar()
-        janela.esperar()
-        assert janela.analise.modelo.correction_effective_ == valor
-    janela.painel_analise.correcao.setCurrentIndex(janela.painel_analise.correcao.findData("benzecri"))
-    assert acoes["benzecri"].isChecked()
+    button = HelpButton("V_Cramer", value=lambda: 0.52)
+    qtbot.addWidget(button)
+    button.click()
+    assert "No seu resultado" in button.window.text.toHtml()
+    assert "forte" in button.window.text.toHtml()
+    guide = MeasuresGuide()
+    qtbot.addWidget(guide)
+    guide.search_box.setText("Cramér")
+    visible = [guide.entries.item(i).text() for i in range(guide.entries.count()) if not guide.entries.item(i).isHidden()]
+    assert visible and all(isinstance(v, str) for v in visible)
+    assert "Referência" in help_html("chi2")
 
 
-def test_cabecalhos_traduzidos():
-    from modernmca.app.comum import cabecalho
+def test_inertia_selector_in_toolbar(window):
+    """Main toolbar: Raw | Benzécri | Greenacre, in sync with the Analysis panel and with the axis labels."""
+    actions = window.inertia_actions
+    assert set(actions) == {"none", "benzecri", "greenacre"}
+    assert actions["greenacre"].isChecked()
+    for value in ("none", "benzecri", "greenacre"):
+        actions[value].trigger()
+        assert window.project.data["analysis"]["correction"] == value
+        assert window.analysis_panel.correction.currentData() == value
+        assert window.timer.isActive()  # the recomputation was scheduled
+        window.recompute()
+        window.wait()
+        window.wait()
+        assert window.analysis.model.correction_effective_ == value
+    window.analysis_panel.correction.setCurrentIndex(window.analysis_panel.correction.findData("benzecri"))
+    assert actions["benzecri"].isChecked()
 
-    definir_idioma("en")
-    assert cabecalho("massa") == "Mass"
-    assert cabecalho("Contr 2") == "Ctr 2"
-    assert cabecalho("v.teste 1") == "Test value 1"
-    assert cabecalho("pct_esperadas_menor_5") == "% expected < 5"
-    assert cabecalho("Renda_alta") == "Renda_alta"  # dados do usuário ficam como estão
-    definir_idioma("pt_BR")
-    assert cabecalho("massa") == "Massa"
-    assert cabecalho("p_permutacao_3") == "p perm. eixo 3"
+
+def test_translated_headers():
+    from modernmca.app.common import header
+
+    set_language("en")
+    assert header("mass") == "Mass"
+    assert header("Ctr 2") == "Ctr 2"
+    assert header("v.test 1") == "Test value 1"
+    assert header("pct_expected_below_5") == "% expected < 5"
+    assert header("Renda_alta") == "Renda_alta"  # user data stay as they are
+    set_language("pt_BR")
+    assert header("mass") == "Massa"
+    assert header("p_permutation_3") == "p perm. eixo 3"
 
 
-def test_abrir_exemplo(qtbot, tmp_path):
-    from modernmca.app.janela import JanelaPrincipal
+def test_open_example(qtbot, tmp_path):
+    from modernmca.app.window import MainWindow
 
-    definir_idioma("en")
-    j = JanelaPrincipal()
-    j.confirmar_ao_fechar = False
+    set_language("en")
+    j = MainWindow()
+    j.confirm_on_close = False
     qtbot.addWidget(j)
-    j.projeto.dados["figuras"]["ajustar_rotulos"] = False
-    caminho = j.abrir_exemplo(tmp_path)
-    assert caminho.name == "cultural_survey.acm.json" and (tmp_path / "cultural_survey.csv").exists()
-    j.projeto.dados["figuras"]["ajustar_rotulos"] = False
-    j.recalcular()
-    j.esperar()
-    j.esperar()
-    assert j.analise.modelo.n_variables_ == 8
-    assert j.analise.classes.nunique() == 4
-    assert j.analise.nome_classe(3) == "Cultural pole"
-    j.esperar()
+    j.project.data["figures"]["adjust_labels"] = False
+    path = j.open_example(tmp_path)
+    assert path.name == "cultural_survey.acm.json" and (tmp_path / "cultural_survey.csv").exists()
+    j.project.data["figures"]["adjust_labels"] = False
+    j.recompute()
+    j.wait()
+    j.wait()
+    assert j.analysis.model.n_variables_ == 8
+    assert j.analysis.clusters.nunique() == 4
+    assert j.analysis.cluster_name(3) == "Cultural pole"
+    j.wait()
 
 
-def _mostrar_figura(janela, fid):
-    janela.recalcular()
-    janela.esperar()
-    janela.esperar()
-    i = [e["id"] for e in janela.especs].index(fid)
-    janela.abas_figuras.setCurrentIndex(i)
-    janela.esperar()
-    janela.esperar()
-    return janela.abas_figuras.widget(i).figura
+def _show_figure(window, fid):
+    window.recompute()
+    window.wait()
+    window.wait()
+    i = [e["id"] for e in window.specs].index(fid)
+    window.figure_tabs.setCurrentIndex(i)
+    window.wait()
+    window.wait()
+    return window.figure_tabs.widget(i).figure
 
 
-def test_rotulos_dos_individuos_no_painel_e_no_menu_da_figura(janela):
+def test_individual_labels_in_panel_and_figure_menu(window):
     from modernmca.i18n import tr
 
-    p = janela.painel_classificacao
-    p.modo_rotulos.setCurrentIndex(p.modo_rotulos.findData("nenhum"))
-    assert janela.projeto.dados["figuras"]["individuos"]["rotulos"] == "nenhum"
-    assert not p.n_rotulos.isEnabled()
-    assert _mostrar_figura(janela, "nuvem_individuos").rotulos == {}
+    p = window.clustering_panel
+    p.labels_mode.setCurrentIndex(p.labels_mode.findData("none"))
+    assert window.project.data["figures"]["individuals"]["labels"] == "none"
+    assert not p.n_labels.isEnabled()
+    assert _show_figure(window, "individuals_cloud").labels == {}
 
-    menu = janela.montar_menu_figura("nuvem_individuos", "fundo")
+    menu = window.build_figure_menu("individuals_cloud", "background")
     sub = menu.actions()[-1].menu()
-    next(a for a in sub.actions() if a.text() == tr("ui.rotulos_ind.todos")).trigger()
-    assert janela.projeto.opcoes_figura("nuvem_individuos") == {"rotulos": "todos"}
-    fig = _mostrar_figura(janela, "nuvem_individuos")
-    assert len(fig.rotulos) > 0
+    next(a for a in sub.actions() if a.text() == tr("ui.labels_ind.all")).trigger()
+    assert window.project.figure_options("individuals_cloud") == {"labels": "all"}
+    fig = _show_figure(window, "individuals_cloud")
+    assert len(fig.labels) > 0
 
-    ind = str(janela.analise.modelo.row_index_[0])
-    menu = janela.montar_menu_figura("nuvem_individuos", "ponto", ind)
-    next(a for a in menu.actions() if a.text() == tr("ui.figura.esconder_ind", nome=ind)).trigger()
-    assert janela.projeto.dados["figuras"]["individuos"]["forcar"] == {ind: "esconder"}
-    assert ind not in _mostrar_figura(janela, "nuvem_individuos").rotulos
+    ind = str(window.analysis.model.row_index_[0])
+    menu = window.build_figure_menu("individuals_cloud", "point", ind)
+    next(a for a in menu.actions() if a.text() == tr("ui.figure.hide_ind", name=ind)).trigger()
+    assert window.project.data["figures"]["individuals"]["force"] == {ind: "hide"}
+    assert ind not in _show_figure(window, "individuals_cloud").labels
 
-    from modernmca.app.paineis import DialogoIndividuos
+    from modernmca.app.panels import IndividualsDialog
 
-    dialogo = DialogoIndividuos(janela.analise, janela.projeto.dados["figuras"]["individuos"]["forcar"])
-    dialogo.busca.setText(ind)
-    visiveis = [i for i in range(dialogo.tabela.rowCount()) if not dialogo.tabela.isRowHidden(i)]
-    assert visiveis and all(ind in dialogo.tabela.item(i, 0).text() for i in visiveis)
-    dialogo.todos_automatico()
-    dialogo.busca.setText("")
-    dialogo.tabela.selectRow(1)
-    dialogo.definir_selecionados("mostrar")
-    p.definir_forcados(dialogo.forcados())
-    assert janela.projeto.dados["figuras"]["individuos"]["forcar"] == {str(janela.analise.modelo.row_index_[1]): "mostrar"}
+    dialog = IndividualsDialog(window.analysis, window.project.data["figures"]["individuals"]["force"])
+    dialog.search_box.setText(ind)
+    visible = [i for i in range(dialog.table.rowCount()) if not dialog.table.isRowHidden(i)]
+    assert visible and all(ind in dialog.table.item(i, 0).text() for i in visible)
+    dialog.all_automatic()
+    dialog.search_box.setText("")
+    dialog.table.selectRow(1)
+    dialog.set_selected("show")
+    p.set_forced(dialog.forced())
+    assert window.project.data["figures"]["individuals"]["force"] == {str(window.analysis.model.row_index_[1]): "show"}
 
 
-def test_clique_direito_acha_rotulo_ponto_e_fundo(janela):
+def test_right_click_finds_label_point_and_background(window):
     from matplotlib.backend_bases import MouseEvent
 
-    janela.projeto.dados["figuras"]["individuos"]["rotulos"] = "nenhum"
-    fig = _mostrar_figura(janela, "nuvem_individuos")
-    canvas = janela.abas_figuras.widget(janela.abas_figuras.currentIndex())
-    colecao, ids = fig.pontos[0]
-    x, y = fig.ax.transData.transform(colecao.get_offsets()[0])
-    evento = MouseEvent("button_press_event", canvas.canvas, x, y, button=3)
-    assert canvas.alvo(evento) == ("ponto", ids[0])
+    window.project.data["figures"]["individuals"]["labels"] = "none"
+    fig = _show_figure(window, "individuals_cloud")
+    canvas = window.figure_tabs.widget(window.figure_tabs.currentIndex())
+    collection, ids = fig.points[0]
+    x, y = fig.ax.transData.transform(collection.get_offsets()[0])
+    event = MouseEvent("button_press_event", canvas.canvas, x, y, button=3)
+    assert canvas.target(event) == ("point", ids[0])
     x0, y0 = fig.ax.transAxes.transform((0.999, 0.999))
-    assert canvas.alvo(MouseEvent("button_press_event", canvas.canvas, x0, y0, button=3))[0] == "fundo"
+    assert canvas.target(MouseEvent("button_press_event", canvas.canvas, x0, y0, button=3))[0] == "background"
 
 
-def test_tabelas_calculadas_em_segundo_plano_e_atualizadas_no_lugar(janela):
-    assert "categorias" in janela._tabelas_base
-    vistas = [janela.abas_tabelas.widget(i) for i in range(janela.abas_tabelas.count())]
-    janela.projeto.dados["categorias"].setdefault("Renda_alta", {})["rotulo"] = "Renda alta!"
-    janela.recalcular()
-    janela.esperar()
-    janela.esperar()
-    assert [janela.abas_tabelas.widget(i) for i in range(janela.abas_tabelas.count())] == vistas
-    cat = next(v for v in vistas if v.objectName() == "tabela_categorias").model().df
-    assert cat.loc["Renda_alta", "rotulo"] == "Renda alta!"
+def test_tables_computed_in_background_and_updated_in_place(window):
+    assert "categories" in window._base_tables
+    views = [window.table_tabs.widget(i) for i in range(window.table_tabs.count())]
+    window.project.data["categories"].setdefault("Renda_alta", {})["label"] = "Renda alta!"
+    window.recompute()
+    window.wait()
+    window.wait()
+    assert [window.table_tabs.widget(i) for i in range(window.table_tabs.count())] == views
+    cat = next(v for v in views if v.objectName() == "table_categories").model().df
+    assert cat.loc["Renda_alta", "label"] == "Renda alta!"
 
 
-def test_icones_de_marcador_rapidos():
+def test_marker_icons_are_fast():
     import time
 
-    from modernmca.app import paineis
-    from modernmca.viz.marcadores import CATALOGO
+    from modernmca.app import panels
+    from modernmca.viz.markers import CATALOG
 
-    paineis._ICONES.clear()
-    inicio = time.perf_counter()
-    icones = [paineis.icone_marcador(c, "#123456") for c in CATALOGO]
-    assert time.perf_counter() - inicio < 0.5
-    assert all(not i.isNull() for i in icones)
-
-
-def test_resultados_dos_testes_continuam_depois_de_mudar_uma_cor(janela):
-    pt = janela.painel_testes
-    pt.todos_pares()
-    janela.esperar()
-    janela.esperar()
-    assert len(pt.tab_pares.model().df)
-    modelo = janela.analise.modelo
-    janela.projeto.dados["categorias"].setdefault("Renda_alta", {})["cor"] = "#ff0000"
-    janela.recalcular()
-    janela.esperar()
-    janela.esperar()
-    assert janela.analise.associacoes is not None and len(pt.tab_pares.model().df)
-    assert janela.analise.modelo.F_ is modelo.F_  # a ACM não foi refeita
-    janela.projeto.dados["variaveis"].setdefault("Midia", {})["papel"] = "ignorada"
-    janela.recalcular()
-    janela.esperar()
-    janela.esperar()
-    assert janela.analise.associacoes is None and not len(pt.tab_pares.model().df)
+    panels._ICONS.clear()
+    start = time.perf_counter()
+    icons = [panels.marker_icon(c, "#123456") for c in CATALOG]
+    assert time.perf_counter() - start < 0.5
+    assert all(not i.isNull() for i in icons)
 
 
-def test_figura_aparece_antes_do_ajuste_dos_rotulos(janela, monkeypatch):
-    from modernmca.viz import rotulos
+def test_test_results_remain_after_color_change(window):
+    pt = window.tests_panel
+    pt.all_pairs()
+    window.wait()
+    window.wait()
+    assert len(pt.tab_pairs.model().df)
+    model = window.analysis.model
+    window.project.data["categories"].setdefault("Renda_alta", {})["color"] = "#ff0000"
+    window.recompute()
+    window.wait()
+    window.wait()
+    assert window.analysis.associations is not None and len(pt.tab_pairs.model().df)
+    assert window.analysis.model.F_ is model.F_  # the MCA was not redone
+    window.project.data["variables"].setdefault("Midia", {})["role"] = "ignored"
+    window.recompute()
+    window.wait()
+    window.wait()
+    assert window.analysis.associations is None and not len(pt.tab_pairs.model().df)
 
-    rotulos.limpar_cache()
-    janela.projeto.dados["figuras"]["ajustar_rotulos"] = True
-    canvas = janela.abas_figuras.widget(0)
-    mostradas = []
-    original = canvas.mostrar
-    monkeypatch.setattr(canvas, "mostrar", lambda f: mostradas.append(f.pendente) or original(f))
-    janela.recalcular()
+
+def test_figure_appears_before_label_adjustment(window, monkeypatch):
+    from modernmca.viz import labels
+
+    labels.clear_cache()
+    window.project.data["figures"]["adjust_labels"] = True
+    canvas = window.figure_tabs.widget(0)
+    shown = []
+    original = canvas.show
+    monkeypatch.setattr(canvas, "show", lambda f: shown.append(f.pending) or original(f))
+    window.recompute()
     for _ in range(4):
-        janela.esperar()
-    assert mostradas[:2] == [True, False]
-    assert not canvas.ajustando.isVisibleTo(canvas)
+        window.wait()
+    assert shown[:2] == [True, False]
+    assert not canvas.adjusting.isVisibleTo(canvas)
 
 
-def test_salvar_figura_grava_a_300_dpi(janela, tmp_path):
+def test_save_figure_writes_300_dpi(window, tmp_path):
     from PIL import Image
 
-    janela.salvar_figura("nuvem_categorias", tmp_path / "figura.png")
-    janela.esperar()
-    janela.esperar()
-    with Image.open(tmp_path / "figura.png") as img:
+    window.save_figure("categories_cloud", tmp_path / "figure.png")
+    window.wait()
+    window.wait()
+    with Image.open(tmp_path / "figure.png") as img:
         assert round(img.info["dpi"][0]) == 300
-    janela.salvar_figura("nuvem_categorias", tmp_path / "figura.svg")
-    janela.esperar()
-    assert (tmp_path / "figura.svg").read_text(encoding="utf-8").lstrip().startswith("<?xml")
+    window.save_figure("categories_cloud", tmp_path / "figure.svg")
+    window.wait()
+    assert (tmp_path / "figure.svg").read_text(encoding="utf-8").lstrip().startswith("<?xml")
 
 
-def test_cancelar_tarefa_longa(janela):
+def test_cancel_long_task(window):
     import time
 
     from modernmca.i18n import tr
 
-    def longa(p):
+    def long(p):
         for i in range(500):
             p("x", i, 500)
             time.sleep(0.01)
-        return "fim"
+        return "end"
 
-    concluidas = []
-    janela.rodar(longa, concluidas.append, pool=janela.pool_testes)
-    assert not janela.bt_cancelar.isHidden()
-    janela.cancelar_tarefas()
-    janela.esperar()
-    assert concluidas == []
-    assert janela.situacao.text() == tr("ui.situacao.cancelado")
-    assert janela.bt_cancelar.isHidden()
-
-
-def test_soltar_rotulo_nao_refaz_a_figura(janela):
-    canvas = janela.abas_figuras.widget(0)
-    fig = canvas.figura
-    chave = next(k for k in fig.rotulos if not k.startswith("sup:"))
-    canvas.arrastar(chave, 0.2, 0.1)
-    janela.esperar()
-    assert canvas.figura is fig and not canvas.desatualizada
-    assert fig.rotulos[chave].seta is not None and fig.rotulos[chave].seta.xyann == pytest.approx(
-        fig.rotulos[chave].texto.get_position())
+    done = []
+    window.run(long, done.append, pool=window.tests_pool)
+    assert not window.bt_cancel.isHidden()
+    window.cancel_tasks()
+    window.wait()
+    assert done == []
+    assert window.status.text() == tr("ui.status.cancelled")
+    assert window.bt_cancel.isHidden()
 
 
-def test_arrasto_com_o_mouse_redesenha_so_o_rotulo(janela):
+def test_releasing_label_does_not_redo_figure(window):
+    canvas = window.figure_tabs.widget(0)
+    fig = canvas.figure
+    key = next(k for k in fig.labels if not k.startswith("sup:"))
+    canvas.drag(key, 0.2, 0.1)
+    window.wait()
+    assert canvas.figure is fig and not canvas.outdated
+    assert fig.labels[key].arrow is not None and fig.labels[key].arrow.xyann == pytest.approx(
+        fig.labels[key].text.get_position())
+
+
+def test_mouse_drag_redraws_only_the_label(window):
     from matplotlib.backend_bases import MouseEvent, PickEvent
 
-    canvas = janela.abas_figuras.widget(0)
-    fig = canvas.figura
-    chave = next(k for k in fig.rotulos if not k.startswith("sup:"))
-    r = fig.rotulos[chave]
-    x, y = fig.ax.transData.transform(r.texto.get_position())
-    apertar = MouseEvent("button_press_event", canvas.canvas, x, y, button=1)
-    canvas._pegar(PickEvent("pick_event", canvas.canvas, apertar, r.texto))
-    assert r.texto.get_animated()
-    canvas._mover(MouseEvent("motion_notify_event", canvas.canvas, x + 30, y + 20, button=1))
-    canvas._soltar(MouseEvent("button_release_event", canvas.canvas, x + 30, y + 20, button=1))
-    assert not r.texto.get_animated()
-    dx, dy = janela.projeto.deslocamentos("nuvem_categorias")[chave]
+    canvas = window.figure_tabs.widget(0)
+    fig = canvas.figure
+    key = next(k for k in fig.labels if not k.startswith("sup:"))
+    r = fig.labels[key]
+    x, y = fig.ax.transData.transform(r.text.get_position())
+    press = MouseEvent("button_press_event", canvas.canvas, x, y, button=1)
+    canvas._grab(PickEvent("pick_event", canvas.canvas, press, r.text))
+    assert r.text.get_animated()
+    canvas._move(MouseEvent("motion_notify_event", canvas.canvas, x + 30, y + 20, button=1))
+    canvas._release(MouseEvent("button_release_event", canvas.canvas, x + 30, y + 20, button=1))
+    assert not r.text.get_animated()
+    dx, dy = window.project.offsets("categories_cloud")[key]
     assert abs(dx) + abs(dy) > 0

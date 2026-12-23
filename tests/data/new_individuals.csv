@@ -1,0 +1,6 @@
+id,Renda,Escola,Regiao,Idade,Lazer,Midia
+ind000,alta,pos,norte,adulto,sim,radio
+ind001,media,pos,sul,adulto,sim,radio
+ind002,baixa,medio,norte,jovem,nao,web
+ind003,baixa,pos,norte,jovem,nao,radio
+ind004,alta,pos,sul,adulto,sim,web

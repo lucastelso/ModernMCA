@@ -1,5 +1,6 @@
-"""Núcleo estatístico: ACM (padrão, específica e difusa), entradas, suplementares, CAH, tabelas, robustez e testes."""
-from .avisos import AvisoACM, ErroACM
+"""Statistical core: MCA (standard, specific and fuzzy), inputs, supplementary elements, clustering, tables,
+robustness and tests."""
 from .mca import ModernMCA
+from .messages import MCAError, MCAWarning
 
-__all__ = ["ModernMCA", "AvisoACM", "ErroACM"]
+__all__ = ["ModernMCA", "MCAWarning", "MCAError"]

@@ -208,10 +208,10 @@ valores-teste com |v| ≥ 2 (em azul acima do esperado, em vermelho abaixo) e p-
 * **Salvar projeto** grava um arquivo `.acm.json` com tudo o que é preciso para refazer a análise: o caminho dos dados
   (relativo ao projeto) e o SHA-256 deles, os papéis, as configurações das categorias, os parâmetros, os nomes das
   classes e as posições dos rótulos. Se o arquivo de dados mudar, o programa avisa ao abrir o projeto.
-* **Exportar tudo** pede uma pasta e grava: `figuras/` (PNG a 300 dpi, SVG e PDF), `tabelas/` (um CSV por tabela),
-  `tabelas.xlsx` (uma aba por tabela; em "acima da média", as contribuições acima de 100/K ficam em negrito), o mapa
-  interativo `mapa_interativo.html` (funciona sem internet) e uma cópia do projeto.
-* O Exportar tudo também grava o **relatório** (`relatorio.html`) e o texto de métodos em Markdown (`metodos.md`).
+* **Exportar tudo** pede uma pasta e grava: `figures/` (PNG a 300 dpi, SVG e PDF), `tables/` (um CSV por tabela),
+  `tables.xlsx` (uma aba por tabela; em "acima da média", as contribuições acima de 100/K ficam em negrito), o mapa
+  interativo `interactive_map.html` (funciona sem internet) e uma cópia do projeto.
+* O Exportar tudo também grava o **relatório** (`report.html`) e o texto de métodos em Markdown (`methods.md`).
 
 ### Relatório
 
@@ -231,13 +231,13 @@ as figuras e as principais tabelas formatadas para publicação (cabeçalhos tra
 ## 6. Linha de comando
 
 ```bash
-modernmca gerar projeto.acm.json --saida resultados/
-modernmca gerar projeto.acm.json --saida resultados/ --correcao bruta --formatos png --sem-html
-modernmca --idioma en gerar projeto.acm.json --saida resultados/
+modernmca generate projeto.acm.json --output resultados/
+modernmca generate projeto.acm.json --output resultados/ --correction raw --formats png --no-html
+modernmca --language en generate projeto.acm.json --output resultados/
 modernmca --selftest
 ```
 
-O `gerar` roda a análise, os testes e a exportação exatamente como **Exportar tudo**. No Windows, o comando é o
+O `generate` roda a análise, os testes e a exportação exatamente como **Exportar tudo**. No Windows, o comando é o
 `modernmca-cli.exe`, na pasta de instalação.
 
 ## 7. Idioma e aparência

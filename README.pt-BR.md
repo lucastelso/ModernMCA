@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="packaging/icones/modernmca_128.png" width="96" alt="Ícone do ModernMCA">
+  <img src="packaging/icons/modernmca_128.png" width="96" alt="Ícone do ModernMCA">
 </p>
 
 <h1 align="center">ModernMCA</h1>
@@ -42,7 +42,7 @@ mudança é recalculada em segundo plano.
 | **Figuras** | Nuvens de categorias e de indivíduos, contornos das classes, uma figura por classe, dendrograma, saltos, autovalores e mapa de calor das associações. **Indivíduos por categoria** com elipses de concentração e de confiança, **trajetórias** de variáveis ordinais, **elipses de bootstrap** das categorias e qualquer plano (1 × 3, 2 × 3…). Escolha a forma, a cor e o rótulo de cada categoria, escolha quais **indivíduos recebem rótulo** (típicos, de fronteira, de maior contribuição, escolhidos à mão) e **arraste os rótulos** com o mouse. As figuras aparecem na hora; os layouts dos rótulos ficam em cache. |
 | **Relatório** | Um **parágrafo de métodos** montado a partir do projeto, um rascunho da **leitura dos eixos e das classes**, tabelas prontas para publicação e um relatório HTML num único arquivo. |
 | **Exportar tudo** | Um clique grava as figuras (PNG 300 dpi, SVG, PDF), todas as tabelas (CSV e uma pasta de trabalho XLSX), um mapa interativo em HTML, o relatório e o arquivo do projeto. |
-| **Reprodutível** | A análise inteira fica num pequeno arquivo de projeto `.acm.json`, que a linha de comando refaz (`modernmca gerar`). |
+| **Reprodutível** | A análise inteira fica num pequeno arquivo de projeto `.acm.json`, que a linha de comando refaz (`modernmca generate`). |
 
 <table>
   <tr>
@@ -112,9 +112,9 @@ os arquivos gravados por **Exportar tudo**.
 ## Linha de comando
 
 ```bash
-modernmca gerar projeto.acm.json --saida resultados/          # todas as figuras, tabelas e o mapa em HTML
-modernmca gerar projeto.acm.json --saida resultados/ --correcao benzecri --formatos png,pdf
-modernmca --idioma en gerar projeto.acm.json --saida resultados/ --sem-testes
+modernmca generate projeto.acm.json --output resultados/       # todas as figuras, tabelas e o mapa em HTML
+modernmca generate projeto.acm.json --output resultados/ --correction benzecri --formats png,pdf
+modernmca --language en generate projeto.acm.json --output resultados/ --no-tests
 modernmca --selftest                                          # roda uma análise pequena de ponta a ponta
 ```
 
@@ -126,23 +126,23 @@ O `ModernMCA` é um transformador do scikit-learn (`fit`, `transform`, `get_para
 
 ```python
 from modernmca import ModernMCA
-from modernmca.core import testes
-from modernmca.exemplo import pesquisa_cultural      # o exemplo fictício
+from modernmca.core import stattests
+from modernmca.example import cultural_survey        # o exemplo fictício
 
-df = pesquisa_cultural()
+df = cultural_survey()
 ativas = ["Escolaridade", "Renda", "Música", "Leitura", "Museus", "Férias", "Esporte", "Jornal"]
 
-acm = ModernMCA(n_components=5, correction="greenacre").fit(df[ativas])   # ou "benzecri", "bruta"
+acm = ModernMCA(n_components=5, correction="greenacre").fit(df[ativas])   # ou "benzecri", "none" (bruta)
 acm.eigenvalues_table()          # autovalor e taxas bruta, de Benzécri e de Greenacre (e acumuladas)
 acm.category_table(n=2)          # n, massa, distância ao centro, coordenadas, contribuições, cos², valor-teste
 acm.variable_eta2()              # razão de correlação de cada variável com cada eixo
 acm.row_coordinates()            # coordenadas dos indivíduos
 
 acm.project_supplementary_categorical(df[["Sexo", "Faixa etária"]])
-classes = acm.hierarchical_clustering(n_classes=4, consolidar=True)
+classes = acm.hierarchical_clustering(n_clusters=4, consolidate=True)
 
-r = testes.associacao(df["Música"], df["Escolaridade"], n_perm=9999, seed=42)
-r.resumo()   # n, χ², gl, p assintótico, p por permutação, V de Cramér, % de esperadas < 5
+r = stattests.association(df["Música"], df["Escolaridade"], n_perm=9999, seed=42)
+r.summary()   # n, χ², gl, p assintótico, p por permutação, V de Cramér, % de esperadas < 5
 ```
 
 ACM específica: `ModernMCA(passive_categories=["Renda_baixa", ...])`. Faltantes: `missing="passiva"`, `"categoria"`,
@@ -207,9 +207,9 @@ A ACM não é só um algoritmo: é a espinha dorsal matemática da Análise Geom
 uv sync                                  # ambiente (Python 3.14 por padrão)
 uv run pytest                            # testes (os de regressão contra dados privados são pulados sem eles)
 uv run modernmca-gui                     # o aplicativo a partir do código
-QT_QPA_PLATFORM=offscreen uv run python scripts/capturas.py docs/img     # refaz as capturas de tela
-uv run --group empacotamento pyinstaller packaging/pyinstaller/modernmca.spec --noconfirm
-packaging/linux/construir.sh             # AppImage, .deb e .rpm a partir de dist/modernmca
+QT_QPA_PLATFORM=offscreen uv run python scripts/screenshots.py docs/img     # refaz as capturas de tela
+uv run --group packaging pyinstaller packaging/pyinstaller/modernmca.spec --noconfirm
+packaging/linux/build.sh             # AppImage, .deb e .rpm a partir de dist/modernmca
 ```
 
 Uma tag `v*` compila os pacotes de Linux e Windows no GitHub Actions, roda o `--selftest` em cada um (inclusive o

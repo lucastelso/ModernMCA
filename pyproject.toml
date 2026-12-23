@@ -56,12 +56,12 @@ sklearn = ["scikit-learn>=1.4"]
 [dependency-groups]
 dev = [
     "pytest>=8",
-    "adjusttext==1.4.0",  # referência do motor de rótulos (tests/test_ajuste.py)
+    "adjusttext==1.4.0",  # reference for the label engine (tests/test_adjust.py)
     "prince>=0.13",
     "scikit-learn>=1.4",
     "pytest-qt>=4.5.0",
 ]
-empacotamento = [
+packaging = [
     "pyinstaller>=6.11",
 ]
 
@@ -72,6 +72,6 @@ packages = ["src/modernmca"]
 testpaths = ["tests"]
 addopts = "-ra"
 markers = [
-    "ouro: testes de regressão contra os resultados da dissertação (exigem tests/dados_privados/)",
-    "lento: testes demorados (muitas permutações)",
+    "golden: regression tests against the published results of the thesis (need tests/private_data/)",
+    "slow: long tests (many permutations)",
 ]

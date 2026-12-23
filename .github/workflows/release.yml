@@ -1,7 +1,7 @@
 name: Release
 
-# Uma tag v* compila os pacotes (Linux e Windows), roda o --selftest em cada um e publica o Release.
-# Um push no ramo app que mexa no empacotamento, ou "Run workflow", compila e testa sem publicar nada.
+# A v* tag builds the packages (Linux and Windows), runs --selftest on each and publishes the Release.
+# A push to the app branch that touches the packaging, or "Run workflow", builds and tests without publishing anything.
 on:
   push:
     tags: ["v*"]
@@ -14,51 +14,50 @@ permissions:
 
 jobs:
   linux:
-    runs-on: ubuntu-22.04  # glibc 2.35: o AppImage roda nas distribuições de 2022 em diante
+    runs-on: ubuntu-22.04  # glibc 2.35: the AppImage runs on distributions from 2022 on
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.14"
-      - name: Bibliotecas do Qt
-        # Todas as bibliotecas xcb que o plugin xcb do Qt usa precisam estar aqui: o PyInstaller só leva para o pacote
-        # as que encontra na máquina que compila (sem libxcb-icccm4, keysyms1 e shape0 a interface não abria em
-        # sistemas que não as têm).
+      - name: Qt libraries
+        # Every xcb library the Qt xcb plugin uses must be here: PyInstaller only bundles the ones it finds on the build
+        # machine (without libxcb-icccm4, keysyms1 and shape0 the GUI did not open on systems that lack them).
         run: >-
           sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0
           libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-image0 libxcb-randr0 libxcb-render-util0 libxcb-util1
           libxcb-xkb1 libxcb-sync1 libxcb-xfixes0 libxcb-shm0 libxcb-render0 libfontconfig1 libdbus-1-3
           desktop-file-utils xvfb xauth
-      - run: uv sync --locked --group empacotamento
-      - name: Testes
+      - run: uv sync --locked --group packaging
+      - name: Tests
         run: QT_QPA_PLATFORM=offscreen uv run pytest -q
       - name: PyInstaller
         run: uv run pyinstaller packaging/pyinstaller/modernmca.spec --noconfirm --distpath dist --workpath build/pyinstaller
-      - name: Selftest do executável
+      - name: Selftest of the executable
         run: dist/modernmca/modernmca --selftest
-      - name: Interface abre (offscreen e X11 virtual)
+      - name: GUI opens (offscreen and virtual X11)
         run: |
           set +e
-          QT_QPA_PLATFORM=offscreen timeout 20 dist/modernmca/modernmca src/modernmca/exemplos/cultural_survey.acm.json
+          QT_QPA_PLATFORM=offscreen timeout 20 dist/modernmca/modernmca src/modernmca/examples/cultural_survey.acm.json
           code=$?
-          [ "$code" = 124 ] || { echo "a interface (offscreen) saiu com código $code"; exit 1; }
-          packaging/linux/testar_interface.sh dist/modernmca/modernmca src/modernmca/exemplos || exit 1
+          [ "$code" = 124 ] || { echo "the GUI (offscreen) exited with code $code"; exit 1; }
+          packaging/linux/test_gui.sh dist/modernmca/modernmca src/modernmca/examples || exit 1
           du -sh dist/modernmca
-      - name: AppImage, .deb e .rpm
+      - name: AppImage, .deb and .rpm
         run: |
           desktop-file-validate packaging/linux/modernmca.desktop
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then packaging/linux/construir.sh "${GITHUB_REF_NAME#v}"; else packaging/linux/construir.sh; fi
-      - name: Selftest nos pacotes (contêineres)
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then packaging/linux/build.sh "${GITHUB_REF_NAME#v}"; else packaging/linux/build.sh; fi
+      - name: Selftest of the packages (containers)
         run: |
           set -eux
           DEB=$(ls dist/*.deb); RPM=$(ls dist/*.rpm); APP=$(ls dist/*.AppImage)
-          TESTE="bash /testes/testar_interface.sh modernmca /opt/modernmca/_internal/modernmca/exemplos"
+          GUI_TEST="bash /tests/test_gui.sh modernmca /opt/modernmca/_internal/modernmca/examples"
           for img in ubuntu:24.04 debian:12; do
-            docker run --rm -v "$PWD/dist:/dist" -v "$PWD/packaging/linux:/testes:ro" "$img" bash -c \
-              "apt-get update -qq && apt-get install -y -qq /dist/$(basename "$DEB") xvfb xauth >/dev/null && modernmca --selftest && $TESTE"
+            docker run --rm -v "$PWD/dist:/dist" -v "$PWD/packaging/linux:/tests:ro" "$img" bash -c \
+              "apt-get update -qq && apt-get install -y -qq /dist/$(basename "$DEB") xvfb xauth >/dev/null && modernmca --selftest && $GUI_TEST"
           done
-          docker run --rm -v "$PWD/dist:/dist" -v "$PWD/packaging/linux:/testes:ro" fedora:latest bash -c \
-            "dnf install -y -q /dist/$(basename "$RPM") xorg-x11-server-Xvfb xorg-x11-xauth util-linux which && modernmca --selftest && $TESTE"
+          docker run --rm -v "$PWD/dist:/dist" -v "$PWD/packaging/linux:/tests:ro" fedora:latest bash -c \
+            "dnf install -y -q /dist/$(basename "$RPM") xorg-x11-server-Xvfb xorg-x11-xauth util-linux which && modernmca --selftest && $GUI_TEST"
           docker run --rm -e APPIMAGE_EXTRACT_AND_RUN=1 -v "$PWD/dist:/dist" ubuntu:22.04 bash -c \
             "cd /tmp && /dist/$(basename "$APP") --selftest"
       - uses: actions/upload-artifact@v4
@@ -76,30 +75,30 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.14"
-      - run: uv sync --locked --group empacotamento
+      - run: uv sync --locked --group packaging
       - name: PyInstaller
         run: uv run pyinstaller packaging/pyinstaller/modernmca.spec --noconfirm --distpath dist --workpath build/pyinstaller
-      - name: Selftest do executável
+      - name: Selftest of the executable
         run: dist\modernmca\modernmca-cli.exe --selftest
-      - name: Versão
-        id: versao
+      - name: Version
+        id: version
         shell: bash
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF_NAME#v}"; else v=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -1); fi
           echo "v=$v" >> "$GITHUB_OUTPUT"
-      - name: Zip portátil
+      - name: Portable zip
         shell: pwsh
         run: |
           Copy-Item LICENSE, THIRD_PARTY_NOTICES.md dist\modernmca\
-          Compress-Archive -Path dist\modernmca\* -DestinationPath "dist\ModernMCA-${{ steps.versao.outputs.v }}-windows-x64-portable.zip"
-      - name: Instalador (Inno Setup)
+          Compress-Archive -Path dist\modernmca\* -DestinationPath "dist\ModernMCA-${{ steps.version.outputs.v }}-windows-x64-portable.zip"
+      - name: Installer (Inno Setup)
         shell: pwsh
         run: |
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
-          & $iscc "/DVersao=${{ steps.versao.outputs.v }}" packaging\windows\modernmca.iss
-      - name: Selftest do instalador (instalação silenciosa)
+          & $iscc "/DVersion=${{ steps.version.outputs.v }}" packaging\windows\modernmca.iss
+      - name: Selftest of the installer (silent install)
         shell: pwsh
         run: |
           $setup = Get-ChildItem dist\*-setup.exe | Select-Object -First 1
@@ -113,7 +112,7 @@ jobs:
             dist/*.zip
             dist/*-setup.exe
 
-  publicar:
+  publish:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [linux, windows]
     runs-on: ubuntu-latest
@@ -121,20 +120,20 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          path: pacotes
+          path: packages
           merge-multiple: true
-      - name: Notas em inglês e português (CHANGELOG.md e CHANGELOG.pt-BR.md)
+      - name: Release notes in every language (the CHANGELOG files)
         run: |
-          python3 packaging/notas_release.py "$GITHUB_REF_NAME" > notas.md
-          cat notas.md
+          python3 packaging/release_notes.py "$GITHUB_REF_NAME" > notes.md
+          cat notes.md
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd pacotes && sha256sum * > SHA256SUMS.txt && cd ..
+          cd packages && sha256sum * > SHA256SUMS.txt && cd ..
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" pacotes/* --clobber
-            gh release edit "$GITHUB_REF_NAME" --notes-file notas.md
+            gh release upload "$GITHUB_REF_NAME" packages/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
           else
-            gh release create "$GITHUB_REF_NAME" pacotes/* --title "ModernMCA ${GITHUB_REF_NAME#v}" --notes-file notas.md
+            gh release create "$GITHUB_REF_NAME" packages/* --title "ModernMCA ${GITHUB_REF_NAME#v}" --notes-file notes.md
           fi

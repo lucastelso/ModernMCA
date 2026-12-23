@@ -205,10 +205,10 @@ values with |v| ≥ 2 (blue above expected, red below) and p-values below 0.05.
 * **Save project** writes a `.acm.json` file with everything needed to redo the analysis: the data path (relative to
   the project) and its SHA-256, roles, category settings, parameters, cluster names and the label positions. If the
   data file changes, opening the project warns you.
-* **Export everything** asks for a folder and writes: `figuras/` (PNG at 300 dpi, SVG and PDF), `tabelas/` (one CSV per
-  table), `tabelas.xlsx` (one sheet per table; in "above average", the contributions above 100/K are in bold), the
-  interactive map `mapa_interativo.html` (it works offline) and a copy of the project.
-* Export everything also writes the **report** (`relatorio.html`) and the methods text in Markdown (`metodos.md`).
+* **Export everything** asks for a folder and writes: `figures/` (PNG at 300 dpi, SVG and PDF), `tables/` (one CSV per
+  table), `tables.xlsx` (one sheet per table; in "above average", the contributions above 100/K are in bold), the
+  interactive map `interactive_map.html` (it works offline) and a copy of the project.
+* Export everything also writes the **report** (`report.html`) and the methods text in Markdown (`methods.md`).
 
 ### Report
 
@@ -227,13 +227,13 @@ figures and the main tables formatted for publication (translated headers, fixed
 ## 6. Command line
 
 ```bash
-modernmca gerar project.acm.json --saida results/
-modernmca gerar project.acm.json --saida results/ --correcao bruta --formatos png --sem-html
-modernmca --idioma en gerar project.acm.json --saida results/
+modernmca generate project.acm.json --output results/
+modernmca generate project.acm.json --output results/ --correction raw --formats png --no-html
+modernmca --language en generate project.acm.json --output results/
 modernmca --selftest
 ```
 
-`gerar` runs the analysis, the tests and the export exactly like **Export everything**. On Windows the command is
+`generate` runs the analysis, the tests and the export exactly like **Export everything**. On Windows the command is
 `modernmca-cli.exe`, in the installation folder.
 
 ## 7. Language and appearance

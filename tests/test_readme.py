@@ -1,4 +1,4 @@
-"""Os exemplos de código Python dos READMEs rodam (com o exemplo fictício que acompanha o pacote)."""
+"""The Python code examples of the READMEs run (with the fictitious example shipped with the package)."""
 from __future__ import annotations
 
 import re
@@ -7,25 +7,25 @@ from pathlib import Path
 
 import pytest
 
-RAIZ = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("arquivo", ["README.md", "README.pt-BR.md"])
-def test_exemplos_python_do_readme_rodam(arquivo):
-    texto = (RAIZ / arquivo).read_text(encoding="utf-8")
-    blocos = re.findall(r"```python\n(.*?)```", texto, flags=re.S)
-    assert blocos, arquivo
-    for bloco in blocos:
+@pytest.mark.parametrize("file", ["README.md", "README.pt-BR.md"])
+def test_readme_python_examples_run(file):
+    text = (ROOT / file).read_text(encoding="utf-8")
+    blocks = re.findall(r"```python\n(.*?)```", text, flags=re.S)
+    assert blocks, file
+    for block in blocks:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            exec(compile(bloco, arquivo, "exec"), {"__name__": "readme"})
+            exec(compile(block, file, "exec"), {"__name__": "readme"})
 
 
-@pytest.mark.parametrize("arquivo", ["README.md", "README.pt-BR.md", "docs/guide.md", "docs/guia.md"])
-def test_imagens_do_readme_existem(arquivo):
-    texto = (RAIZ / arquivo).read_text(encoding="utf-8")
-    base = (RAIZ / arquivo).parent
-    imagens = re.findall(r'(?:src="|\]\()([^")]+\.png)', texto)
-    assert imagens
-    for img in imagens:
+@pytest.mark.parametrize("file", ["README.md", "README.pt-BR.md", "docs/guide.md", "docs/guia.md"])
+def test_readme_images_exist(file):
+    text = (ROOT / file).read_text(encoding="utf-8")
+    base = (ROOT / file).parent
+    images = re.findall(r'(?:src="|\]\()([^")]+\.png)', text)
+    assert images
+    for img in images:
         assert (base / img).exists(), img

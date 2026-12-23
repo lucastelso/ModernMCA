@@ -1,9 +1,9 @@
-# .deb e .rpm a partir de dist/modernmca (PyInstaller one-dir). Rode na raiz do repositório:
-#   VERSAO=0.1.0 nfpm package --config packaging/linux/nfpm.yaml --packager deb --target dist/
+# .deb and .rpm from dist/modernmca (PyInstaller one-dir). Run it at the root of the repository:
+#   VERSION=0.1.0 nfpm package --config packaging/linux/nfpm.yaml --packager deb --target dist/
 name: modernmca
 arch: amd64
 platform: linux
-version: ${VERSAO}
+version: ${VERSION}
 release: 1
 section: science
 priority: optional
@@ -25,9 +25,9 @@ contents:
     type: symlink
   - src: ./packaging/linux/modernmca.desktop
     dst: /usr/share/applications/modernmca.desktop
-  - src: ./packaging/icones/modernmca_256.png
+  - src: ./packaging/icons/modernmca_256.png
     dst: /usr/share/icons/hicolor/256x256/apps/modernmca.png
-  - src: ./packaging/icones/modernmca.svg
+  - src: ./packaging/icons/modernmca.svg
     dst: /usr/share/icons/hicolor/scalable/apps/modernmca.svg
   - src: ./LICENSE
     dst: /usr/share/doc/modernmca/LICENSE

@@ -1,4 +1,4 @@
-"""Todo release sai em inglês e em português: os dois changelogs têm as mesmas versões e as notas se montam."""
+"""Every release comes out in every language: the changelogs have the same versions and the notes can be built."""
 from __future__ import annotations
 
 import importlib.util
@@ -7,37 +7,37 @@ from pathlib import Path
 
 import pytest
 
-RAIZ = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("notas_release", RAIZ / "packaging" / "notas_release.py")
-notas_release = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(notas_release)
+ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("release_notes", ROOT / "packaging" / "release_notes.py")
+release_notes = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(release_notes)
 
 
-def _versoes(arquivo: str) -> list[str]:
-    return notas_release.versoes((RAIZ / arquivo).read_text(encoding="utf-8"))
+def _versions(file: str) -> list[str]:
+    return release_notes.versions((ROOT / file).read_text(encoding="utf-8"))
 
 
-def test_os_dois_changelogs_tem_as_mesmas_versoes():
-    assert _versoes("CHANGELOG.md") == _versoes("CHANGELOG.pt-BR.md")
+def test_changelogs_have_the_same_versions():
+    assert _versions("CHANGELOG.md") == _versions("CHANGELOG.pt-BR.md")
 
 
-def test_a_versao_atual_e_a_primeira_do_changelog():
-    versao = tomllib.loads((RAIZ / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
-    assert _versoes("CHANGELOG.md")[0] == versao
+def test_current_version_is_first_in_changelog():
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    assert _versions("CHANGELOG.md")[0] == version
     from modernmca import __version__
 
-    assert __version__ == versao
+    assert __version__ == version
 
 
-@pytest.mark.parametrize("versao", _versoes("CHANGELOG.md"))
-def test_notas_do_release_nos_dois_idiomas(versao):
-    texto = notas_release.notas(versao)
-    ingles, portugues = texto.split("\n---\n")
-    assert ingles.startswith("## English") and "### Download" in ingles and "| System |" in ingles
-    assert portugues.strip().startswith("## Português") and "| Sistema |" in portugues
-    assert len(ingles) > 300 and len(portugues) > 300
+@pytest.mark.parametrize("version", _versions("CHANGELOG.md"))
+def test_release_notes_in_every_language(version):
+    text = release_notes.notes(version)
+    english, portuguese = text.split("\n---\n")
+    assert english.startswith("## English") and "### Download" in english and "| System |" in english
+    assert portuguese.strip().startswith("## Português") and "| Sistema |" in portuguese
+    assert len(english) > 300 and len(portuguese) > 300
 
 
-def test_versao_sem_secao_falha():
+def test_version_without_section_fails():
     with pytest.raises(SystemExit):
-        notas_release.notas("99.0.0")
+        release_notes.notes("99.0.0")

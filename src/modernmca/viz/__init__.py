@@ -1,1 +1,1 @@
-"""Figuras da ACM e da CAH (matplotlib) e mapa interativo (Plotly)."""
+"""MCA and clustering figures (matplotlib) and the interactive map (Plotly)."""

@@ -1,81 +1,92 @@
-# ModernMCA: app de Análise de Correspondências Múltiplas
+# ModernMCA: a Multiple Correspondence Analysis app
 
-O plano completo está em `docs/plano_app.md` (fases 1 a 5). As fases são feitas uma por vez, no ramo `app`
-(nunca direto no `main`), com revisão do autor entre elas.
+Work happens on the `app` branch (never directly on `main`), one phase at a time, with the author's review between
+phases unless the author says otherwise. `docs/plano_app.md` (not versioned) holds the original plan.
 
-## Regras
+## Rules
 
-- Ambiente e dependências só com `uv` (`uv sync`, `uv run pytest`, `uv add`). Python ≥ 3.12 (o `.python-version`
-  fixa a 3.14, que é a usada nos pacotes; o CI testa 3.12, 3.14, 3.15 e as versões mínimas das dependências).
-- **As fixtures privadas (`tests/dados_privados/`) nunca entram no git.** O repositório é público. Nada de dados,
-  resultados ou frases da dissertação em arquivos versionados: os testes de ouro leem tudo das fixtures e são pulados
-  quando a pasta não existe.
-- **Os testes de ouro rodam antes de cada commit**: `uv run pytest` (com `tests/dados_privados/` presente, nenhum
-  teste `ouro` pode ser pulado nem falhar).
-- **Strings da interface só via catálogo de tradução** (`modernmca.i18n.tr`, catálogos `i18n/pt_BR.py` e `i18n/en.py`,
-  sempre com as mesmas chaves). Avisos e erros do núcleo saem como `AvisoACM`/`ErroACM` (`core/avisos.py`), com um código
-  que é chave do catálogo. Os nomes de coluna das tabelas (`Dim 1`, `Contr 1`, `v.teste 1`, `pct_greenacre` etc.) são
-  identificadores estáveis, usados nos testes de regressão; a interface traduz os cabeçalhos na exibição.
-- Commits sem a linha `Co-Authored-By` do Claude.
+- **Development language is English**: code (modules, identifiers, comments, docstrings), tests, commit messages, CI,
+  scripts and the technical documentation. Portuguese (and every other GUI language) lives only in the translation
+  catalogs, the help texts, the example data and the user documentation (READMEs, guides, changelogs).
+- Environment and dependencies only with `uv` (`uv sync`, `uv run pytest`, `uv add`). Python ≥ 3.12 (`.python-version`
+  pins 3.14, the one used for the packages; CI tests 3.12, 3.14, 3.15 and the minimum versions of the dependencies).
+- **The private fixtures (`tests/private_data/`) never go into git.** The repository is public. No data, results or
+  sentences of the thesis in versioned files: the golden tests read everything from the fixtures (including the names
+  of variables and figures, in `tests/private_data/golden_names.json`) and are skipped when the folder is missing.
+  `.gitignore` also ignores the old name of the folder (`tests/dados_privados/`).
+- **The golden tests run before every commit**: `uv run pytest` (with `tests/private_data/` present, no `golden` test
+  may be skipped or fail).
+- **GUI strings only through the translation catalog** (`modernmca.i18n.tr`, catalogs `i18n/pt_BR.py` and `i18n/en.py`,
+  always with the same keys). Core warnings and errors are raised as `MCAWarning`/`MCAError` (`core/messages.py`), with
+  a code that is a catalog key. Table column names (`Dim 1`, `Ctr 1`, `v.test 1`, `pct_greenacre` etc.) are stable
+  identifiers, used in the regression tests; the GUI translates the headers when showing them.
+- Commits without Claude's `Co-Authored-By` line.
 
-## Invariantes de regressão (não mudar sem rever os testes de ouro)
+## Regression invariants (do not change without reviewing the golden tests)
 
-- `project_supplementary_weighted`: o laço de `rng.permutation` (uma permutação por iteração, `default_rng(seed)`).
-- `hierarchical_clustering`: `linkage(..., "ward")` + `fcluster(maxclust)` + o laço de consolidação tal como está
-  (a árvore pode ser reaproveitada, `linkage=`, mas não recalculada de outro jeito). A CAH mista (`cah_mista`) só entra
-  acima de `Analise.LIMIAR_MISTA` (8 000) indivíduos no método automático, ou quando o usuário escolhe.
-- Testes de associação: as mesmas chamadas a `rng.permutation` do código da dissertação (permuta-se a segunda
-  variável), o χ² de `scipy.stats.chi2_contingency` (com a correção de Yates nas tabelas 2×2, como o padrão do scipy) e
-  o V de Cramér de `contingency.association` (sem correção).
-- Leitura das matrizes com `dtype=str` e `index_col=0`; categoria = `f"{variavel}_{categoria}"`.
+- `project_supplementary_weighted`: the `rng.permutation` loop (one permutation per iteration, `default_rng(seed)`).
+- `hierarchical_clustering`: `linkage(..., "ward")` + `fcluster(maxclust)` + the consolidation loop as it is (the tree
+  can be reused, `linkage=`, but not computed another way). The mixed clustering (`mixed_hac`) only kicks in above
+  `Analysis.MIXED_THRESHOLD` (8,000) individuals with the automatic method, or when the user picks it.
+- Association tests: the same `rng.permutation` calls as the thesis code (the second variable is permuted), the χ² of
+  `scipy.stats.chi2_contingency` (with the Yates correction in 2×2 tables, scipy's default) and Cramér's V from
+  `contingency.association` (no correction).
+- Matrices are read with `dtype=str` and `index_col=0`; category = `f"{variable}_{category}"`.
 
-## Estrutura
+## Project file
 
-- `src/modernmca/core/`: núcleo estatístico (ACM, entradas e recodificação, suplementares, CAH e CAH mista, tabelas,
-  robustez, testes, `elipses.py`: elipses das subnuvens e bootstrap parcial);
-- `src/modernmca/viz/`: figuras (matplotlib sem pyplot, dentro de `estilo.contexto`), `subnuvens.py` (indivíduos por
-  categoria), `ajuste.py` (motor dos rótulos), `rotulos.py` (cache em memória e em disco dos layouts) e o mapa
-  interativo (Plotly);
-- `src/modernmca/projeto.py` (arquivo `.acm.json`), `analise.py` (executa um projeto, por etapas com assinatura:
-  `executar(anterior=...)` reaproveita o que não mudou; usada pela CLI e pela interface), `exportar.py` ("Exportar
-  tudo"), `relatorio.py` (texto de métodos, leitura assistida, relatório HTML; textos nas chaves `rel.*`), `cli.py`
-  (`modernmca gerar`, `modernmca --selftest`);
-- `src/modernmca/app/`: interface PySide6 (`modernmca-gui`): `janela.py` (janela, recálculo com atraso de 300 ms em
-  QThreadPool de uma thread só, porque o matplotlib não é seguro entre threads), `paineis.py`, `painel_testes.py`,
-  `assistente.py` (importação), `canvas.py` (rótulos arrastáveis com blitting, barra da figura), `comum.py` (botão
-  "?", guia, tabelas ordenáveis com busca, tarefas canceláveis), `interface.py` (tela inicial, instruções, avisos,
-  desfazer, recentes), `figuras.py` (construtor de figuras), `recodificar.py` (recodificação e categorias raras),
-  `tema.py` (aparência clara, escura ou do sistema; cores de destaque e texto auxiliar sempre via `tema.cor` e
-  `tema.texto_secundario`, nunca cores fixas, para continuarem legíveis no escuro).
-  Testes estatísticos rodam em `pool_testes`; figuras e cálculos que usam matplotlib, em `pool`;
-- `src/modernmca/ajuda/`: textos do botão "?" (`pt_BR.py`, `en.py`, mesmas chaves). Toda coluna de tabela, medida,
-  parâmetro e teste exibido precisa de verbete nos dois idiomas (`tests/test_ajuda.py`). Os textos são próprios e
-  gerais: não copiar frases nem exemplos do dossiê;
-- `src/modernmca/i18n/`: catálogos; `tests/`: públicos com dados sintéticos e `test_ouro.py` com as fixtures
-  privadas (inclui `tests/dados_privados/dissertacao.acm.json`, o projeto de ouro); `legado/`: versões de jun. 2026.
+`.acm.json`, schema 2 (English keys and values, `project.SCHEMA`). Schema 1 files (0.1.0 to 0.3.x, Portuguese keys)
+are translated by `project.migrate_v1` on load and saved back in schema 2; `tests/data/project_v1.acm.json` (synthetic)
+and the private golden project (schema 1) keep the migration tested. A new key needs a default in `project.default()`;
+a renamed key needs a migration.
 
-- `src/modernmca/exemplo.py` + `src/modernmca/exemplos/`: dados sintéticos do selftest e a pesquisa fictícia de
-  práticas culturais (menu Ajuda → Abrir exemplo, capturas e README). Ao mudar o gerador, rode
-  `escrever_exemplos("src/modernmca/exemplos")` (o `tests/test_exemplo.py` confere os arquivos);
-- `packaging/`: PyInstaller (one-dir), AppImage/.deb/.rpm (`linux/construir.sh`, nfpm), Inno Setup (`windows/`) e o
-  ícone; `.github/workflows/`: `ci.yml` (testes) e `release.yml` (tag `v*` → pacotes, `--selftest` em contêineres e
-  Release, com as notas dos dois changelogs);
-- `README.md` (inglês) e `README.pt-BR.md`, `docs/guide.md` e `docs/guia.md`, com as imagens de `docs/img/`, geradas por
-  `scripts/capturas.py` a partir do exemplo fictício (nunca com os dados privados). `docs/plano_app.md` não é versionado.
+## Structure
 
-Release: atualizar a versão em `pyproject.toml` e `src/modernmca/__init__.py`, escrever a seção da versão **nos dois
-changelogs** (`CHANGELOG.md` e `CHANGELOG.pt-BR.md`; o `tests/test_changelog.py` confere), criar a tag `vX.Y.Z` e
-enviá-la; o workflow publica o Release com o corpo em inglês e em português (`packaging/notas_release.py`, que junta
-as seções dos changelogs e `packaging/notas_release.{en,pt-BR}.md`).
+- `src/modernmca/core/`: statistical core (`mca.py`: MCA; `inputs.py`: reading and recoding; `supplementary.py`;
+  `hac.py`: Ward and mixed clustering; `tables.py`; `robustness.py`; `stattests.py`: association tests; `ellipses.py`:
+  subcloud ellipses and partial bootstrap; `messages.py`: warnings and errors);
+- `src/modernmca/viz/`: figures (matplotlib without pyplot, inside `style.context`), `subclouds.py` (individuals by
+  category), `adjust.py` (label engine), `labels.py` (in-memory and disk cache of the layouts) and the interactive
+  map (`interactive.py`, Plotly);
+- `src/modernmca/project.py` (the `.acm.json` file), `analysis.py` (runs a project, by stages with signatures:
+  `run(previous=...)` reuses what did not change; used by the CLI and the GUI), `export.py` ("Export everything"),
+  `report.py` (methods text, assisted reading, HTML report; texts under the `report.*` keys), `cli.py`
+  (`modernmca generate`, `modernmca --selftest`; the 0.3.x Portuguese spellings are hidden aliases);
+- `src/modernmca/app/`: PySide6 GUI (`modernmca-gui`): `window.py` (main window, recomputation after a 300 ms delay in
+  a single-thread QThreadPool, because matplotlib is not thread-safe), `panels.py`, `tests_panel.py`,
+  `import_wizard.py`, `canvas.py` (draggable labels with blitting, figure bar), `common.py` ("?" button, guide,
+  sortable tables with search, cancellable tasks), `interface.py` (start screen, instructions, warnings, undo,
+  recent files, migration of the 0.3.x settings), `figure_dialogs.py` (figure builder), `recode.py` (recoding and rare
+  categories), `theme.py` (light, dark or system appearance; highlight colours and auxiliary text always through
+  `theme.color` and `theme.secondary_text`, never fixed colours, so they stay readable on dark).
+  Statistical tests run in `tests_pool`; figures and computations that use matplotlib, in `pool`;
+- `src/modernmca/help/`: texts of the "?" button (`pt_BR.py`, `en.py`, same keys). Every table column, measure,
+  parameter and test shown needs an entry in every language (`tests/test_help.py`). The texts are original and
+  general: do not copy sentences or examples from the thesis;
+- `src/modernmca/i18n/`: catalogs; `tests/`: public tests with synthetic data and `test_golden.py` with the private
+  fixtures (including `tests/private_data/dissertacao.acm.json`, the golden project); `legado/`: versions of June
+  2026 (historical, not translated).
+- `src/modernmca/example.py` + `src/modernmca/examples/`: synthetic data of the selftest and the fictitious survey of
+  cultural practices (Help → Open example, screenshots and README). After changing the generator, run
+  `write_examples("src/modernmca/examples")` (`tests/test_example.py` checks the files);
+- `packaging/`: PyInstaller (one-dir), AppImage/.deb/.rpm (`linux/build.sh`, nfpm), Inno Setup (`windows/`) and the
+  icon (`icons/`); `.github/workflows/`: `ci.yml` (tests) and `release.yml` (tag `v*` → packages, `--selftest` in
+  containers and the Release, with the notes of the changelogs);
+- `README.md` (English) and `README.pt-BR.md`, `docs/guide.md` and `docs/guia.md`, with the images of `docs/img/`,
+  made by `scripts/screenshots.py` from the fictitious example (never with the private data).
 
-Testes da interface: `pytest-qt` em modo offscreen (`QT_QPA_PLATFORM=offscreen`); nas janelas criadas em teste,
-`confirmar_ao_fechar = False` (senão o diálogo "Salvar alterações?" trava o pytest).
+Release: update the version in `pyproject.toml` and `src/modernmca/__init__.py`, write the version's section **in
+every changelog** (`CHANGELOG.md` and `CHANGELOG.pt-BR.md`; `tests/test_changelog.py` checks), create the tag `vX.Y.Z`
+and push it; the workflow publishes the Release with a body in every language (`packaging/release_notes.py`, which
+joins the sections of the changelogs and `packaging/release_notes.{en,pt-BR}.md`).
 
-O ajuste automático dos rótulos usa o motor `viz/ajuste.py`, adaptação do adjustText 1.4.0 que dá as mesmas
-posições bit a bit (o `tests/test_ajuste.py` e um teste de ouro conferem contra o adjustText, que fica no grupo `dev`;
-não mudar o motor sem eles). São 3000 iterações até 40 rótulos, como nas figuras da dissertação, e menos acima disso
-(`viz/rotulos.limite_iteracoes`). Os layouts ficam em cache em memória e em disco (só posições); os testes desligam o
-cache em disco (`tests/conftest.py`).
+GUI tests: `pytest-qt` in offscreen mode (`QT_QPA_PLATFORM=offscreen`); on windows created in a test, set
+`confirm_on_close = False` (otherwise the "Save changes?" dialog hangs pytest). No code path exercised by a test may
+open a modal dialog (`QMessageBox`, `exec()`): offscreen it hangs pytest. Use the status bar or methods that take the
+value (e.g. `merge_categories(cats, new)`).
 
-Nos testes da interface, nenhum caminho exercitado pode abrir diálogo modal (`QMessageBox`, `exec()`): no offscreen
-ele trava o pytest. Use a barra de status ou métodos que recebem o valor (ex.: `juntar_categorias(cats, novo)`).
+The automatic label adjustment uses the engine in `viz/adjust.py`, an adaptation of adjustText 1.4.0 that gives the
+same positions bit for bit (`tests/test_adjust.py` and a golden test check it against adjustText, which is in the
+`dev` group; do not change the engine without them). It runs 3000 iterations up to 40 labels, as in the thesis
+figures, and fewer above that (`viz/labels.iteration_limit`). The layouts are cached in memory and on disk (positions
+only); the tests turn the disk cache off (`tests/conftest.py`).

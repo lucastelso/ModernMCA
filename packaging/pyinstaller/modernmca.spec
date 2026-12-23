@@ -1,11 +1,11 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller, modo one-dir (facilita cumprir a LGPL do Qt: as bibliotecas ficam como arquivos separados).
+"""PyInstaller, one-dir mode (it makes the Qt LGPL easier to comply with: the libraries stay as separate files).
 
-    uv run --group empacotamento pyinstaller packaging/pyinstaller/modernmca.spec --noconfirm
+    uv run --group packaging pyinstaller packaging/pyinstaller/modernmca.spec --noconfirm
 
-Gera dist/modernmca/ com:
-- Linux: `modernmca` (sem argumentos abre a interface; `--selftest`, `gerar` etc. rodam a linha de comando);
-- Windows: `ModernMCA.exe` (interface, sem console) e `modernmca-cli.exe` (linha de comando, com console).
+Builds dist/modernmca/ with:
+- Linux: `modernmca` (without arguments it opens the GUI; `--selftest`, `generate` etc. run the command line);
+- Windows: `ModernMCA.exe` (GUI, no console) and `modernmca-cli.exe` (command line, with a console).
 """
 import fnmatch
 import sys
@@ -13,12 +13,12 @@ from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules, get_package_paths
 
-RAIZ = Path(SPECPATH).resolve().parents[1]
-ICONES = RAIZ / "packaging" / "icones"
+ROOT = Path(SPECPATH).resolve().parents[1]
+ICONS = ROOT / "packaging" / "icons"
 WINDOWS = sys.platform.startswith("win")
 
-datas = collect_data_files("modernmca")  # exemplos (CSV e .acm.json) e o ícone da janela
-# Do plotly, só o plotly.js e o tema do mapa interativo (viz/interativo.py não importa o código Python dele).
+datas = collect_data_files("modernmca")  # examples (CSV and .acm.json) and the window icon
+# From plotly, only plotly.js and the theme of the interactive map (viz/interactive.py does not import its Python code).
 _plotly = Path(get_package_paths("plotly")[1]) / "package_data"
 datas += [(str(_plotly / "plotly.min.js"), "modernmca/viz/plotly"),
           (str(_plotly / "templates" / "plotly.json"), "modernmca/viz/plotly")]
@@ -29,125 +29,125 @@ excludes = ["tkinter", "_tkinter", "sklearn", "prince", "IPython", "jupyter", "n
             "matplotlib.backends.backend_tkagg", "matplotlib.backends.backend_qt5agg", "plotly", "narwhals",
             "PySide6.QtNetwork"]
 
-# Plugins do Qt que o app não usa. O tema GTK3 puxaria a pilha GTK inteira da máquina que compila (e o tls, o
-# OpenSSL e o Kerberos): sem ele, o Qt usa o próprio estilo e o portal do desktop para os diálogos de arquivo.
-PLUGINS_FORA = ["platformthemes/*gtk3*", "tls/*", "networkinformation/*", "egldeviceintegrations/*", "generic/*",
+# Qt plugins the app does not use. The GTK3 theme would pull in the whole GTK stack of the build machine (and tls,
+# OpenSSL and Kerberos): without it, Qt uses its own style and the desktop portal for the file dialogs.
+PLUGINS_OUT = ["platformthemes/*gtk3*", "tls/*", "networkinformation/*", "egldeviceintegrations/*", "generic/*",
                 "platforms/*eglfs*", "platforms/*linuxfb*", "platforms/*vnc*", "platforms/*vkkhrdisplay*",
                 "platforms/*minimalegl*", "platforms/*direct2d*", "sqldrivers/*", "qmltooling/*",
                 "wayland-graphics-integration-server/*", "wayland-graphics-integration-client/*server*",
                 "imageformats/*icns*", "imageformats/*tga*", "imageformats/*tiff*", "imageformats/*wbmp*",
                 "imageformats/*webp*"]
-TRADUCOES_QT = ("_pt_BR.qm", "_pt.qm", "_en.qm")  # as da interface (instalar_traducoes_qt)
+QT_TRANSLATIONS = ("_pt_BR.qm", "_pt.qm", "_en.qm")  # the GUI languages (install_qt_translations)
 
 
-def _fora(destino: str) -> bool:
-    d = destino.replace("\\", "/")
+def _out(dest: str) -> bool:
+    d = dest.replace("\\", "/")
     if not d.startswith("PySide6/"):
         return False
     if "/plugins/" in d:
-        return any(fnmatch.fnmatch(d.split("/plugins/", 1)[1], p) for p in PLUGINS_FORA)
-    return "/translations/" in d and d.endswith(".qm") and not d.endswith(TRADUCOES_QT)
+        return any(fnmatch.fnmatch(d.split("/plugins/", 1)[1], p) for p in PLUGINS_OUT)
+    return "/translations/" in d and d.endswith(".qm") and not d.endswith(QT_TRANSLATIONS)
 
 
-def _podar_orfas(binarios):
-    """Linux: tira as bibliotecas que ninguém mais usa depois de retirados os plugins (as dependências deles).
+def _prune_orphans(binaries):
+    """Linux: drops the libraries nobody uses any more once the plugins are gone (their dependencies).
 
-    Raízes: módulos de extensão do Python, plugins do Qt e a libpython (aberta pelo executável); as demais
-    bibliotecas ficam só se alguma raiz (ou biblioteca mantida) depende delas.
+    Roots: Python extension modules, Qt plugins and libpython (opened by the executable); the other libraries stay only
+    if some root (or a kept library) depends on them.
     """
     import subprocess
 
-    def necessarias(caminho):  # entradas NEEDED do ELF (diretas; o objdump já é exigido pelo PyInstaller no Linux)
-        saida = subprocess.run(["objdump", "-p", caminho], capture_output=True, text=True).stdout
-        return [linha.split()[1] for linha in saida.splitlines() if linha.strip().startswith("NEEDED")]
+    def needed(path):  # NEEDED entries of the ELF (direct ones; PyInstaller already requires objdump on Linux)
+        output = subprocess.run(["objdump", "-p", path], capture_output=True, text=True).stdout
+        return [line.split()[1] for line in output.splitlines() if line.strip().startswith("NEEDED")]
 
-    def raiz(destino):
-        nome = Path(destino).name
-        return (".cpython-" in nome or ".abi3.so" in nome or "/lib-dynload/" in destino or "/plugins/" in destino
-                or nome.startswith("libpython"))
+    def root(dest):
+        name = Path(dest).name
+        return (".cpython-" in name or ".abi3.so" in name or "/lib-dynload/" in dest or "/plugins/" in dest
+                or name.startswith("libpython"))
 
-    por_nome = {}
-    for entrada in binarios:
-        por_nome.setdefault(Path(entrada[0]).name, []).append(entrada)
-    mantidas = {e[0] for e in binarios if raiz(e[0])}
-    fila = [e for e in binarios if e[0] in mantidas]
-    while fila:
-        destino, origem, _ = fila.pop()
-        for nome in necessarias(origem):
-            for dep in por_nome.get(nome, []):
-                if dep[0] not in mantidas:
-                    mantidas.add(dep[0])
-                    fila.append(dep)
-    return [e for e in binarios if e[0] in mantidas]
+    by_name = {}
+    for entry in binaries:
+        by_name.setdefault(Path(entry[0]).name, []).append(entry)
+    kept = {e[0] for e in binaries if root(e[0])}
+    queue = [e for e in binaries if e[0] in kept]
+    while queue:
+        dest, source, _ = queue.pop()
+        for name in needed(source):
+            for dep in by_name.get(name, []):
+                if dep[0] not in kept:
+                    kept.add(dep[0])
+                    queue.append(dep)
+    return [e for e in binaries if e[0] in kept]
 
 a = Analysis(
-    [str(RAIZ / "packaging" / "pyinstaller" / "lancador.py")],
-    pathex=[str(RAIZ / "src")],
+    [str(ROOT / "packaging" / "pyinstaller" / "launcher.py")],
+    pathex=[str(ROOT / "src")],
     datas=datas,
     hiddenimports=hiddenimports,
     excludes=excludes,
     noarchive=False,
     optimize=0,
 )
-a.binaries = [e for e in a.binaries if not _fora(e[0])]
-a.datas = [e for e in a.datas if not _fora(e[0])]
+a.binaries = [e for e in a.binaries if not _out(e[0])]
+a.datas = [e for e in a.datas if not _out(e[0])]
 if not WINDOWS:
-    a.binaries = _podar_orfas(a.binaries)
-    _presentes = {e[0] for e in a.binaries + a.datas if e[2] != "SYMLINK"}
-    a.binaries = [e for e in a.binaries if e[2] != "SYMLINK" or e[1] in _presentes]  # sem links para o que saiu
-    a.datas = [e for e in a.datas if e[2] != "SYMLINK" or e[1] in _presentes]
+    a.binaries = _prune_orphans(a.binaries)
+    _present = {e[0] for e in a.binaries + a.datas if e[2] != "SYMLINK"}
+    a.binaries = [e for e in a.binaries if e[2] != "SYMLINK" or e[1] in _present]  # no links to what was dropped
+    a.datas = [e for e in a.datas if e[2] != "SYMLINK" or e[1] in _present]
 pyz = PYZ(a.pure)
 
-executaveis = []
+executables = []
 if WINDOWS:
-    executaveis.append(EXE(pyz, a.scripts, [], exclude_binaries=True, name="ModernMCA", console=False,
-                           icon=str(ICONES / "modernmca.ico"), upx=False))
-    executaveis.append(EXE(pyz, a.scripts, [], exclude_binaries=True, name="modernmca-cli", console=True,
-                           icon=str(ICONES / "modernmca.ico"), upx=False))
+    executables.append(EXE(pyz, a.scripts, [], exclude_binaries=True, name="ModernMCA", console=False,
+                           icon=str(ICONS / "modernmca.ico"), upx=False))
+    executables.append(EXE(pyz, a.scripts, [], exclude_binaries=True, name="modernmca-cli", console=True,
+                           icon=str(ICONS / "modernmca.ico"), upx=False))
 else:
-    executaveis.append(EXE(pyz, a.scripts, [], exclude_binaries=True, name="modernmca", console=True, upx=False,
+    executables.append(EXE(pyz, a.scripts, [], exclude_binaries=True, name="modernmca", console=True, upx=False,
                            strip=False))
 
-# Sem o strip geral do PyInstaller: o strip do binutils antigo (Ubuntu 22.04, onde os pacotes são compilados)
-# corrompe bibliotecas das rodas (a OpenBLAS do scipy: "ELF load command address/offset not page-aligned").
-coll = COLLECT(*executaveis, a.binaries, a.datas, strip=False, upx=False, name="modernmca")
+# Without PyInstaller's own strip: the strip of the old binutils (Ubuntu 22.04, where the packages are built) breaks
+# libraries of the wheels (scipy's OpenBLAS: "ELF load command address/offset not page-aligned").
+coll = COLLECT(*executables, a.binaries, a.datas, strip=False, upx=False, name="modernmca")
 
 
-def _segmentos_alinhados(arquivo: Path) -> bool:
-    """A condição que o carregador do glibc exige: (p_vaddr − p_offset) múltiplo da página em todo segmento LOAD."""
+def _segments_aligned(file: Path) -> bool:
+    """The condition the glibc loader requires: (p_vaddr - p_offset) a multiple of the page in every LOAD segment."""
     import subprocess
 
-    saida = subprocess.run(["readelf", "-lW", str(arquivo)], capture_output=True, text=True).stdout
-    cargas = [linha.split() for linha in saida.splitlines() if linha.split()[:1] == ["LOAD"]]
-    return bool(cargas) and all((int(c[2], 16) - int(c[1], 16)) % 4096 == 0 for c in cargas)
+    output = subprocess.run(["readelf", "-lW", str(file)], capture_output=True, text=True).stdout
+    loads = [line.split() for line in output.splitlines() if line.split()[:1] == ["LOAD"]]
+    return bool(loads) and all((int(c[2], 16) - int(c[1], 16)) % 4096 == 0 for c in loads)
 
 
-def _strip_conferido(arquivo: Path) -> bool:
-    """strip (como o do PyInstaller), desfeito se o resultado não puder ser carregado. True se ficou menor."""
+def _checked_strip(file: Path) -> bool:
+    """strip (like PyInstaller's), undone if the result could not be loaded. True if the file got smaller."""
     import shutil
     import subprocess
 
-    original = arquivo.with_name(arquivo.name + ".original")
-    shutil.copy2(arquivo, original)
-    feito = subprocess.run(["strip", str(arquivo)], capture_output=True).returncode == 0
-    if feito and _segmentos_alinhados(arquivo):
-        menor = arquivo.stat().st_size < original.stat().st_size
+    original = file.with_name(file.name + ".original")
+    shutil.copy2(file, original)
+    done = subprocess.run(["strip", str(file)], capture_output=True).returncode == 0
+    if done and _segments_aligned(file):
+        smaller = file.stat().st_size < original.stat().st_size
         original.unlink()
-        return menor
-    shutil.move(original, arquivo)
-    print(f"strip desfeito em {arquivo.name}")
+        return smaller
+    shutil.move(original, file)
+    print(f"strip undone on {file.name}")
     return False
 
 
 if not WINDOWS:
-    _antes = _depois = 0
-    for _arq in sorted((Path(DISTPATH) / "modernmca").rglob("*")):
-        if _arq.is_symlink() or not _arq.is_file() or _arq.suffix in (".py", ".pyc", ".json", ".txt"):
+    _before = _after = 0
+    for _file in sorted((Path(DISTPATH) / "modernmca").rglob("*")):
+        if _file.is_symlink() or not _file.is_file() or _file.suffix in (".py", ".pyc", ".json", ".txt"):
             continue
-        with open(_arq, "rb") as _f:
+        with open(_file, "rb") as _f:
             if _f.read(4) != b"\x7fELF":
                 continue
-        _antes += _arq.stat().st_size
-        _strip_conferido(_arq)
-        _depois += _arq.stat().st_size
-    print(f"strip: {_antes / 2**20:.0f} MB -> {_depois / 2**20:.0f} MB")
+        _before += _file.stat().st_size
+        _checked_strip(_file)
+        _after += _file.stat().st_size
+    print(f"strip: {_before / 2**20:.0f} MB -> {_after / 2**20:.0f} MB")

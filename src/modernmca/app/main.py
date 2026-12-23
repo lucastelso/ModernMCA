@@ -1,4 +1,4 @@
-"""Ponto de entrada da interface: `modernmca-gui [dados.csv | projeto.acm.json]`."""
+"""Entry point of the GUI: `modernmca-gui [data.csv | project.acm.json]`."""
 from __future__ import annotations
 
 import sys
@@ -11,39 +11,41 @@ def main(argv=None) -> int:
     app = QApplication.instance() or QApplication(argv)
     app.setOrganizationName("ModernMCA")
     app.setApplicationName("ModernMCA")
-    app.setDesktopFileName("modernmca")  # Wayland: associa a janela ao modernmca.desktop (ícone na barra)
-    from .tema import preparar
+    app.setDesktopFileName("modernmca")  # Wayland: ties the window to modernmca.desktop (icon in the task bar)
+    from .interface import migrate_settings
+    from .theme import prepare
 
-    preparar(app)  # aparência escolhida nas Preferências (a do sistema, clara ou escura)
+    migrate_settings()
+    prepare(app)  # appearance chosen in Preferences (the system's, light or dark)
     from pathlib import Path
 
     from PySide6.QtGui import QIcon
 
-    icone = Path(__file__).with_name("recursos") / "modernmca.png"
-    if icone.exists():
-        app.setWindowIcon(QIcon(str(icone)))
+    icon = Path(__file__).with_name("resources") / "modernmca.png"
+    if icon.exists():
+        app.setWindowIcon(QIcon(str(icon)))
     from PySide6.QtCore import QStandardPaths
 
-    from ..i18n import definir_idioma
-    from ..viz import rotulos
-    from .janela import JanelaPrincipal, idioma_inicial, instalar_traducoes_qt
+    from ..i18n import set_language
+    from ..viz import labels
+    from .window import MainWindow, initial_language, install_qt_translations
 
-    pasta_cache = QStandardPaths.writableLocation(QStandardPaths.CacheLocation)
-    if pasta_cache:  # layouts dos rótulos guardados entre sessões
-        rotulos.definir_pasta_cache(Path(pasta_cache))
+    folder_cache = QStandardPaths.writableLocation(QStandardPaths.CacheLocation)
+    if folder_cache:  # label layouts kept between sessions
+        labels.set_cache_folder(Path(folder_cache))
 
-    idioma = idioma_inicial()
-    definir_idioma(idioma)
-    instalar_traducoes_qt(app, idioma)
-    janela = JanelaPrincipal()
-    app._janelas = [janela]
-    janela.show()
+    language = initial_language()
+    set_language(language)
+    install_qt_translations(app, language)
+    window = MainWindow()
+    app._windows = [window]
+    window.show()
     if len(argv) > 1:
-        caminho = argv[1]
-        if caminho.endswith(".json"):
-            janela.abrir_projeto(caminho)
+        path = argv[1]
+        if path.endswith(".json"):
+            window.open_project(path)
         else:
-            janela.abrir_dados(caminho)
+            window.open_data(path)
     return app.exec()
 
 

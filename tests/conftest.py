@@ -1,4 +1,4 @@
-"""Configuração comum dos testes: idioma fixo, dados sintéticos e localização das fixtures privadas."""
+"""Shared test configuration: fixed language, synthetic data and the location of the private fixtures."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -6,34 +6,34 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from modernmca.exemplo import dados_exemplo
-from modernmca.i18n import definir_idioma
-from modernmca.viz import rotulos
+from modernmca.example import example_data
+from modernmca.i18n import set_language
+from modernmca.viz import labels
 
-rotulos.definir_pasta_cache(None)  # os testes não gravam no cache do usuário (test_viz liga numa pasta temporária)
+labels.set_cache_folder(None)  # the tests do not write to the user's cache (test_viz turns it on in a temporary folder)
 
-DIR_PRIVADOS = Path(__file__).parent / "dados_privados"
+PRIVATE_DIR = Path(__file__).parent / "private_data"
 
 
 @pytest.fixture(autouse=True)
-def _idioma_pt():
-    definir_idioma("pt_BR")
+def _language_pt():
+    set_language("pt_BR")
     yield
-    definir_idioma(None)
+    set_language(None)
 
 
-dados_sinteticos = dados_exemplo
+synthetic_data = example_data
 
 
 @pytest.fixture
-def X_sint() -> pd.DataFrame:
-    return dados_sinteticos()
+def X_synth() -> pd.DataFrame:
+    return synthetic_data()
 
 
 def pytest_collection_modifyitems(config, items):
-    if DIR_PRIVADOS.exists():
+    if PRIVATE_DIR.exists():
         return
-    pular = pytest.mark.skip(reason="tests/dados_privados/ ausente (fixtures privadas, fora do git)")
+    skip = pytest.mark.skip(reason="tests/private_data/ missing (private fixtures, not in git)")
     for item in items:
-        if "ouro" in item.keywords:
-            item.add_marker(pular)
+        if "golden" in item.keywords:
+            item.add_marker(skip)

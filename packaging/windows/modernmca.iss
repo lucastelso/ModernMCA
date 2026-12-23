@@ -1,16 +1,16 @@
-; Instalador do Windows (Inno Setup 6), a partir de dist\modernmca (PyInstaller one-dir).
-;   iscc /DVersao=0.1.0 packaging\windows\modernmca.iss
-; Sem assinatura de código: o SmartScreen avisa na primeira execução ("Mais informações" → "Executar assim mesmo").
+; Windows installer (Inno Setup 6), from dist\modernmca (PyInstaller one-dir).
+;   iscc /DVersion=0.1.0 packaging\windows\modernmca.iss
+; Not code-signed: SmartScreen warns on the first run ("More info" -> "Run anyway").
 
-#ifndef Versao
-  #define Versao "0.0.0"
+#ifndef Version
+  #define Version "0.0.0"
 #endif
 
 [Setup]
 AppId={{65164AFC-5750-5FC7-AAB0-0AA0BBD838E4}
 AppName=ModernMCA
-AppVersion={#Versao}
-AppVerName=ModernMCA {#Versao}
+AppVersion={#Version}
+AppVerName=ModernMCA {#Version}
 AppPublisher=ModernMCA
 AppPublisherURL=https://github.com/lucastelso/ModernMCA
 AppSupportURL=https://github.com/lucastelso/ModernMCA/issues
@@ -19,7 +19,7 @@ DefaultGroupName=ModernMCA
 DisableProgramGroupPage=yes
 LicenseFile=..\..\LICENSE
 OutputDir=..\..\dist
-OutputBaseFilename=ModernMCA-{#Versao}-windows-x64-setup
+OutputBaseFilename=ModernMCA-{#Version}-windows-x64-setup
 SetupIconFile=..\icones\modernmca.ico
 UninstallDisplayIcon={app}\ModernMCA.exe
 Compression=lzma2/ultra64

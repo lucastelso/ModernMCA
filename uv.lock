@@ -630,7 +630,7 @@ dev = [
     { name = "pytest-qt" },
     { name = "scikit-learn" },
 ]
-empacotamento = [
+packaging = [
     { name = "pyinstaller" },
 ]
 
@@ -656,7 +656,7 @@ dev = [
     { name = "pytest-qt", specifier = ">=4.5.0" },
     { name = "scikit-learn", specifier = ">=1.4" },
 ]
-empacotamento = [{ name = "pyinstaller", specifier = ">=6.11" }]
+packaging = [{ name = "pyinstaller", specifier = ">=6.11" }]
 
 [[package]]
 name = "narwhals"

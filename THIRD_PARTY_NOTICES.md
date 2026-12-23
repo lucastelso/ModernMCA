@@ -15,7 +15,7 @@ Python e as bibliotecas abaixo, cada uma com a sua licença.
 | SciPy | BSD-3-Clause |
 | pandas | BSD-3-Clause |
 | Matplotlib | Matplotlib License (PSF-based) |
-| adjustText (algorithm adapted in `modernmca/viz/ajuste.py`; see below) | MIT |
+| adjustText (algorithm adapted in `modernmca/viz/adjust.py`; see below) | MIT |
 | plotly.js (from the plotly package) | MIT |
 | openpyxl, et-xmlfile | MIT |
 | odfpy | Apache-2.0 / GPL-2.0-or-later / LGPL-2.1-or-later (multi-licensed) |
@@ -37,9 +37,9 @@ not modify Qt. Qt sources: <https://download.qt.io/official_releases/qt/>; PySid
 
 ## adjustText and bioframe (adapted code)
 
-`src/modernmca/viz/ajuste.py` adapts the label-placement algorithm of adjustText 1.4.0 (and the interval-overlap
+`src/modernmca/viz/adjust.py` adapts the label-placement algorithm of adjustText 1.4.0 (and the interval-overlap
 routine that adjustText copied from bioframe, MIT, © Open2C). The adaptation gives the same label positions with less
-computation. / `src/modernmca/viz/ajuste.py` adapta o algoritmo de posicionamento de rótulos do adjustText 1.4.0 (e a
+computation. / `src/modernmca/viz/adjust.py` adapta o algoritmo de posicionamento de rótulos do adjustText 1.4.0 (e a
 rotina de sobreposição de intervalos que o adjustText copiou do bioframe, MIT, © Open2C).
 
 ```

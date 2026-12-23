@@ -1,0 +1,246 @@
+{
+  "schema": 2,
+  "data": {
+    "path": "pesquisa_cultural.csv",
+    "sha256": "6465febaa380b6ebbce1fd27ed6e15d90b990ccc59e2adfdee092156f1c85fc7",
+    "format": "variables",
+    "id_column": "id",
+    "separator": "auto",
+    "position": "auto",
+    "sheet": 0,
+    "grouping": null
+  },
+  "variables": {
+    "Escolaridade": {
+      "role": "active",
+      "group": "Capital escolar"
+    },
+    "Renda": {
+      "role": "active",
+      "group": "Capital econômico"
+    },
+    "Música": {
+      "role": "active",
+      "group": "Gostos"
+    },
+    "Leitura": {
+      "role": "active",
+      "group": "Práticas"
+    },
+    "Museus": {
+      "role": "active",
+      "group": "Práticas"
+    },
+    "Férias": {
+      "role": "active",
+      "group": "Capital econômico"
+    },
+    "Esporte": {
+      "role": "active",
+      "group": "Práticas"
+    },
+    "Jornal": {
+      "role": "active",
+      "group": "Gostos"
+    },
+    "Sexo": {
+      "role": "supplementary"
+    },
+    "Faixa etária": {
+      "role": "supplementary"
+    },
+    "Idade": {
+      "role": "numeric"
+    }
+  },
+  "recoding": {},
+  "categories": {
+    "Escolaridade_fundamental": {
+      "label": "Escolaridade: fundamental"
+    },
+    "Escolaridade_médio": {
+      "label": "Escolaridade: médio"
+    },
+    "Escolaridade_superior": {
+      "label": "Escolaridade: superior"
+    },
+    "Escolaridade_pós-graduação": {
+      "label": "Escolaridade: pós-graduação"
+    },
+    "Renda_baixa": {
+      "label": "Renda: baixa"
+    },
+    "Renda_média": {
+      "label": "Renda: média"
+    },
+    "Renda_alta": {
+      "label": "Renda: alta"
+    },
+    "Música_sertanejo": {
+      "label": "Música: sertanejo"
+    },
+    "Música_rock": {
+      "label": "Música: rock"
+    },
+    "Música_MPB": {
+      "label": "Música: MPB"
+    },
+    "Música_erudita": {
+      "label": "Música: erudita"
+    },
+    "Leitura_nenhum livro": {
+      "label": "Leitura: nenhum livro"
+    },
+    "Leitura_1 a 4 livros": {
+      "label": "Leitura: 1 a 4 livros"
+    },
+    "Leitura_5 ou mais": {
+      "label": "Leitura: 5 ou mais"
+    },
+    "Museus_nunca": {
+      "label": "Museus: nunca"
+    },
+    "Museus_às vezes": {
+      "label": "Museus: às vezes"
+    },
+    "Museus_com frequência": {
+      "label": "Museus: com frequência"
+    },
+    "Férias_em casa": {
+      "label": "Férias: em casa"
+    },
+    "Férias_no país": {
+      "label": "Férias: no país"
+    },
+    "Férias_no exterior": {
+      "label": "Férias: no exterior"
+    },
+    "Esporte_nenhum": {
+      "label": "Esporte: nenhum"
+    },
+    "Esporte_futebol": {
+      "label": "Esporte: futebol"
+    },
+    "Esporte_academia": {
+      "label": "Esporte: academia"
+    },
+    "Esporte_golfe ou tênis": {
+      "label": "Esporte: golfe ou tênis"
+    },
+    "Jornal_TV aberta": {
+      "label": "Jornal: TV aberta"
+    },
+    "Jornal_portais": {
+      "label": "Jornal: portais"
+    },
+    "Jornal_jornal impresso": {
+      "label": "Jornal: jornal impresso"
+    },
+    "Sexo_F": {
+      "label": "Mulheres"
+    },
+    "Sexo_M": {
+      "label": "Homens"
+    },
+    "Faixa etária_18-29": {
+      "label": "Idade 18-29"
+    },
+    "Faixa etária_30-49": {
+      "label": "Idade 30-49"
+    },
+    "Faixa etária_50+": {
+      "label": "Idade 50+"
+    }
+  },
+  "analysis": {
+    "correction": "greenacre",
+    "n_axes": 5,
+    "plane": [
+      0,
+      1
+    ],
+    "orientation": {
+      "0": [
+        "Escolaridade_pós-graduação",
+        1
+      ],
+      "1": [
+        "Renda_alta",
+        1
+      ]
+    },
+    "flip": [],
+    "label_criterion": "contrib_axes",
+    "criterion_value": null,
+    "below_criterion": "fade"
+  },
+  "clustering": {
+    "active": true,
+    "n_axes": null,
+    "consolidate": true,
+    "k": 4,
+    "renumber": {},
+    "names": {
+      "1": "Pouco capital",
+      "2": "Polo econômico",
+      "3": "Polo cultural",
+      "4": "Posições médias"
+    },
+    "contours": true,
+    "method": "auto"
+  },
+  "supplementary": {
+    "weighted": null,
+    "individuals": null,
+    "n_perm": 10000,
+    "seed": 42
+  },
+  "tests": {
+    "active": true,
+    "n_perm": 2000,
+    "seed": 42,
+    "pairs": "all",
+    "cluster": true,
+    "circularity": [],
+    "robustness": true,
+    "redundancy_threshold": 0.7
+  },
+  "figures": {
+    "preset": "dissertation",
+    "font": "DejaVu Serif",
+    "font_size": 12,
+    "language": "pt_BR",
+    "legend_title": "Variáveis",
+    "supplementary_legend": null,
+    "adjust_labels": true,
+    "common_limits": {
+      "margins": [
+        0.09,
+        0.18,
+        0.09,
+        0.09
+      ],
+      "relative": true
+    },
+    "list": null,
+    "individuals": {
+      "labels": "auto",
+      "n": 5,
+      "measure": "contribution",
+      "column": null,
+      "size": 10,
+      "other_clusters": true,
+      "force": {},
+      "leaves": 60
+    },
+    "options": {},
+    "extras": [],
+    "hidden": [],
+    "orders": {},
+    "bootstrap": {
+      "replicas": 500,
+      "seed": 42
+    }
+  },
+  "offsets": {}
+}

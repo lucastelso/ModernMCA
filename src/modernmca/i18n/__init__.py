@@ -1,7 +1,7 @@
-"""Catálogo de tradução da interface (português do Brasil e inglês).
+"""Translation catalog of the GUI (Brazilian Portuguese and English).
 
-Todas as mensagens exibidas ao usuário passam por `tr(chave, **valores)`. Os catálogos (`pt_BR.TEXTOS` e
-`en.TEXTOS`) têm as mesmas chaves; um teste confere isso e os campos `{...}` de cada mensagem.
+Every message shown to the user goes through `tr(key, **values)`. The catalogs (`pt_BR.TEXTS` and `en.TEXTS`) have
+the same keys; a test checks that and the `{...}` fields of each message.
 """
 from __future__ import annotations
 
@@ -10,54 +10,54 @@ import os
 
 from . import en, pt_BR
 
-CATALOGOS: dict[str, dict[str, str]] = {"pt_BR": pt_BR.TEXTOS, "en": en.TEXTOS}
-IDIOMAS = tuple(CATALOGOS)
-_idioma: str | None = None
+CATALOGS: dict[str, dict[str, str]] = {"pt_BR": pt_BR.TEXTS, "en": en.TEXTS}
+LANGUAGES = tuple(CATALOGS)
+_language: str | None = None
 
 
-def idioma_de(codigo: str | None) -> str:
-    """'pt', 'pt_BR', 'pt-PT.UTF-8'... dão 'pt_BR'; os demais códigos, 'en'."""
-    return "pt_BR" if codigo and codigo.strip().lower().startswith("pt") else "en"
+def language_of(code: str | None) -> str:
+    """'pt', 'pt_BR', 'pt-PT.UTF-8'... give 'pt_BR'; other codes, 'en'."""
+    return "pt_BR" if code and code.strip().lower().startswith("pt") else "en"
 
 
-def idioma_do_sistema() -> str:
-    """Idioma pelas variáveis de ambiente (LANGUAGE, LC_ALL, LC_MESSAGES, LANG) ou pelo locale do sistema."""
+def system_language() -> str:
+    """Language from the environment variables (LANGUAGE, LC_ALL, LC_MESSAGES, LANG) or from the system locale."""
     for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
-        valor = os.environ.get(var)
-        if valor and valor not in ("C", "POSIX"):
-            return idioma_de(valor.split(":")[0])
+        value = os.environ.get(var)
+        if value and value not in ("C", "POSIX"):
+            return language_of(value.split(":")[0])
     try:
-        return idioma_de(locale.getlocale()[0])
+        return language_of(locale.getlocale()[0])
     except ValueError:
         return "en"
 
 
-def definir_idioma(idioma: str | None) -> str:
-    """Fixa o idioma das mensagens ('pt_BR' ou 'en'; None volta ao idioma do sistema)."""
-    global _idioma
-    _idioma = None if idioma is None else idioma_de(idioma)
-    return idioma_atual()
+def set_language(language: str | None) -> str:
+    """Sets the language of the messages ('pt_BR' or 'en'; None goes back to the system language)."""
+    global _language
+    _language = None if language is None else language_of(language)
+    return current_language()
 
 
-def idioma_atual() -> str:
-    return _idioma or idioma_do_sistema()
+def current_language() -> str:
+    return _language or system_language()
 
 
-def _formatar(valor):
-    if isinstance(valor, (list, tuple, set)):
-        return ", ".join(map(str, valor))
-    return valor
+def _format(value):
+    if isinstance(value, (list, tuple, set)):
+        return ", ".join(map(str, value))
+    return value
 
 
-def tr(chave: str, /, **valores) -> str:
-    """Mensagem `chave` no idioma atual, com os campos preenchidos (listas viram 'a, b, c')."""
-    return tr_em(idioma_atual(), chave, **valores)
+def tr(key: str, /, **values) -> str:
+    """Message `key` in the current language, with its fields filled in (lists become 'a, b, c')."""
+    return tr_in(current_language(), key, **values)
 
 
-def tr_em(idioma: str, chave: str, /, **valores) -> str:
-    """Mensagem `chave` num idioma dado (ex.: o idioma das figuras, que pode diferir do da interface)."""
-    idioma = idioma if idioma in CATALOGOS else idioma_de(idioma)
-    texto = CATALOGOS[idioma].get(chave) or CATALOGOS["en"].get(chave) or chave
-    if valores:
-        return texto.format(**{k: _formatar(v) for k, v in valores.items()})
-    return texto
+def tr_in(language: str, key: str, /, **values) -> str:
+    """Message `key` in a given language (e.g. the figure language, which can differ from the GUI's)."""
+    language = language if language in CATALOGS else language_of(language)
+    text = CATALOGS[language].get(key) or CATALOGS["en"].get(key) or key
+    if values:
+        return text.format(**{k: _format(v) for k, v in values.items()})
+    return text

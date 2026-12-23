@@ -1,5 +1,5 @@
-"""Interface que orienta o usuário: tela inicial, recentes, instruções, desfazer/refazer, avisos, tabelas (ordenar,
-buscar, copiar, salvar), categorias em lote, dica e clique nos pontos e estado da janela."""
+"""GUI that guides the user: start screen, recent files, instructions, undo/redo, warnings, tables (sort, search,
+copy, save), categories in batch, tooltip and click on points and the window state."""
 from __future__ import annotations
 
 import os
@@ -16,11 +16,11 @@ from PySide6.QtCore import QSettings, Qt  # noqa: E402
 
 from modernmca.i18n import tr  # noqa: E402
 
-CONFIG = {"formato": "auto", "coluna_id": "auto", "separador": "auto", "posicao": "auto", "agrupamento": None}
+CONFIG = {"format": "auto", "id_column": "auto", "separator": "auto", "position": "auto", "grouping": None}
 
 
 @pytest.fixture(autouse=True)
-def _ambiente(tmp_path, qapp):
+def _environment(tmp_path, qapp):
     QSettings.setDefaultFormat(QSettings.IniFormat)
     QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path / "config"))
     qapp.setOrganizationName("ModernMCA-testes-interface")
@@ -30,271 +30,271 @@ def _ambiente(tmp_path, qapp):
 
 
 @pytest.fixture
-def vazia(qtbot):
-    from modernmca.app.janela import JanelaPrincipal
+def empty(qtbot):
+    from modernmca.app.window import MainWindow
 
-    j = JanelaPrincipal()
-    j.confirmar_ao_fechar = False
+    j = MainWindow()
+    j.confirm_on_close = False
     qtbot.addWidget(j)
     yield j
-    j.modificado = False
-    j.esperar()
+    j.modified = False
+    j.wait()
 
 
 @pytest.fixture
-def janela(vazia, tmp_path, X_sint):
-    X_sint.to_csv(tmp_path / "dados.csv")
-    vazia.abrir_dados(tmp_path / "dados.csv", CONFIG)
-    vazia.projeto.dados["figuras"]["ajustar_rotulos"] = False
-    vazia.historico.junta = 0
-    vazia.recalcular()
-    vazia.esperar()
-    vazia.esperar()
-    return vazia
+def window(empty, tmp_path, X_synth):
+    X_synth.to_csv(tmp_path / "data.csv")
+    empty.open_data(tmp_path / "data.csv", CONFIG)
+    empty.project.data["figures"]["adjust_labels"] = False
+    empty.history.merges = 0
+    empty.recompute()
+    empty.wait()
+    empty.wait()
+    return empty
 
 
-def test_tela_inicial_e_recentes(vazia, tmp_path, X_sint):
-    assert vazia.pilha_direita.currentWidget() is vazia.tela_inicial
-    X_sint.to_csv(tmp_path / "dados.csv")
-    vazia.abrir_dados(tmp_path / "dados.csv", CONFIG)
-    vazia.esperar()
-    assert vazia.pilha_direita.currentWidget() is vazia.divisao_direita
-    from modernmca.app.interface import recentes
+def test_start_screen_and_recent_files(empty, tmp_path, X_synth):
+    assert empty.right_stack.currentWidget() is empty.start_screen
+    X_synth.to_csv(tmp_path / "data.csv")
+    empty.open_data(tmp_path / "data.csv", CONFIG)
+    empty.wait()
+    assert empty.right_stack.currentWidget() is empty.right_split
+    from modernmca.app.interface import recent
 
-    assert recentes()[0] == str((tmp_path / "dados.csv").resolve())
-    vazia.tela_inicial.atualizar()
-    assert vazia.tela_inicial.lista.item(0).data(Qt.UserRole) == recentes()[0]
-    vazia._montar_recentes()
-    assert any(a.text() == "dados.csv" for a in vazia.menu_recentes.actions())
-
-
-def test_instrucoes_dispensaveis(vazia):
-    from modernmca.app.interface import mostrar_instrucoes
-
-    faixa = vazia.faixas[0]
-    assert faixa.isVisibleTo(vazia.abas_paineis.widget(0).widget())
-    faixa.dispensar()
-    assert not faixa.isVisibleTo(vazia.abas_paineis.widget(0).widget())
-    mostrar_instrucoes(True, vazia.faixas)
-    assert faixa.isVisibleTo(vazia.abas_paineis.widget(0).widget())
-    mostrar_instrucoes(False, vazia.faixas)
-    assert not any(f.isVisibleTo(f.parentWidget()) for f in vazia.faixas)
+    assert recent()[0] == str((tmp_path / "data.csv").resolve())
+    empty.start_screen.update()
+    assert empty.start_screen.entries.item(0).data(Qt.UserRole) == recent()[0]
+    empty._build_recent()
+    assert any(a.text() == "data.csv" for a in empty.recent_menu.actions())
 
 
-def test_desfazer_e_refazer(janela):
-    janela.projeto.dados["categorias"].setdefault("Renda_alta", {})["cor"] = "#ff0000"
-    janela.mudou()
-    janela.projeto.dados["classificacao"]["k"] = 2
-    janela.mudou()
-    assert janela.acao_desfazer.isEnabled()
-    janela.desfazer()
-    assert janela.projeto.dados["classificacao"]["k"] is None
-    assert janela.projeto.categoria("Renda_alta").get("cor") == "#ff0000"
-    janela.desfazer()
-    assert not janela.projeto.categoria("Renda_alta").get("cor")
-    assert not janela.acao_desfazer.isEnabled()
-    janela.refazer()
-    janela.refazer()
-    assert janela.projeto.dados["classificacao"]["k"] == 2
-    assert janela.painel_classificacao.k.value() == 2
-    janela.esperar()
-    janela.esperar()
-    assert janela.analise.classes.nunique() == 2
+def test_dismissible_instructions(empty):
+    from modernmca.app.interface import show_instructions
+
+    strip = empty.strips[0]
+    assert strip.isVisibleTo(empty.panel_tabs.widget(0).widget())
+    strip.dismiss()
+    assert not strip.isVisibleTo(empty.panel_tabs.widget(0).widget())
+    show_instructions(True, empty.strips)
+    assert strip.isVisibleTo(empty.panel_tabs.widget(0).widget())
+    show_instructions(False, empty.strips)
+    assert not any(f.isVisibleTo(f.parentWidget()) for f in empty.strips)
 
 
-def test_central_de_avisos():
-    from modernmca.app.interface import acao_do_aviso, html_avisos
-    from modernmca.core.avisos import AvisoACM
-
-    aviso = AvisoACM("aviso.variavel_constante", variaveis=["X"])
-    assert acao_do_aviso(aviso) == tr("acao.aviso.variavel_constante")
-    texto = html_avisos([aviso])
-    assert tr("ui.avisos.o_que_fazer") in texto and "X" in texto
-    assert tr("ui.avisos.nenhum") in html_avisos([])
-
-
-def test_todo_aviso_tem_o_que_fazer():
-    from modernmca.i18n import CATALOGOS
-
-    for cat in CATALOGOS.values():
-        avisos = {k for k in cat if k.startswith("aviso.")}
-        assert {f"acao.{k}" for k in avisos} <= set(cat)
-
-
-def test_botao_de_avisos(janela):
-    from modernmca.core.avisos import AvisoACM
-
-    janela.mostrar_avisos([AvisoACM("aviso.pesos_faltantes", n=3)])
-    assert janela.bt_avisos.isVisibleTo(janela) and "1" in janela.bt_avisos.text()
-    janela.ver_avisos()
-    assert "3" in janela._dialogo_avisos.texto.toPlainText()
-    janela.mostrar_avisos([])
-    assert not janela.bt_avisos.isVisibleTo(janela)
+def test_undo_and_redo(window):
+    window.project.data["categories"].setdefault("Renda_alta", {})["color"] = "#ff0000"
+    window.changed()
+    window.project.data["clustering"]["k"] = 2
+    window.changed()
+    assert window.undo_action.isEnabled()
+    window.undo()
+    assert window.project.data["clustering"]["k"] is None
+    assert window.project.category("Renda_alta").get("color") == "#ff0000"
+    window.undo()
+    assert not window.project.category("Renda_alta").get("color")
+    assert not window.undo_action.isEnabled()
+    window.redo()
+    window.redo()
+    assert window.project.data["clustering"]["k"] == 2
+    assert window.clustering_panel.k.value() == 2
+    window.wait()
+    window.wait()
+    assert window.analysis.clusters.nunique() == 2
 
 
-def _vista(janela, nome):
-    return next(janela.abas_tabelas.widget(i) for i in range(janela.abas_tabelas.count())
-                if janela.abas_tabelas.widget(i).objectName() == f"tabela_{nome}")
+def test_warnings_center():
+    from modernmca.app.interface import warning_action, warnings_html
+    from modernmca.core.messages import MCAWarning
+
+    warning = MCAWarning("warning.constant_variable", variables=["X"])
+    assert warning_action(warning) == tr("action.warning.constant_variable")
+    text = warnings_html([warning])
+    assert tr("ui.warnings.what_to_do") in text and "X" in text
+    assert tr("ui.warnings.none") in warnings_html([])
 
 
-def test_tabelas_ordenam_buscam_copiam_e_salvam(janela, tmp_path):
-    vista = _vista(janela, "categorias")
-    modelo = vista.model()
-    col = list(modelo.df.columns).index("Contr 1")
-    vista.sortByColumn(col, Qt.DescendingOrder)
-    valores = [modelo.index(r, col).data(Qt.UserRole) for r in range(modelo.rowCount())]
-    numeros = [v for v in valores if isinstance(v, float)]
-    assert numeros == sorted(numeros, reverse=True)
-    janela.abas_tabelas.setCurrentWidget(vista)
-    janela.barra_tabelas.busca.setText("renda")
-    assert 0 < modelo.rowCount() < len(modelo.df)
-    tsv = vista.texto_tsv(so_selecao=False)
-    assert tsv.count("\n") == modelo.rowCount() and "Renda" in tsv
-    caminho = janela.barra_tabelas.salvar(tmp_path / "cat.csv")
-    assert len(pd.read_csv(caminho, index_col=0)) == modelo.rowCount()
-    janela.barra_tabelas.salvar(tmp_path / "cat.xlsx")
+def test_every_warning_says_what_to_do():
+    from modernmca.i18n import CATALOGS
+
+    for cat in CATALOGS.values():
+        warning_list = {k for k in cat if k.startswith("warning.")}
+        assert {f"action.{k}" for k in warning_list} <= set(cat)
+
+
+def test_warnings_button(window):
+    from modernmca.core.messages import MCAWarning
+
+    window.show_warnings([MCAWarning("warning.missing_weights", n=3)])
+    assert window.bt_warnings.isVisibleTo(window) and "1" in window.bt_warnings.text()
+    window.view_warnings()
+    assert "3" in window._warnings_dialog.text.toPlainText()
+    window.show_warnings([])
+    assert not window.bt_warnings.isVisibleTo(window)
+
+
+def _view(window, name):
+    return next(window.table_tabs.widget(i) for i in range(window.table_tabs.count())
+                if window.table_tabs.widget(i).objectName() == f"table_{name}")
+
+
+def test_tables_sort_search_copy_and_save(window, tmp_path):
+    view = _view(window, "categories")
+    model = view.model()
+    col = list(model.df.columns).index("Ctr 1")
+    view.sortByColumn(col, Qt.DescendingOrder)
+    values = [model.index(r, col).data(Qt.UserRole) for r in range(model.rowCount())]
+    numbers = [v for v in values if isinstance(v, float)]
+    assert numbers == sorted(numbers, reverse=True)
+    window.table_tabs.setCurrentWidget(view)
+    window.tables_bar.search_box.setText("renda")
+    assert 0 < model.rowCount() < len(model.df)
+    tsv = view.tsv_text(only_selection=False)
+    assert tsv.count("\n") == model.rowCount() and "Renda" in tsv
+    path = window.tables_bar.save(tmp_path / "cat.csv")
+    assert len(pd.read_csv(path, index_col=0)) == model.rowCount()
+    window.tables_bar.save(tmp_path / "cat.xlsx")
     assert (tmp_path / "cat.xlsx").exists()
-    janela.barra_tabelas.busca.clear()
-    assert modelo.rowCount() == len(modelo.df)
+    window.tables_bar.search_box.clear()
+    assert model.rowCount() == len(model.df)
 
 
-def test_destaques_das_tabelas(janela):
-    from modernmca.app.comum import ModeloPandas
+def test_table_highlights(window):
+    from modernmca.app.common import PandasModel
 
-    df = pd.DataFrame({"Contr 1": [50.0, 30.0, 20.0, None], "v.teste 1": [2.5, -3.0, 0.5, 1.0],
-                       "p_permutacao": [0.01, 0.2, 0.04, None]})
-    m = ModeloPandas(df)
-    assert m.destaque(0, 0) == "acima" and m.destaque(1, 0) is None  # média = 100/3
-    assert m.destaque(0, 1) == "positivo" and m.destaque(1, 1) == "negativo" and m.destaque(2, 1) is None
-    assert m.destaque(0, 2) == "significativo" and m.destaque(1, 2) is None
+    df = pd.DataFrame({"Ctr 1": [50.0, 30.0, 20.0, None], "v.test 1": [2.5, -3.0, 0.5, 1.0],
+                       "p_permutation": [0.01, 0.2, 0.04, None]})
+    m = PandasModel(df)
+    assert m.highlight(0, 0) == "above" and m.highlight(1, 0) is None  # mean = 100/3
+    assert m.highlight(0, 1) == "positive" and m.highlight(1, 1) == "negative" and m.highlight(2, 1) is None
+    assert m.highlight(0, 2) == "significant" and m.highlight(1, 2) is None
     assert m.data(m.index(0, 0), Qt.FontRole).bold()
 
 
-def test_categorias_frequencias_busca_e_lote(janela):
-    pc = janela.painel_categorias
-    i = pc.linha("Renda_alta")
-    n = int((janela.leitura.variaveis["Renda"] == "alta").sum())
-    assert pc.tabela.item(i, 7).text() == str(n)
-    pc.busca.setText("regiao")
-    visiveis = [r for r in range(pc.tabela.rowCount()) if not pc.tabela.isRowHidden(r)]
-    assert visiveis and all("Regiao" in pc.tabela.item(r, 0).text() for r in visiveis)
-    pc.busca.clear()
-    pc.aplicar_lote(["Renda_alta", "Renda_baixa"], marcador="D", modo_rotulo="mostrar")
-    assert janela.projeto.categoria("Renda_alta")["marcador"] == "D"
-    assert janela.projeto.categoria("Renda_baixa")["modo_rotulo"] == "mostrar"
-    menu = pc.montar_menu_lote(["Renda_alta"])
-    next(a for a in menu.actions() if a.text() == tr("ui.cat.lote_padrao")).trigger()
-    assert "marcador" not in janela.projeto.categoria("Renda_alta")
+def test_categories_frequencies_search_and_batch(window):
+    pc = window.categories_panel
+    i = pc.row("Renda_alta")
+    n = int((window.reading.variables["Renda"] == "alta").sum())
+    assert pc.table.item(i, 7).text() == str(n)
+    pc.search_box.setText("regiao")
+    visible = [r for r in range(pc.table.rowCount()) if not pc.table.isRowHidden(r)]
+    assert visible and all("Regiao" in pc.table.item(r, 0).text() for r in visible)
+    pc.search_box.clear()
+    pc.apply_batch(["Renda_alta", "Renda_baixa"], marker="D", label_mode="show")
+    assert window.project.category("Renda_alta")["marker"] == "D"
+    assert window.project.category("Renda_baixa")["label_mode"] == "show"
+    menu = pc.build_batch_menu(["Renda_alta"])
+    next(a for a in menu.actions() if a.text() == tr("ui.cat.batch_default")).trigger()
+    assert "marker" not in window.project.category("Renda_alta")
 
 
-def test_dica_e_clique_no_ponto_selecionam_a_tabela(janela):
+def test_tooltip_and_click_on_point_select_table_row(window):
     from matplotlib.backend_bases import MouseEvent
 
-    canvas = janela.abas_figuras.widget(0)
-    fig = canvas.figura
-    colecao, ids = fig.pontos[0]
-    x, y = fig.ax.transData.transform(colecao.get_offsets()[0])
-    evento = MouseEvent("motion_notify_event", canvas.canvas, x, y)
-    assert canvas.dica(evento).startswith(fig.nomes[ids[0]])
-    assert janela.selecionar_na_tabela(ids[0])
-    vista = janela.abas_tabelas.currentWidget()
-    linha = vista.selectionModel().selectedRows()[0].row()
-    assert str(vista.model().headerData(linha, Qt.Vertical)) == str(ids[0])
+    canvas = window.figure_tabs.widget(0)
+    fig = canvas.figure
+    collection, ids = fig.points[0]
+    x, y = fig.ax.transData.transform(collection.get_offsets()[0])
+    event = MouseEvent("motion_notify_event", canvas.canvas, x, y)
+    assert canvas.hint(event).startswith(fig.names[ids[0]])
+    assert window.select_in_table(ids[0])
+    view = window.table_tabs.currentWidget()
+    row = view.selectionModel().selectedRows()[0].row()
+    assert str(view.model().headerData(row, Qt.Vertical)) == str(ids[0])
 
 
-def test_estado_da_janela_e_lembrado(qtbot, vazia):
-    from modernmca.app.janela import JanelaPrincipal
+def test_window_state_is_remembered(qtbot, empty):
+    from modernmca.app.window import MainWindow
 
-    vazia.abas_paineis.setCurrentIndex(3)
-    vazia.divisao.setSizes([300, 1100])
-    vazia.close()
-    nova = JanelaPrincipal()
-    nova.confirmar_ao_fechar = False
-    qtbot.addWidget(nova)
-    assert nova.abas_paineis.currentIndex() == 3
+    empty.panel_tabs.setCurrentIndex(3)
+    empty.division.setSizes([300, 1100])
+    empty.close()
+    new = MainWindow()
+    new.confirm_on_close = False
+    qtbot.addWidget(new)
+    assert new.panel_tabs.currentIndex() == 3
 
 
 @pytest.fixture
-def tema_restaurado(qapp):
-    """O tema vale para toda a aplicação: cada teste que o troca volta ao do sistema no fim."""
-    from modernmca.app import tema
+def theme_restored(qapp):
+    """The theme applies to the whole application: each test that changes it goes back to the system's at the end."""
+    from modernmca.app import theme
 
-    yield tema
-    tema.aplicar_tema("sistema", qapp, salvar=False)
+    yield theme
+    theme.apply_theme("system", qapp, save=False)
 
 
-def test_aparencia_pelo_menu_exibir(janela, tema_restaurado, qapp):
+def test_appearance_from_view_menu(window, theme_restored, qapp):
     from PySide6.QtGui import QColor, QPalette
 
-    from modernmca.app.comum import ModeloPandas, html_ajuda
-    from modernmca.app.paineis import icone_marcador
+    from modernmca.app.common import PandasModel, help_html
+    from modernmca.app.panels import marker_icon
 
-    tema = tema_restaurado
-    claro = janela.palette().color(QPalette.Window).lightness()
-    assert set(janela.acoes_tema) == {"sistema", "claro", "escuro"} and janela.acoes_tema["sistema"].isChecked()
-    janela.acoes_tema["escuro"].trigger()
-    qapp.processEvents()  # a paleta nova chega aos widgets por eventos
-    assert tema.tema_atual() == "escuro" and tema.escuro() and QSettings().value("aparencia") == "escuro"
-    assert janela.acoes_tema["escuro"].isChecked() and not janela.acoes_tema["sistema"].isChecked()
-    assert janela.palette().color(QPalette.Window).lightness() < 80 < claro
-    # destaques e textos auxiliares legíveis no fundo escuro
-    m = ModeloPandas(pd.DataFrame({"v.teste 1": [2.5, -3.0]}))
-    azul = m.data(m.index(0, 0), Qt.ForegroundRole).color()
-    assert azul.lightness() > 140 and azul == tema.cor("azul")
-    assert tema.cor("secundaria").lightness() > 128 and tema.cor("fundo") == janela.palette().color(QPalette.AlternateBase)
-    assert tema.cor("fundo").name() in html_ajuda("V_Cramer", valor=0.5)
-    assert icone_marcador("o", "#333333").pixmap(20, 20).toImage().pixelColor(1, 1) == QColor("white")
-    assert janela.painel_categorias.tabela.rowCount() > 0  # recarregado com os ícones do fundo escuro
-    janela.acoes_tema["claro"].trigger()
-    assert not tema.escuro() and tema.cor("azul") == QColor("#1a5fb4")
-    assert icone_marcador("o", "#333333").pixmap(20, 20).toImage().pixelColor(1, 1).alpha() == 0
-    janela.acoes_tema["sistema"].trigger()
+    theme = theme_restored
+    light = window.palette().color(QPalette.Window).lightness()
+    assert set(window.theme_actions) == {"system", "light", "dark"} and window.theme_actions["system"].isChecked()
+    window.theme_actions["dark"].trigger()
+    qapp.processEvents()  # the new palette reaches the widgets through events
+    assert theme.current_theme() == "dark" and theme.dark() and QSettings().value("appearance") == "dark"
+    assert window.theme_actions["dark"].isChecked() and not window.theme_actions["system"].isChecked()
+    assert window.palette().color(QPalette.Window).lightness() < 80 < light
+    # highlights and auxiliary texts readable on the dark background
+    m = PandasModel(pd.DataFrame({"v.test 1": [2.5, -3.0]}))
+    blue = m.data(m.index(0, 0), Qt.ForegroundRole).color()
+    assert blue.lightness() > 140 and blue == theme.color("blue")
+    assert theme.color("secondary").lightness() > 128 and theme.color("background") == window.palette().color(QPalette.AlternateBase)
+    assert theme.color("background").name() in help_html("V_Cramer", value=0.5)
+    assert marker_icon("o", "#333333").pixmap(20, 20).toImage().pixelColor(1, 1) == QColor("white")
+    assert window.categories_panel.table.rowCount() > 0  # reloaded with the icons for the dark background
+    window.theme_actions["light"].trigger()
+    assert not theme.dark() and theme.color("blue") == QColor("#1a5fb4")
+    assert marker_icon("o", "#333333").pixmap(20, 20).toImage().pixelColor(1, 1).alpha() == 0
+    window.theme_actions["system"].trigger()
     qapp.processEvents()
-    assert tema.tema_atual() == "sistema" and janela.palette().color(QPalette.Window).lightness() == claro
+    assert theme.current_theme() == "system" and window.palette().color(QPalette.Window).lightness() == light
 
 
-def test_preferencias_tema_sem_reabrir_a_janela(vazia, tema_restaurado):
-    from modernmca.app.janela import DialogoPreferencias
+def test_preferences_theme_without_reopening_window(empty, theme_restored):
+    from modernmca.app.window import PreferencesDialog
 
-    dialogo = DialogoPreferencias(vazia)
-    assert [dialogo.tema.itemData(i) for i in range(dialogo.tema.count())] == ["sistema", "claro", "escuro"]
-    assert dialogo.tema.currentData() == "sistema"
-    dialogo.deleteLater()
-    assert vazia.aplicar_preferencias("", "escuro") is vazia  # idioma igual: a mesma janela, já no escuro
-    assert tema_restaurado.escuro() and vazia.acoes_tema["escuro"].isChecked()
-    assert DialogoPreferencias(vazia).tema.currentData() == "escuro"
+    dialog = PreferencesDialog(empty)
+    assert [dialog.theme.itemData(i) for i in range(dialog.theme.count())] == ["system", "light", "dark"]
+    assert dialog.theme.currentData() == "system"
+    dialog.deleteLater()
+    assert empty.apply_preferences("", "dark") is empty  # same language: the same window, now dark
+    assert theme_restored.dark() and empty.theme_actions["dark"].isChecked()
+    assert PreferencesDialog(empty).theme.currentData() == "dark"
 
 
-def test_tema_salvo_e_aplicado_ao_abrir(qapp, tema_restaurado):
+def test_saved_theme_applied_on_open(qapp, theme_restored):
     from PySide6.QtGui import QPalette
 
-    tema = tema_restaurado
-    assert tema.tema_salvo() == "sistema"
-    claro = qapp.palette().color(QPalette.Window)
-    assert tema.preparar(qapp) == "sistema" and qapp.palette().color(QPalette.Window) == claro
-    assert isinstance(qapp.style(), tema.EstiloTema)  # o Fusion do sistema também pode estar no escuro
-    QSettings().setValue("aparencia", "escuro")
-    assert tema.tema_salvo() == "escuro"
-    assert tema.preparar(qapp) == "escuro" and tema.tema_atual() == "escuro"
+    theme = theme_restored
+    assert theme.saved_theme() == "system"
+    light = qapp.palette().color(QPalette.Window)
+    assert theme.prepare(qapp) == "system" and qapp.palette().color(QPalette.Window) == light
+    assert isinstance(qapp.style(), theme.ThemeStyle)  # the system's Fusion can be dark too
+    QSettings().setValue("appearance", "dark")
+    assert theme.saved_theme() == "dark"
+    assert theme.prepare(qapp) == "dark" and theme.current_theme() == "dark"
     assert qapp.palette().color(QPalette.Window).lightness() < 80
-    assert isinstance(qapp.style(), tema.EstiloTema) and QSettings().value("aparencia") == "escuro"
-    QSettings().setValue("aparencia", "invalido")
-    assert tema.tema_salvo() == "sistema"
+    assert isinstance(qapp.style(), theme.ThemeStyle) and QSettings().value("appearance") == "dark"
+    QSettings().setValue("appearance", "invalid")
+    assert theme.saved_theme() == "system"
 
 
-def test_faixa_de_instrucao_acompanha_o_tema(qtbot, qapp, tema_restaurado):
-    from modernmca.app.interface import FaixaInstrucao
+def test_instruction_strip_follows_theme(qtbot, qapp, theme_restored):
+    from modernmca.app.interface import InstructionStrip
 
-    faixa = FaixaInstrucao("variaveis")
-    qtbot.addWidget(faixa)
-    faixa.resize(400, 50)
-    faixa.show()
+    strip = InstructionStrip("variables")
+    qtbot.addWidget(strip)
+    strip.resize(400, 50)
+    strip.show()
 
-    def fundo():
-        imagem = faixa.grab().toImage()
-        return imagem.pixelColor(5, imagem.height() // 2)
+    def background():
+        image = strip.grab().toImage()
+        return image.pixelColor(5, image.height() // 2)
 
-    assert fundo().lightness() > 200
-    tema_restaurado.aplicar_tema("escuro", salvar=False)
+    assert background().lightness() > 200
+    theme_restored.apply_theme("dark", save=False)
     qapp.processEvents()
-    assert fundo().lightness() < 80
+    assert background().lightness() < 80

@@ -1,4 +1,4 @@
-name: Testes
+name: Tests
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  testes:
+  tests:
     name: pytest (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -26,16 +26,16 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python }}
-      - name: Bibliotecas do Qt (Linux)
+      - name: Qt libraries (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
       - run: uv sync --locked
-      - name: Testes (os de ouro são pulados sem tests/dados_privados/)
+      - name: Tests (the golden ones are skipped without tests/private_data/)
         run: uv run pytest -q
 
-  minimas:
-    # As versões mínimas declaradas no pyproject.toml (resolução lowest-direct) ainda passam nos testes públicos.
-    name: pytest (versões mínimas, Python 3.12)
+  minimum:
+    # The minimum versions declared in pyproject.toml (lowest-direct resolution) still pass the public tests.
+    name: pytest (minimum versions, Python 3.12)
     runs-on: ubuntu-latest
     env:
       QT_QPA_PLATFORM: offscreen
@@ -45,9 +45,9 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-      - name: Bibliotecas do Qt
+      - name: Qt libraries
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
-      - name: Dependências nas versões mínimas
+      - name: Dependencies at their minimum versions
         run: |
           uv venv -p 3.12 .venv-min
           uv pip install -p .venv-min --resolution lowest-direct -e . "pytest>=8" "pytest-qt>=4.5"

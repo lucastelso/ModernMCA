@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="packaging/icones/modernmca_128.png" width="96" alt="ModernMCA icon">
+  <img src="packaging/icons/modernmca_128.png" width="96" alt="ModernMCA icon">
 </p>
 
 <h1 align="center">ModernMCA</h1>
@@ -42,7 +42,7 @@ recomputed in the background.
 | **Figures** | Clouds of categories and individuals, cluster outlines, one figure per cluster, dendrogram, jumps, eigenvalues and association heat map. **Individuals by category** with concentration and confidence ellipses, **trajectories** of ordinal variables, **bootstrap ellipses** of categories and any plane (1 × 3, 2 × 3…). Choose the shape, colour and label of each category, choose which **individuals get labels** (typical, borderline, highest contribution, picked by hand) and **drag labels** with the mouse. Figures appear at once; label layouts are cached. |
 | **Report** | A **methods paragraph** built from the project, a draft **reading of the axes and clusters**, publication-ready tables and a single-file HTML report. |
 | **Export everything** | One click writes the figures (PNG 300 dpi, SVG, PDF), every table (CSV and one XLSX workbook), an interactive HTML map, the report and the project file. |
-| **Reproducible** | The whole analysis is saved in a small `.acm.json` project file, which the command line can regenerate (`modernmca gerar`). |
+| **Reproducible** | The whole analysis is saved in a small `.acm.json` project file, which the command line can regenerate (`modernmca generate`). |
 
 <table>
   <tr>
@@ -111,9 +111,9 @@ needed: they are the files written by **Export everything**.
 ## Command line
 
 ```bash
-modernmca gerar project.acm.json --saida results/            # every figure, table and the HTML map
-modernmca gerar project.acm.json --saida results/ --correcao benzecri --formatos png,pdf
-modernmca --idioma en gerar project.acm.json --saida results/ --sem-testes
+modernmca generate project.acm.json --output results/         # every figure, table and the HTML map
+modernmca generate project.acm.json --output results/ --correction benzecri --formats png,pdf
+modernmca --language en generate project.acm.json --output results/ --no-tests
 modernmca --selftest                                          # runs a small analysis end to end
 ```
 
@@ -125,10 +125,10 @@ On Windows, the command-line program is `modernmca-cli.exe`, in the installation
 
 ```python
 from modernmca import ModernMCA
-from modernmca.core import testes
-from modernmca.exemplo import pesquisa_cultural      # the fictitious example
+from modernmca.core import stattests
+from modernmca.example import cultural_survey        # the fictitious example
 
-df = pesquisa_cultural(idioma="en")
+df = cultural_survey(language="en")
 active = ["Education", "Income", "Music", "Reading", "Museums", "Holidays", "Sport", "News"]
 
 mca = ModernMCA(n_components=5, correction="greenacre").fit(df[active])   # or "benzecri", "none" (raw)
@@ -138,10 +138,10 @@ mca.variable_eta2()              # correlation ratio of each variable with each 
 mca.row_coordinates()            # coordinates of the individuals
 
 mca.project_supplementary_categorical(df[["Sex", "Age group"]])
-clusters = mca.hierarchical_clustering(n_classes=4, consolidar=True)
+clusters = mca.hierarchical_clustering(n_clusters=4, consolidate=True)
 
-r = testes.associacao(df["Music"], df["Education"], n_perm=9999, seed=42)
-r.resumo()   # n, chi2, df, asymptotic p, permutation p, Cramér's V, % of expected counts < 5
+r = stattests.association(df["Music"], df["Education"], n_perm=9999, seed=42)
+r.summary()   # n, chi2, df, asymptotic p, permutation p, Cramér's V, % of expected counts < 5
 ```
 
 Specific MCA: `ModernMCA(passive_categories=["Income_low", ...])`. Missing values: `missing="passive"`, `"category"`,
@@ -205,9 +205,9 @@ MCA is not just an algorithm; it is the mathematical backbone of Geometric Data 
 uv sync                                  # environment (Python 3.14 by default)
 uv run pytest                            # tests (the regression tests against private data are skipped without them)
 uv run modernmca-gui                     # the app from the source tree
-QT_QPA_PLATFORM=offscreen uv run python scripts/capturas.py docs/img     # regenerate the screenshots
-uv run --group empacotamento pyinstaller packaging/pyinstaller/modernmca.spec --noconfirm
-packaging/linux/construir.sh             # AppImage, .deb and .rpm from dist/modernmca
+QT_QPA_PLATFORM=offscreen uv run python scripts/screenshots.py docs/img     # regenerate the screenshots
+uv run --group packaging pyinstaller packaging/pyinstaller/modernmca.spec --noconfirm
+packaging/linux/build.sh             # AppImage, .deb and .rpm from dist/modernmca
 ```
 
 Pushing a `v*` tag builds the Linux and Windows packages on GitHub Actions, runs `--selftest` on each one (including

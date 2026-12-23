@@ -1,0 +1,246 @@
+{
+  "schema": 2,
+  "data": {
+    "path": "cultural_survey.csv",
+    "sha256": "a3af2481a5077b2cfa9534ce5107aa41b5bb42dfe61508ec4a4fda9401f570fb",
+    "format": "variables",
+    "id_column": "id",
+    "separator": "auto",
+    "position": "auto",
+    "sheet": 0,
+    "grouping": null
+  },
+  "variables": {
+    "Education": {
+      "role": "active",
+      "group": "Educational capital"
+    },
+    "Income": {
+      "role": "active",
+      "group": "Economic capital"
+    },
+    "Music": {
+      "role": "active",
+      "group": "Tastes"
+    },
+    "Reading": {
+      "role": "active",
+      "group": "Practices"
+    },
+    "Museums": {
+      "role": "active",
+      "group": "Practices"
+    },
+    "Holidays": {
+      "role": "active",
+      "group": "Economic capital"
+    },
+    "Sport": {
+      "role": "active",
+      "group": "Practices"
+    },
+    "News": {
+      "role": "active",
+      "group": "Tastes"
+    },
+    "Sex": {
+      "role": "supplementary"
+    },
+    "Age group": {
+      "role": "supplementary"
+    },
+    "Age": {
+      "role": "numeric"
+    }
+  },
+  "recoding": {},
+  "categories": {
+    "Education_primary": {
+      "label": "Education: primary"
+    },
+    "Education_secondary": {
+      "label": "Education: secondary"
+    },
+    "Education_college": {
+      "label": "Education: college"
+    },
+    "Education_postgraduate": {
+      "label": "Education: postgraduate"
+    },
+    "Income_low": {
+      "label": "Income: low"
+    },
+    "Income_middle": {
+      "label": "Income: middle"
+    },
+    "Income_high": {
+      "label": "Income: high"
+    },
+    "Music_country": {
+      "label": "Music: country"
+    },
+    "Music_rock": {
+      "label": "Music: rock"
+    },
+    "Music_jazz": {
+      "label": "Music: jazz"
+    },
+    "Music_classical": {
+      "label": "Music: classical"
+    },
+    "Reading_no books": {
+      "label": "Reading: no books"
+    },
+    "Reading_1 to 4 books": {
+      "label": "Reading: 1 to 4 books"
+    },
+    "Reading_5 or more": {
+      "label": "Reading: 5 or more"
+    },
+    "Museums_never": {
+      "label": "Museums: never"
+    },
+    "Museums_sometimes": {
+      "label": "Museums: sometimes"
+    },
+    "Museums_often": {
+      "label": "Museums: often"
+    },
+    "Holidays_at home": {
+      "label": "Holidays: at home"
+    },
+    "Holidays_in the country": {
+      "label": "Holidays: in the country"
+    },
+    "Holidays_abroad": {
+      "label": "Holidays: abroad"
+    },
+    "Sport_none": {
+      "label": "Sport: none"
+    },
+    "Sport_football": {
+      "label": "Sport: football"
+    },
+    "Sport_gym": {
+      "label": "Sport: gym"
+    },
+    "Sport_golf or tennis": {
+      "label": "Sport: golf or tennis"
+    },
+    "News_broadcast TV": {
+      "label": "News: broadcast TV"
+    },
+    "News_news sites": {
+      "label": "News: news sites"
+    },
+    "News_printed paper": {
+      "label": "News: printed paper"
+    },
+    "Sex_F": {
+      "label": "Women"
+    },
+    "Sex_M": {
+      "label": "Men"
+    },
+    "Age group_18-29": {
+      "label": "Age 18-29"
+    },
+    "Age group_30-49": {
+      "label": "Age 30-49"
+    },
+    "Age group_50+": {
+      "label": "Age 50+"
+    }
+  },
+  "analysis": {
+    "correction": "greenacre",
+    "n_axes": 5,
+    "plane": [
+      0,
+      1
+    ],
+    "orientation": {
+      "0": [
+        "Education_postgraduate",
+        1
+      ],
+      "1": [
+        "Income_high",
+        1
+      ]
+    },
+    "flip": [],
+    "label_criterion": "contrib_axes",
+    "criterion_value": null,
+    "below_criterion": "fade"
+  },
+  "clustering": {
+    "active": true,
+    "n_axes": null,
+    "consolidate": true,
+    "k": 4,
+    "renumber": {},
+    "names": {
+      "1": "Low capital",
+      "2": "Economic pole",
+      "3": "Cultural pole",
+      "4": "Middle positions"
+    },
+    "contours": true,
+    "method": "auto"
+  },
+  "supplementary": {
+    "weighted": null,
+    "individuals": null,
+    "n_perm": 10000,
+    "seed": 42
+  },
+  "tests": {
+    "active": true,
+    "n_perm": 2000,
+    "seed": 42,
+    "pairs": "all",
+    "cluster": true,
+    "circularity": [],
+    "robustness": true,
+    "redundancy_threshold": 0.7
+  },
+  "figures": {
+    "preset": "dissertation",
+    "font": "DejaVu Serif",
+    "font_size": 12,
+    "language": "en",
+    "legend_title": "Variables",
+    "supplementary_legend": null,
+    "adjust_labels": true,
+    "common_limits": {
+      "margins": [
+        0.09,
+        0.18,
+        0.09,
+        0.09
+      ],
+      "relative": true
+    },
+    "list": null,
+    "individuals": {
+      "labels": "auto",
+      "n": 5,
+      "measure": "contribution",
+      "column": null,
+      "size": 10,
+      "other_clusters": true,
+      "force": {},
+      "leaves": 60
+    },
+    "options": {},
+    "extras": [],
+    "hidden": [],
+    "orders": {},
+    "bootstrap": {
+      "replicas": 500,
+      "seed": 42
+    }
+  },
+  "offsets": {}
+}

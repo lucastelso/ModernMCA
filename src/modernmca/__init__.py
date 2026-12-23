@@ -1,4 +1,4 @@
-"""ModernMCA: Análise de Correspondências Múltiplas (ACM), classificação e testes de associação."""
+"""ModernMCA: Multiple Correspondence Analysis (MCA), clustering and association tests."""
 from .core.mca import ModernMCA
 
 __all__ = ["ModernMCA"]

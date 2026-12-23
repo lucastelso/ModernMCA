@@ -1,0 +1,192 @@
+{
+  "esquema": 1,
+  "dados": {
+    "caminho": "data.csv",
+    "sha256": "21b10fd773db24c8bb33df248eb8e4c87e2da97a0b638c4b63ab5705c0955eb6",
+    "formato": "auto",
+    "coluna_id": "auto",
+    "separador": "auto",
+    "posicao": "auto",
+    "planilha": 0,
+    "agrupamento": null
+  },
+  "variaveis": {
+    "Midia": {
+      "papel": "suplementar"
+    },
+    "Nota": {
+      "papel": "numerica"
+    },
+    "Renda": {
+      "grupo": "Capital",
+      "nome": "Renda familiar"
+    },
+    "Escola": {
+      "grupo": "Capital"
+    }
+  },
+  "recodificacao": {
+    "Idade": {
+      "idoso": "adulto"
+    }
+  },
+  "categorias": {
+    "Renda_alta": {
+      "rotulo": "Renda: alta",
+      "marcador": "D_vazado",
+      "cor": "#ff0000",
+      "tamanho": 80,
+      "modo_rotulo": "mostrar"
+    },
+    "Escola_pos": {
+      "passiva": true
+    },
+    "Regiao_sul": {
+      "modo_rotulo": "esconder"
+    }
+  },
+  "analise": {
+    "correcao": "benzecri",
+    "n_eixos": 5,
+    "plano": [
+      0,
+      1
+    ],
+    "orientacao": {
+      "0": [
+        "Renda_alta",
+        1
+      ]
+    },
+    "inverter": [
+      1
+    ],
+    "criterio_rotulos": "contrib_eixos",
+    "valor_criterio": null,
+    "abaixo_criterio": "esmaecer"
+  },
+  "classificacao": {
+    "ativa": true,
+    "n_eixos": null,
+    "consolidar": true,
+    "k": 3,
+    "renumerar": {
+      "1": 2,
+      "2": 1
+    },
+    "nomes": {
+      "1": "Grupo A"
+    },
+    "contornos": true,
+    "metodo": "auto"
+  },
+  "suplementares": {
+    "ponderados": {
+      "rotulos": {
+        "P1": "Peso um"
+      },
+      "prefixo_rotulo": "W",
+      "caminho": "weights.csv",
+      "sha256": "d2bc2e1cad71ee08fb36c6dfefa8246d39761137b80dbb74e4206cf9a5588f42"
+    },
+    "individuos": {
+      "caminho": "new_individuals.csv",
+      "sha256": "671fce6298926e911066705a6cc4c6931fb32a3e24d3a931c3f0c18bd23f327d"
+    },
+    "n_perm": 99,
+    "seed": 42
+  },
+  "testes": {
+    "ativo": true,
+    "n_perm": 99,
+    "seed": 42,
+    "pares": "todos",
+    "classe": true,
+    "circularidade": [
+      "Renda"
+    ],
+    "robustez": true,
+    "limiar_redundancia": 0.7
+  },
+  "figuras": {
+    "preset": "dissertacao",
+    "fonte": "DejaVu Serif",
+    "tamanho_fonte": 12,
+    "idioma": "pt_BR",
+    "titulo_legenda": "Variáveis",
+    "legenda_suplementares": "Suplementares",
+    "ajustar_rotulos": true,
+    "limites_comuns": {
+      "margens": [
+        0.09,
+        0.18,
+        0.09,
+        0.09
+      ],
+      "relativas": true
+    },
+    "lista": null,
+    "individuos": {
+      "rotulos": "tipicos",
+      "n": 3,
+      "medida": "contribuicao",
+      "coluna": null,
+      "tamanho": 10,
+      "outras_classes": true,
+      "forcar": {
+        "ind001": "mostrar",
+        "ind002": "esconder"
+      },
+      "folhas": 60
+    },
+    "opcoes": {
+      "nuvem_individuos": {
+        "rotulos": "todos"
+      }
+    },
+    "extras": [
+      {
+        "id": "extra_1",
+        "tipo": "subnuvens",
+        "variavel": "Regiao",
+        "elipses": "ambas",
+        "nome": "Por região"
+      },
+      {
+        "id": "extra_2",
+        "tipo": "categorias",
+        "plano": [
+          0,
+          2
+        ],
+        "trajetorias": [
+          "Renda"
+        ],
+        "bootstrap": true,
+        "nome": "Categorias 1x3"
+      }
+    ],
+    "ocultas": [
+      "saltos"
+    ],
+    "ordens": {
+      "Renda": [
+        "baixa",
+        "media",
+        "alta"
+      ]
+    },
+    "bootstrap": {
+      "replicas": 50,
+      "seed": 1
+    }
+  },
+  "deslocamentos": {
+    "nuvem_categorias": {
+      "Renda_alta": [
+        0.1,
+        0.2
+      ]
+    }
+  }
+}
