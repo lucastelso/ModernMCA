@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "modernmca"
-version = "0.3.0"
+version = "0.3.1"
 description = "Análise de Correspondências Múltiplas (ACM) e classificação, do núcleo estatístico às figuras / Multiple Correspondence Analysis, from the statistical core to the figures"
 readme = "README.md"
 requires-python = ">=3.12"

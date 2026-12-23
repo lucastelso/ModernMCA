@@ -4,6 +4,23 @@ Todas as mudanças relevantes do ModernMCA (in English: [CHANGELOG.md](CHANGELOG
 [Keep a Changelog](https://keepachangelog.com/pt-BR/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 Toda versão tem uma seção nos dois arquivos; as notas do release no GitHub são montadas a partir dos dois.
 
+## [0.3.1] - 2026-12-23
+
+Aparência clara ou escura.
+
+### Novidades
+
+- **Aparência**: clara, escura ou a do sistema, em **Exibir → Aparência** e em **Arquivo → Preferências**. Vale na
+  hora, sem reabrir a janela nem refazer a análise, e fica guardada. As figuras continuam com fundo branco, como no
+  arquivo exportado.
+
+### Corrigido
+
+- Textos e destaques com cores fixas agora ficam legíveis no fundo escuro, também quando o próprio sistema está no
+  escuro: a linha de resultado da ajuda, dicas e legendas, os valores-teste em azul e vermelho, as categorias raras,
+  as mensagens de erro, as faixas de instrução, os ícones dos marcadores e as caixas de seleção.
+- O OK das Preferências não reabre mais a janela quando o idioma não mudou.
+
 ## [0.3.0] - 2026-12-23
 
 Mais rápido, mais fácil de usar e com recursos novos de análise geométrica de dados.

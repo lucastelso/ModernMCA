@@ -4,6 +4,23 @@ All notable changes to ModernMCA (em português: [CHANGELOG.pt-BR.md](CHANGELOG.
 [Keep a Changelog](https://keepachangelog.com/) and the project uses [semantic versioning](https://semver.org/). Every
 version has a section in both files; the GitHub release notes are built from the two.
 
+## [0.3.1] - 2026-12-23
+
+Light or dark appearance.
+
+### Added
+
+- **Appearance**: light, dark or the system's, in **View → Appearance** and **File → Preferences**. It applies at
+  once, without reopening the window or recomputing the analysis, and is remembered. Figures keep their white
+  background, as in the exported file.
+
+### Fixed
+
+- Texts and highlights with fixed colours are now readable on a dark background, also when the system itself is dark:
+  the result line of the help, hints and captions, the blue and red test values, rare categories, error messages,
+  instruction strips, marker icons and checkboxes.
+- OK in Preferences no longer reopens the window when the language did not change.
+
 ## [0.3.0] - 2026-12-23
 
 Faster, easier to use, and with new geometric data analysis features.
