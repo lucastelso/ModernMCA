@@ -75,7 +75,8 @@ Get the files from the **[latest release](https://github.com/lucastelso/ModernMC
 | Any Linux from 2022 on | `ModernMCA-…-x86_64.AppImage` | `chmod +x ModernMCA-*.AppImage` and run it |
 
 After installing, open **Help → Open example** to load a fictitious survey of cultural practices and try every panel.
-The interface follows the system language (Portuguese or English). You can change it in **File → Preferences**.
+The interface follows the system language (Portuguese or English) and the system appearance; **File → Preferences**
+changes the language and switches between light and dark (also in **View → Appearance**).
 
 <details>
 <summary><b>Install from source (any system with Python 3.12+)</b></summary>

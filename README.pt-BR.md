@@ -75,8 +75,9 @@ Pegue os arquivos na **[versão mais recente](https://github.com/lucastelso/Mode
 | Qualquer Linux de 2022 em diante | `ModernMCA-…-x86_64.AppImage` | `chmod +x ModernMCA-*.AppImage` e rode |
 
 Depois de instalar, abra **Ajuda → Abrir exemplo** para carregar uma pesquisa fictícia de práticas culturais e
-experimentar todos os painéis. A interface segue o idioma do sistema (português ou inglês); dá para trocar em
-**Arquivo → Preferências**.
+experimentar todos os painéis. A interface segue o idioma (português ou inglês) e a aparência do sistema; em
+**Arquivo → Preferências** dá para trocar o idioma e escolher entre clara e escura (também em **Exibir →
+Aparência**).
 
 <details>
 <summary><b>Instalar a partir do código (qualquer sistema com Python 3.12+)</b></summary>

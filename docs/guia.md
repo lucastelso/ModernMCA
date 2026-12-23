@@ -240,11 +240,15 @@ modernmca --selftest
 O `gerar` roda a análise, os testes e a exportação exatamente como **Exportar tudo**. No Windows, o comando é o
 `modernmca-cli.exe`, na pasta de instalação.
 
-## 7. Idioma
+## 7. Idioma e aparência
 
 A interface abre em português quando o idioma do sistema é português, e em inglês nos demais casos. **Arquivo →
 Preferências** muda isso. O idioma das figuras é separado, no painel Análise: dá para trabalhar num idioma e exportar
 as figuras no outro.
+
+A aparência segue a do sistema. **Exibir → Aparência** (ou **Arquivo → Preferências**) troca para **Clara** ou
+**Escura** na hora, sem reabrir a janela nem refazer a análise, e a escolha fica guardada para as próximas vezes. As
+figuras continuam com fundo branco nos dois casos, porque são as mesmas que vão para o arquivo exportado.
 
 ## 8. Problemas comuns
 

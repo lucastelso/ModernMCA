@@ -44,7 +44,9 @@ O plano completo está em `docs/plano_app.md` (fases 1 a 5). As fases são feita
   QThreadPool de uma thread só, porque o matplotlib não é seguro entre threads), `paineis.py`, `painel_testes.py`,
   `assistente.py` (importação), `canvas.py` (rótulos arrastáveis com blitting, barra da figura), `comum.py` (botão
   "?", guia, tabelas ordenáveis com busca, tarefas canceláveis), `interface.py` (tela inicial, instruções, avisos,
-  desfazer, recentes), `figuras.py` (construtor de figuras), `recodificar.py` (recodificação e categorias raras).
+  desfazer, recentes), `figuras.py` (construtor de figuras), `recodificar.py` (recodificação e categorias raras),
+  `tema.py` (aparência clara, escura ou do sistema; cores de destaque e texto auxiliar sempre via `tema.cor` e
+  `tema.texto_secundario`, nunca cores fixas, para continuarem legíveis no escuro).
   Testes estatísticos rodam em `pool_testes`; figuras e cálculos que usam matplotlib, em `pool`;
 - `src/modernmca/ajuda/`: textos do botão "?" (`pt_BR.py`, `en.py`, mesmas chaves). Toda coluna de tabela, medida,
   parâmetro e teste exibido precisa de verbete nos dois idiomas (`tests/test_ajuda.py`). Os textos são próprios e

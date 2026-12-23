@@ -18,6 +18,7 @@ from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from ..i18n import tr
 from ..viz.rotulos import deslocamento_atual
+from .tema import texto_secundario
 
 
 def enquadrar(figura, folga: float = 0.08) -> bool:
@@ -122,7 +123,8 @@ class CanvasFigura(QWidget):
         self.aviso = QLabel(tr("ui.figura.calculando"))
         self.lay.addWidget(self.aviso)
         self.ajustando = QLabel(tr("ui.figura.ajustando"))
-        self.ajustando.setStyleSheet("color:#666; font-style:italic; padding:2px 6px")
+        texto_secundario(self.ajustando, italico=True)
+        self.ajustando.setContentsMargins(6, 2, 6, 2)
         self.ajustando.hide()
         self.lay.addWidget(self.ajustando)
         self.canvas = self.moldura = self.barra = self.figura = None

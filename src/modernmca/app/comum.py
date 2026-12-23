@@ -10,12 +10,13 @@ import numpy as np
 import pandas as pd
 from PySide6.QtCore import (QAbstractTableModel, QModelIndex, QObject, QRect, QRunnable, QSortFilterProxyModel, Qt,
                             Signal, Slot)
-from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence
+from PySide6.QtGui import QBrush, QFont, QKeySequence
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QTableView, QTextBrowser, QToolButton, QVBoxLayout,
                                QWidget)
 
 from .. import ajuda
+from . import tema
 from ..i18n import CATALOGOS, idioma_atual, tr
 
 
@@ -31,10 +32,12 @@ def html_ajuda(chave: str, valor=None, **contexto) -> str:
     if valor is not None:
         linha = ajuda.leitura_resultado(chave, valor, **contexto)
         if linha:
-            partes.append(f"<p style='background:#f2f2f2;padding:4px'><b>{tr('ui.ajuda.resultado')}</b> "
+            partes.append(f"<p style='background:{tema.cor('fundo').name()};padding:4px'>"
+                          f"<b>{tr('ui.ajuda.resultado')}</b> "
                           f"{html.escape(linha)}</p>")
     if t.get("ref"):
-        partes.append(f"<p style='color:#555'><b>{tr('ui.ajuda.ref')}</b> {html.escape(t['ref'])}</p>")
+        partes.append(f"<p style='color:{tema.cor('secundaria').name()}'><b>{tr('ui.ajuda.ref')}</b> "
+                      f"{html.escape(t['ref'])}</p>")
     return "\n".join(partes)
 
 
@@ -148,7 +151,6 @@ def cabecalho(coluna) -> str:
     return nome
 
 
-AZUL, VERMELHO = QColor("#1a5fb4"), QColor("#a51d2d")
 _P_VALORES = ("p_valor", "p_assintotico", "p_permutacao", "pearson_p", "spearman_p")
 
 
@@ -235,7 +237,7 @@ class ModeloPandas(QAbstractTableModel):
                 fonte.setBold(True)
                 return fonte
             if d in ("positivo", "negativo"):
-                return QBrush(AZUL if d == "positivo" else VERMELHO)
+                return QBrush(tema.cor("azul" if d == "positivo" else "vermelho"))
         return None
 
     def headerData(self, secao, orientacao, role=Qt.DisplayRole):
@@ -281,7 +283,7 @@ class CabecalhoAjuda(QHeaderView):
         if chave and ajuda.texto(chave):
             painter.save()
             r = self._retangulo(rect)
-            painter.setPen(Qt.darkGray)
+            painter.setPen(tema.cor("secundaria"))
             painter.drawEllipse(r)
             fonte = QFont(painter.font())
             fonte.setPointSizeF(max(6.0, fonte.pointSizeF() * 0.8))

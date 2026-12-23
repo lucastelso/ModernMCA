@@ -12,6 +12,9 @@ def main(argv=None) -> int:
     app.setOrganizationName("ModernMCA")
     app.setApplicationName("ModernMCA")
     app.setDesktopFileName("modernmca")  # Wayland: associa a janela ao modernmca.desktop (ícone na barra)
+    from .tema import preparar
+
+    preparar(app)  # aparência escolhida nas Preferências (a do sistema, clara ou escura)
     from pathlib import Path
 
     from PySide6.QtGui import QIcon

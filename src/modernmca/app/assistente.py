@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout
 from ..core import entradas
 from ..core.avisos import ErroACM
 from ..i18n import tr
+from . import tema
 from .comum import com_ajuda, tabela_pandas
 
 
@@ -101,7 +102,7 @@ class AssistenteImportacao(QDialog):
                                              agrupamento=c["agrupamento"])
         except ErroACM as erro:
             self.leitura = None
-            self.situacao.setText(f"<span style='color:#a00'>{erro}</span>")
+            self.situacao.setText(f"<span style='color:{tema.cor('erro').name()}'>{erro}</span>")
             self.botoes.button(QDialogButtonBox.Ok).setEnabled(False)
             return
         self.botoes.button(QDialogButtonBox.Ok).setEnabled(True)

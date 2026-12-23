@@ -17,6 +17,7 @@ from ..core.avisos import ErroACM
 from ..exportar import exportar_tudo
 from ..i18n import definir_idioma, idioma_de, tr
 from ..projeto import EXTENSAO, Projeto
+from . import tema
 from .assistente import AssistenteImportacao
 from .canvas import CanvasFigura
 from .comum import GuiaMedidas, Ponte, Tarefa, tabela_pandas
@@ -43,6 +44,15 @@ class DialogoPreferencias(QDialog):
         atual = QSettings().value("idioma", "")
         self.idioma.setCurrentIndex(max(self.idioma.findData(atual), 0))
         form.addRow(tr("ui.pref.idioma"), self.idioma)
+        self.tema = QComboBox()
+        for nome in tema.TEMAS:
+            self.tema.addItem(tr(f"ui.tema.{nome}"), nome)
+        self.tema.setCurrentIndex(max(self.tema.findData(tema.tema_atual()), 0))
+        form.addRow(tr("ui.pref.aparencia"), self.tema)
+        nota = QLabel(tr("ui.pref.aparencia_nota"))
+        nota.setWordWrap(True)
+        tema.texto_secundario(nota, escala=0.9)
+        form.addRow(nota)
         botoes = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         botoes.accepted.connect(self.accept)
         botoes.rejected.connect(self.reject)
@@ -207,6 +217,16 @@ class JanelaPrincipal(QMainWindow):
         self.acao_instrucoes.setCheckable(True)
         self.acao_instrucoes.setChecked(bool(QSettings().value("instrucoes/mostrar", True, type=bool)))
         self.acao_instrucoes.toggled.connect(lambda ligar: mostrar_instrucoes(ligar, self.faixas))
+        aparencia = exibir.addMenu(tr("ui.menu.aparencia"))
+        grupo = QActionGroup(self)
+        self.acoes_tema = {}
+        for nome in tema.TEMAS:
+            acao = aparencia.addAction(tr(f"ui.tema.{nome}"))
+            acao.setCheckable(True)
+            acao.setChecked(nome == tema.tema_atual())
+            acao.triggered.connect(lambda _=False, n=nome: self.aplicar_tema(n))
+            grupo.addAction(acao)
+            self.acoes_tema[nome] = acao
         exibir.addSeparator()
         for chave, atalho, passo in (("ui.acao.proxima_figura", "Ctrl+PgDown", 1),
                                      ("ui.acao.figura_anterior", "Ctrl+PgUp", -1)):
@@ -341,7 +361,7 @@ class JanelaPrincipal(QMainWindow):
             tarefa.cancelar = True
 
     def mostrar_erro(self, texto: str):
-        self.situacao.setText(f"<span style='color:#a00'>{texto.splitlines()[0]}</span>")
+        self.situacao.setText(f"<span style='color:{tema.cor('erro').name()}'>{texto.splitlines()[0]}</span>")
         self.situacao.setToolTip(texto)
 
     def situacao_texto(self, texto: str):
@@ -1040,7 +1060,25 @@ class JanelaPrincipal(QMainWindow):
         dialogo = DialogoPreferencias(self)
         if dialogo.exec() != QDialog.Accepted:
             return
-        self.aplicar_idioma(dialogo.idioma.currentData())
+        self.aplicar_preferencias(dialogo.idioma.currentData(), dialogo.tema.currentData())
+
+    def aplicar_preferencias(self, idioma: str, aparencia: str):
+        """Aplica o que mudou: o tema vale na hora; só uma troca de idioma reabre a janela."""
+        if aparencia != tema.tema_atual():
+            self.aplicar_tema(aparencia)
+        if (idioma or "") != (QSettings().value("idioma", "") or ""):
+            return self.aplicar_idioma(idioma)
+        return self
+
+    def aplicar_tema(self, aparencia: str):
+        """Tema claro, escuro ou o do sistema, em todas as janelas abertas, sem recalcular nada."""
+        tema.aplicar_tema(aparencia)
+        abertas = [w for w in QApplication.topLevelWidgets() if isinstance(w, JanelaPrincipal)]
+        for janela in [self] + [j for j in abertas if j is not self]:
+            for nome, acao in getattr(janela, "acoes_tema", {}).items():
+                acao.setChecked(nome == tema.tema_atual())
+            if janela.leitura is not None:
+                janela.painel_categorias.carregar()  # ícones dos marcadores no novo fundo
 
     def aplicar_idioma(self, idioma: str):
         QSettings().setValue("idioma", idioma or "")

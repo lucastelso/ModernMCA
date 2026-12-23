@@ -236,11 +236,15 @@ modernmca --selftest
 `gerar` runs the analysis, the tests and the export exactly like **Export everything**. On Windows the command is
 `modernmca-cli.exe`, in the installation folder.
 
-## 7. Language
+## 7. Language and appearance
 
 The interface opens in Portuguese when the system language is Portuguese, and in English otherwise. **File →
 Preferences** changes it. The figure language is set separately, in the Analysis panel, so you can work in one
 language and export figures in the other.
+
+The appearance follows the system. **View → Appearance** (or **File → Preferences**) switches to **Light** or **Dark**
+at once, without reopening the window or recomputing the analysis, and the choice is remembered. Figures keep their
+white background in both, because they are the same ones that go to the exported file.
 
 ## 8. Troubleshooting
 

@@ -212,3 +212,89 @@ def test_estado_da_janela_e_lembrado(qtbot, vazia):
     nova.confirmar_ao_fechar = False
     qtbot.addWidget(nova)
     assert nova.abas_paineis.currentIndex() == 3
+
+
+@pytest.fixture
+def tema_restaurado(qapp):
+    """O tema vale para toda a aplicação: cada teste que o troca volta ao do sistema no fim."""
+    from modernmca.app import tema
+
+    yield tema
+    tema.aplicar_tema("sistema", qapp, salvar=False)
+
+
+def test_aparencia_pelo_menu_exibir(janela, tema_restaurado, qapp):
+    from PySide6.QtGui import QColor, QPalette
+
+    from modernmca.app.comum import ModeloPandas, html_ajuda
+    from modernmca.app.paineis import icone_marcador
+
+    tema = tema_restaurado
+    claro = janela.palette().color(QPalette.Window).lightness()
+    assert set(janela.acoes_tema) == {"sistema", "claro", "escuro"} and janela.acoes_tema["sistema"].isChecked()
+    janela.acoes_tema["escuro"].trigger()
+    qapp.processEvents()  # a paleta nova chega aos widgets por eventos
+    assert tema.tema_atual() == "escuro" and tema.escuro() and QSettings().value("aparencia") == "escuro"
+    assert janela.acoes_tema["escuro"].isChecked() and not janela.acoes_tema["sistema"].isChecked()
+    assert janela.palette().color(QPalette.Window).lightness() < 80 < claro
+    # destaques e textos auxiliares legíveis no fundo escuro
+    m = ModeloPandas(pd.DataFrame({"v.teste 1": [2.5, -3.0]}))
+    azul = m.data(m.index(0, 0), Qt.ForegroundRole).color()
+    assert azul.lightness() > 140 and azul == tema.cor("azul")
+    assert tema.cor("secundaria").lightness() > 128 and tema.cor("fundo") == janela.palette().color(QPalette.AlternateBase)
+    assert tema.cor("fundo").name() in html_ajuda("V_Cramer", valor=0.5)
+    assert icone_marcador("o", "#333333").pixmap(20, 20).toImage().pixelColor(1, 1) == QColor("white")
+    assert janela.painel_categorias.tabela.rowCount() > 0  # recarregado com os ícones do fundo escuro
+    janela.acoes_tema["claro"].trigger()
+    assert not tema.escuro() and tema.cor("azul") == QColor("#1a5fb4")
+    assert icone_marcador("o", "#333333").pixmap(20, 20).toImage().pixelColor(1, 1).alpha() == 0
+    janela.acoes_tema["sistema"].trigger()
+    qapp.processEvents()
+    assert tema.tema_atual() == "sistema" and janela.palette().color(QPalette.Window).lightness() == claro
+
+
+def test_preferencias_tema_sem_reabrir_a_janela(vazia, tema_restaurado):
+    from modernmca.app.janela import DialogoPreferencias
+
+    dialogo = DialogoPreferencias(vazia)
+    assert [dialogo.tema.itemData(i) for i in range(dialogo.tema.count())] == ["sistema", "claro", "escuro"]
+    assert dialogo.tema.currentData() == "sistema"
+    dialogo.deleteLater()
+    assert vazia.aplicar_preferencias("", "escuro") is vazia  # idioma igual: a mesma janela, já no escuro
+    assert tema_restaurado.escuro() and vazia.acoes_tema["escuro"].isChecked()
+    assert DialogoPreferencias(vazia).tema.currentData() == "escuro"
+
+
+def test_tema_salvo_e_aplicado_ao_abrir(qapp, tema_restaurado):
+    from PySide6.QtGui import QPalette
+
+    tema = tema_restaurado
+    assert tema.tema_salvo() == "sistema"
+    claro = qapp.palette().color(QPalette.Window)
+    assert tema.preparar(qapp) == "sistema" and qapp.palette().color(QPalette.Window) == claro
+    assert isinstance(qapp.style(), tema.EstiloTema)  # o Fusion do sistema também pode estar no escuro
+    QSettings().setValue("aparencia", "escuro")
+    assert tema.tema_salvo() == "escuro"
+    assert tema.preparar(qapp) == "escuro" and tema.tema_atual() == "escuro"
+    assert qapp.palette().color(QPalette.Window).lightness() < 80
+    assert isinstance(qapp.style(), tema.EstiloTema) and QSettings().value("aparencia") == "escuro"
+    QSettings().setValue("aparencia", "invalido")
+    assert tema.tema_salvo() == "sistema"
+
+
+def test_faixa_de_instrucao_acompanha_o_tema(qtbot, qapp, tema_restaurado):
+    from modernmca.app.interface import FaixaInstrucao
+
+    faixa = FaixaInstrucao("variaveis")
+    qtbot.addWidget(faixa)
+    faixa.resize(400, 50)
+    faixa.show()
+
+    def fundo():
+        imagem = faixa.grab().toImage()
+        return imagem.pixelColor(5, imagem.height() // 2)
+
+    assert fundo().lightness() > 200
+    tema_restaurado.aplicar_tema("escuro", salvar=False)
+    qapp.processEvents()
+    assert fundo().lightness() < 80

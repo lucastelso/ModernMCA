@@ -15,6 +15,7 @@ from ..i18n import idioma_atual, tr
 from ..viz.categorias import CRITERIOS
 from ..viz.estilo import FONTES
 from ..viz.marcadores import CATALOGO, PRESETS, estilos_por_grupo, marcador
+from . import tema
 from .comum import CabecalhoAjuda, com_ajuda
 
 _ICONES: dict = {}
@@ -47,8 +48,10 @@ def _caminho_marcador(forma: str):
 
 
 def icone_marcador(codigo: str, cor: str = "#333333") -> QIcon:
-    """Ícone de um marcador do catálogo (a mesma forma do matplotlib, desenhada direto com o QPainter)."""
-    chave = (codigo, cor)
+    """Ícone de um marcador do catálogo (a mesma forma do matplotlib, desenhada direto com o QPainter). No tema
+    escuro, a forma vai sobre um quadrado branco, o fundo das figuras, para uma cor escura continuar visível."""
+    escuro = tema.escuro()
+    chave = (codigo, cor, escuro)
     if chave not in _ICONES:
         from PySide6.QtGui import QPainter, QPen
 
@@ -58,6 +61,10 @@ def icone_marcador(codigo: str, cor: str = "#333333") -> QIcon:
         imagem.fill(Qt.transparent)
         pintor = QPainter(imagem)
         pintor.setRenderHint(QPainter.Antialiasing)
+        if escuro:
+            pintor.setPen(Qt.NoPen)
+            pintor.setBrush(QColor("white"))
+            pintor.drawRoundedRect(0, 0, lado, lado, 3, 3)
         pintor.translate(lado / 2, lado / 2)
         pintor.scale(12, 12)
         caneta = QPen(QColor(cor))
@@ -341,7 +348,7 @@ class PainelCategorias(Painel):
                 fonte = item_pct.font()
                 fonte.setBold(True)
                 item_pct.setFont(fonte)
-                item_pct.setForeground(QColor("#a51d2d"))
+                item_pct.setForeground(tema.cor("vermelho"))
                 item_pct.setToolTip(tr("ui.cat.rara", pct=f"{self.RARA:g}"))
             self.tabela.setItem(i, 7, item_n)
             self.tabela.setItem(i, 8, item_pct)

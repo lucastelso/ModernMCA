@@ -6,12 +6,15 @@ import copy
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Qt, Signal
+from PySide6.QtCore import QRectF, QSettings, Qt, Signal
+from PySide6.QtGui import QPainter, QPalette
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QPushButton, QTextBrowser, QToolButton, QVBoxLayout,
                                QWidget)
 
 from ..i18n import CATALOGOS, idioma_atual, tr
+from . import tema
+from .tema import texto_secundario
 
 MAX_RECENTES = 10
 
@@ -75,7 +78,7 @@ class TelaInicial(QWidget):
             botoes.addWidget(bt)
         coluna.addLayout(botoes)
         dica = QLabel(tr("ui.inicio.arrastar"))
-        dica.setStyleSheet("color:#666")
+        texto_secundario(dica)
         coluna.addWidget(dica)
         coluna.addSpacing(12)
         rotulo = QLabel(f"<b>{tr('ui.inicio.recentes')}</b>")
@@ -116,8 +119,6 @@ class FaixaInstrucao(QFrame):
         super().__init__(parent)
         self.chave = chave
         self.setObjectName(f"instrucao_{chave}")
-        self.setFrameShape(QFrame.StyledPanel)
-        self.setStyleSheet("#instrucao_%s { background: palette(alternate-base); border-radius: 4px; }" % chave)
         lay = QHBoxLayout(self)
         lay.setContentsMargins(8, 6, 4, 6)
         texto = QLabel(tr(f"ui.instr.{chave}"))
@@ -131,6 +132,16 @@ class FaixaInstrucao(QFrame):
         fechar.clicked.connect(self.dispensar)
         lay.addWidget(fechar, 0, Qt.AlignTop)
         self.atualizar()
+
+    def paintEvent(self, evento):
+        """Fundo arredondado com as cores da paleta (acompanha a troca de tema; uma folha de estilo com palette()
+        ficaria com as cores do tema anterior)."""
+        pintor = QPainter(self)
+        pintor.setRenderHint(QPainter.Antialiasing)
+        pintor.setPen(self.palette().color(QPalette.Mid))
+        pintor.setBrush(self.palette().color(QPalette.AlternateBase))
+        pintor.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 4, 4)
+        pintor.end()
 
     def dispensar(self):
         QSettings().setValue(f"instrucoes/{self.chave}", False)
@@ -175,7 +186,7 @@ def html_avisos(avisos) -> str:
 
     if not avisos:
         return f"<p>{html.escape(tr('ui.avisos.nenhum'))}</p>"
-    partes = [f"<p style='color:#555'>{html.escape(tr('ui.avisos.instrucao'))}</p>"]
+    partes = [f"<p style='color:{tema.cor('secundaria').name()}'>{html.escape(tr('ui.avisos.instrucao'))}</p>"]
     for aviso in avisos:
         partes.append(f"<p><b>⚠ {html.escape(str(aviso))}</b>")
         acao = acao_do_aviso(aviso)
@@ -227,7 +238,7 @@ class BarraTabelas(QWidget):
         lay.addLayout(linha)
         legenda = QLabel(tr("ui.tabelas.legenda"))
         legenda.setWordWrap(True)
-        legenda.setStyleSheet("color:#666; font-size: 90%")
+        texto_secundario(legenda, escala=0.9)
         lay.addWidget(legenda)
         abas.currentChanged.connect(lambda _: self.buscar(self.busca.text()))
 
