@@ -4,7 +4,7 @@ All notable changes to ModernMCA (em português: [CHANGELOG.pt-BR.md](CHANGELOG.
 [Keep a Changelog](https://keepachangelog.com/) and the project uses [semantic versioning](https://semver.org/). Every
 version has a section in both files; the GitHub release notes are built from the two.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-23
 
 Faster, easier to use, and with new geometric data analysis features.
 

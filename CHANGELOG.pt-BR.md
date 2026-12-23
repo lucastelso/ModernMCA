@@ -4,7 +4,7 @@ Todas as mudanças relevantes do ModernMCA (in English: [CHANGELOG.md](CHANGELOG
 [Keep a Changelog](https://keepachangelog.com/pt-BR/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 Toda versão tem uma seção nos dois arquivos; as notas do release no GitHub são montadas a partir dos dois.
 
-## [Não publicado]
+## [0.3.0] - 2026-12-23
 
 Mais rápido, mais fácil de usar e com recursos novos de análise geométrica de dados.
 
