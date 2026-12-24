@@ -61,6 +61,41 @@ the packaging):
 4. Push to `app` and wait for CI and the release build to pass; merge into `main`.
 5. Tag `vX.Y.Z` on `main` and push the tag; check the Release page.
 
-## Nuitka
+## Nuitka (evaluated for 0.4.0, not adopted)
 
-(Evaluated for 0.4.0; see below.)
+[Nuitka](https://github.com/Nuitka/Nuitka) compiles Python modules to C and links them with libpython. It was
+evaluated as a replacement for PyInstaller before 0.4.0.
+
+**Viability and safety.** Nuitka 4.4 supports Python 3.14 officially (since 4.2), has a PySide6 plugin and is the
+engine behind `pyside6-deploy`, Qt's own deployment tool. Since 4.0 it is licensed under the AGPL-3.0 with a runtime
+exception for the compiled programs, which is compatible with ModernMCA's license. It is a mature open-source project;
+nothing in it is unsafe. Points of attention: it downloads tools at build time (on Windows, a C compiler helper and
+dependency tools; for installers, appimagetool), which would have to be pinned; compiled Windows binaries are known to
+trigger antivirus false positives (the guidance to avoid them is part of the commercial edition); and hiding the source
+code, a common reason to use it, has no point in an AGPL project.
+
+**Experiment.** Same source tree (commit of 0.4.0), Linux, Python 3.14, gcc 16 with ccache, 20 cores; Nuitka 4.4.4 in
+standalone mode with the PySide6 plugin and the same exclusions as the PyInstaller spec, against a local PyInstaller
+build with `packaging/pyinstaller/modernmca.spec`. Both builds passed `--selftest` (identical results) and kept the GUI
+open on the example project. Timings are medians of 3 to 7 runs, with an empty label cache each time.
+
+| | PyInstaller | Nuitka | Nuitka / PyInstaller |
+|---|---|---|---|
+| Build time | 54 s | 19 min cold (6.5 min with a warm ccache) | ≈ 21× |
+| Folder size | 291 MB | 520 MB (the compiled executable alone: 239 MB) | 1.79 |
+| Compressed (tar + xz -6) | 87 MB | 121 MB | 1.39 |
+| Start-up (`--version`) | 0.57 s | 0.40 s | 0.70 |
+| `--selftest` (analysis, tests, figures, export) | 8.73 s | 8.99 s | 1.03 |
+| `generate` of the example (tests and every figure with label adjustment) | 10.38 s | 10.78 s | 1.04 |
+
+**Decision: keep PyInstaller.** The criteria set beforehand were: pass the selftest and the GUI check, and gain at least
+25% in start-up or in generation, or 20% in size, with a build under about 30 minutes in CI. Start-up was 30% faster,
+which meets its threshold in relative terms, but it is 0.17 s (compiled module imports); the actual work was 3–4%
+slower, because the heavy lifting is already compiled code (numpy, scipy, matplotlib's Agg, Qt) and Nuitka's code for
+the rest is not faster than CPython's here; the download grew by 39%; and a cold build that takes 19 minutes on 20 cores
+would take well over an hour on the 4-core GitHub runners, on each platform, which fails the build-time condition. The
+PyInstaller spec is also tuned (plugin and orphan pruning, checked strip, the xcb libraries), work that would have to be
+redone. A Windows build was not attempted, since the Linux results already ruled the change out.
+
+It is worth revisiting if start-up time becomes important (for instance, many short command-line runs), or if a future
+Nuitka release produces much smaller distributions.
