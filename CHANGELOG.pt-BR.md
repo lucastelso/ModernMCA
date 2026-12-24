@@ -5,6 +5,41 @@ Todas as mudanças relevantes do ModernMCA (in English: [CHANGELOG.md](CHANGELOG
 usa [versionamento semântico](https://semver.org/lang/pt-BR/). Toda versão tem uma seção em cada arquivo; as notas do
 release no GitHub são montadas a partir deles.
 
+## [0.4.0] - 2026-12-23
+
+Francês, um código em inglês aberto a contribuições e documentação técnica.
+
+### Novidades
+
+- **Francês**: toda a interface, a ajuda "?", as figuras, o relatório e a linha de comando, um exemplo em francês
+  (*enquête culturelle*), o README, o guia de uso e o histórico de mudanças. A interface segue o idioma do sistema
+  (inglês, francês ou português); **Arquivo → Preferências** muda isso, e o idioma das figuras pode ser escolhido à
+  parte.
+- **Guias de contribuição** em inglês, francês e português e a **documentação técnica** (`docs/technical/`, em inglês:
+  arquitetura, fluxo da análise, arquivo de projeto, traduções, figuras e rótulos, interface, testes, empacotamento).
+
+### Mudanças
+
+- **O código agora está em inglês** (módulos, funções, parâmetros, comentários e mensagens para desenvolvedores), para
+  que qualquer pessoa possa ler e contribuir. Isso muda os nomes da biblioteca Python: por exemplo,
+  `modernmca.analise` agora é `modernmca.analysis`, `core.testes` é `core.stattests`, `orientar` é `orient` e
+  `hierarchical_clustering(n_classes=..., consolidar=...)` recebe `n_clusters` e `consolidate`. Os nomes em português
+  das políticas de faltantes e das correções (`passiva`, `bruta`…) continuam aceitos.
+- **Os arquivos de projeto usam o esquema 2**, com chaves em inglês. Projetos salvos nas versões 0.1 a 0.3 abrem como
+  antes e são salvos no esquema novo (depois disso, não abrem mais na 0.3.x).
+- **Linha de comando**: `modernmca generate projeto.acm.json --output pasta/` com `--formats`, `--no-tests`,
+  `--no-html`, `--correction raw|benzecri|greenacre` e `--language`. As grafias antigas em português (`gerar`,
+  `--saida`…) continuam funcionando.
+- **Os arquivos exportados e as colunas têm nomes em inglês**: `figures/`, `tables/`, `tables.xlsx`, `methods.md`,
+  `report.html`, `interactive_map.html` e colunas como `Ctr 1`, `v.test 1` e `variable_a` (a interface e o relatório
+  continuam mostrando os cabeçalhos no seu idioma).
+- As preferências (idioma, aparência, arquivos recentes) são mantidas da versão anterior.
+
+### Corrigido
+
+- A inércia entre classes no painel Classificação usava ponto decimal em todos os idiomas.
+- Na caracterização das classes e em classe × variáveis, o tipo de variável e a classe aparecem no idioma da interface.
+
 ## [0.3.1] - 2026-12-23
 
 Aparência clara ou escura.

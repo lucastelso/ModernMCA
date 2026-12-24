@@ -5,6 +5,44 @@ Les changements notables de ModernMCA (in English: [CHANGELOG.md](CHANGELOG.md);
 utilise le [versionnage sémantique](https://semver.org/). Chaque version a une section dans chaque fichier ; les notes
 des versions sur GitHub sont construites à partir d'eux.
 
+## [0.4.0] - 2026-12-23
+
+Le français, un code en anglais ouvert aux contributions et une documentation technique.
+
+### Ajouté
+
+- **Français** : toute l'interface, l'aide « ? », les figures, le rapport et la ligne de commande, un exemple en
+  français (*enquête culturelle*), le README, le guide d'utilisation et le journal des modifications. L'interface suit
+  la langue du système (anglais, français ou portugais) ; **Fichier → Préférences** la change, et la langue des
+  figures peut être choisie à part.
+- **Guides de contribution** en anglais, en français et en portugais, et la **documentation technique**
+  (`docs/technical/`, en anglais : architecture, déroulement de l'analyse, fichier de projet, traductions, figures et
+  étiquettes, interface, tests, empaquetage).
+
+### Modifié
+
+- **Le code est maintenant en anglais** (modules, fonctions, paramètres, commentaires et messages pour les
+  développeurs), pour que chacun puisse le lire et y contribuer. Cela change les noms de la bibliothèque Python : par
+  exemple `modernmca.analise` devient `modernmca.analysis`, `core.testes` devient `core.stattests`, `orientar` devient
+  `orient` et `hierarchical_clustering(n_classes=..., consolidar=...)` prend `n_clusters` et `consolidate`. Les noms
+  portugais des traitements des valeurs manquantes et des corrections (`passiva`, `bruta`…) restent acceptés.
+- **Les fichiers de projet utilisent le schéma 2**, avec des clés en anglais. Les projets enregistrés par les versions
+  0.1 à 0.3 s'ouvrent comme avant et sont enregistrés dans le nouveau schéma (ils ne s'ouvrent plus ensuite dans la
+  0.3.x).
+- **Ligne de commande** : `modernmca generate projet.acm.json --output dossier/` avec `--formats`, `--no-tests`,
+  `--no-html`, `--correction raw|benzecri|greenacre` et `--language`. Les anciennes graphies portugaises (`gerar`,
+  `--saida`…) fonctionnent toujours.
+- **Les fichiers exportés et les colonnes ont des noms anglais** : `figures/`, `tables/`, `tables.xlsx`, `methods.md`,
+  `report.html`, `interactive_map.html`, et des colonnes comme `Ctr 1`, `v.test 1` et `variable_a` (l'interface et le
+  rapport montrent toujours les en-têtes dans votre langue).
+- Les préférences (langue, apparence, fichiers récents) sont conservées depuis la version précédente.
+
+### Corrigé
+
+- L'inertie interclasse du panneau Classification utilisait un point décimal dans toutes les langues.
+- Dans la caractérisation des classes et dans classe × variables, le type de variable et la classe s'affichent dans la
+  langue de l'interface.
+
 ## [0.3.1] - 2026-12-23
 
 Apparence claire ou sombre.

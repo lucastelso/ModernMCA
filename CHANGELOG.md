@@ -5,6 +5,42 @@ All notable changes to ModernMCA (en français : [CHANGELOG.fr.md](CHANGELOG.fr.
 project uses [semantic versioning](https://semver.org/). Every version has a section in each file; the GitHub release
 notes are built from them.
 
+## [0.4.0] - 2026-12-23
+
+French, an English codebase open to contributions, and technical documentation.
+
+### Added
+
+- **French**: the whole interface, the "?" help, figures, the report and the command line, a French example
+  (*enquête culturelle*), the README, the user guide and the changelog. The interface follows the system language
+  (English, French or Portuguese); **File → Preferences** changes it, and the figure language can be chosen apart.
+- **Contributing guides** in English, French and Portuguese, and the **technical documentation**
+  (`docs/technical/`: architecture, analysis pipeline, project file, translations, figures and labels, GUI, tests,
+  packaging).
+
+### Changed
+
+- **The code is now in English** (modules, functions, parameters, comments and messages for developers), so that
+  anyone can read and contribute. This changes the names of the Python library: for example `modernmca.analise` is
+  now `modernmca.analysis`, `core.testes` is `core.stattests`, `orientar` is `orient` and
+  `hierarchical_clustering(n_classes=..., consolidar=...)` takes `n_clusters` and `consolidate`. The Portuguese names
+  of the missing-value policies and corrections (`passiva`, `bruta`…) are still accepted.
+- **Project files use schema 2**, with English keys. Projects saved by 0.1 to 0.3 open as before and are saved in the
+  new schema (they no longer open in 0.3.x after that).
+- **Command line**: `modernmca generate project.acm.json --output folder/` with `--formats`, `--no-tests`,
+  `--no-html`, `--correction raw|benzecri|greenacre` and `--language`. The old Portuguese spellings (`gerar`,
+  `--saida`…) still work.
+- **Exported files and columns have English names**: `figures/`, `tables/`, `tables.xlsx`, `methods.md`,
+  `report.html`, `interactive_map.html`, and columns such as `Ctr 1`, `v.test 1` and `variable_a` (the interface and
+  the report still show the headers in your language).
+- Preferences (language, appearance, recent files) are kept from the previous version.
+
+### Fixed
+
+- The between-cluster inertia in the Clustering panel used a decimal point in every language.
+- In the cluster profiling and in cluster × variables, the type of variable and the cluster are shown in the interface
+  language.
+
 ## [0.3.1] - 2026-12-23
 
 Light or dark appearance.
