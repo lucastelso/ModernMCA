@@ -23,6 +23,25 @@ NATIVE_NAMES = {code: info["name"] for code, info in LANGUAGE_INFO.items()}
 _language: str | None = None
 
 
+def register(catalogs: dict[str, dict[str, str]]) -> None:
+    """Adds the messages of an app built on ModernMCA, so that `tr` and the GUI components find them.
+
+    `catalogs` has one dictionary per language of `LANGUAGES`, all with the same keys. A key that already exists with
+    another text raises `ValueError`: an app adds messages, it does not change ModernMCA's.
+    """
+    if set(catalogs) != set(LANGUAGES):
+        raise ValueError(f"catalogs for {sorted(catalogs)}; expected {sorted(LANGUAGES)}")
+    keys = set(catalogs["en"])
+    for language, texts in catalogs.items():
+        if set(texts) != keys:
+            raise ValueError(f"keys that differ from English in {language!r}: {sorted(set(texts) ^ keys)[:5]}")
+        clash = sorted(k for k, text in texts.items() if CATALOGS[language].get(k, text) != text)
+        if clash:
+            raise ValueError(f"keys that already exist in ModernMCA: {clash[:5]}")
+    for language, texts in catalogs.items():
+        CATALOGS[language].update(texts)
+
+
 def language_of(code: str | None) -> str:
     """'pt', 'pt_BR', 'pt-PT.UTF-8'... give 'pt_BR'; 'fr', 'fr_CA'... give 'fr'; other codes, 'en'."""
     c = (code or "").strip().lower()

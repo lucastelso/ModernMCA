@@ -12,6 +12,7 @@ This is the documentation for people who want to read, change or extend the code
 | [Figures and labels](figures-and-labels.md) | The figure functions, the label engine and its caches |
 | [GUI](gui.md) | The PySide6 application: window, panels, background tasks, theme, settings |
 | [Testing](testing.md) | The test suite, the private golden tests, GUI tests and CI |
+| [Using ModernMCA from another app](embedding.md) | Data in memory, catalogs of another app, the stable interface |
 | [Packaging and release](packaging-and-release.md) | PyInstaller, the Linux and Windows packages, the release workflow, Nuitka |
 
 Conventions used throughout the code:

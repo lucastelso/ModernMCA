@@ -29,6 +29,32 @@ _ALIASES = {
 }
 
 
+def register(catalogs: dict[str, dict[str, dict]], columns: dict[str, str] | None = None) -> None:
+    """Adds the help entries of an app built on ModernMCA (`i18n.register` does the same for messages).
+
+    `catalogs`: {language: {key: entry}}, with the same keys in every language and the fields of ModernMCA's entries.
+    `columns`: table columns whose name is not the key of their entry ({column: key}).
+    """
+    if set(catalogs) != set(CATALOGS):
+        raise ValueError(f"catalogs for {sorted(catalogs)}; expected {sorted(CATALOGS)}")
+    keys, fields = set(catalogs["en"]), {"title", "measures", "reading", "caveats", "ref"}
+    for language, entries_ in catalogs.items():
+        if set(entries_) != keys:
+            raise ValueError(f"keys that differ from English in {language!r}: {sorted(set(entries_) ^ keys)[:5]}")
+        incomplete = sorted(k for k, entry in entries_.items() if set(entry) != fields)
+        if incomplete:
+            raise ValueError(f"entries without the fields {sorted(fields)}: {incomplete[:5]}")
+        clash = sorted(k for k, entry in entries_.items() if CATALOGS[language].get(k, entry) != entry)
+        if clash:
+            raise ValueError(f"entries that already exist in ModernMCA: {clash[:5]}")
+    clash = sorted(c for c, key in (columns or {}).items() if _ALIASES.get(c, key) != key)
+    if clash:
+        raise ValueError(f"columns that already have an entry in ModernMCA: {clash[:5]}")
+    for language, entries_ in catalogs.items():
+        CATALOGS[language].update(entries_)
+    _ALIASES.update(columns or {})
+
+
 def column_key(column) -> str:
     """Help key for the name of a table column ('Ctr 2' → 'contribution', 'p_permutation_1' →
     'p_permutation_axis')."""

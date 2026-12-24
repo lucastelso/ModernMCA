@@ -348,6 +348,16 @@ class Reading:
     warnings: list = field(default_factory=list)
 
 
+def from_dataframe(table: pd.DataFrame) -> Reading:
+    """The reading of a table of variables that is already in memory (individuals × variables, identified by the
+    index): the same result as `load` gives for the same table in a file, with the index in the first column."""
+    name = str(table.index.name or "id")
+    while name in set(map(str, table.columns)):
+        name += "_"
+    raw = table.rename(index=str, columns=str).rename_axis(name).reset_index()
+    return load(raw, file_format="variables", id_column=name)
+
+
 def load(source, file_format: str = "auto", id_column="auto", separator: str = "auto", position: str = "auto",
              sheet=0, grouping: Mapping[str, Mapping[str, str]] | None = None) -> Reading:
     """Reads a file (or DataFrame), detects the id column and the format and returns the table of variables.

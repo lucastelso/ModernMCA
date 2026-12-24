@@ -11,6 +11,7 @@ already ran also stay valid while the data, the roles and the clusters are the s
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import warnings
@@ -31,9 +32,19 @@ from .project import Project
 Progress = Callable[[str, int, int], None]
 
 
-def read_weights(path) -> pd.DataFrame:
-    """Weights table (individuals × supplementary categories): the first column identifies the individuals."""
-    raw = inputs.read_table(path)
+def table_signature(table: pd.DataFrame) -> str:
+    """Hash of the content of a table (values, index and column names), for the signature of a stage."""
+    digest = hashlib.sha256(json.dumps([str(c) for c in table.columns], ensure_ascii=False).encode())
+    digest.update(pd.util.hash_pandas_object(table, index=True).to_numpy().tobytes())
+    return digest.hexdigest()
+
+
+def read_weights(source) -> pd.DataFrame:
+    """Weights table (individuals × supplementary categories). In a file, the first column identifies the individuals;
+    in a DataFrame, the index does."""
+    if isinstance(source, pd.DataFrame):
+        return source.rename(index=str, columns=str).apply(pd.to_numeric, errors="coerce")
+    raw = inputs.read_table(source)
     raw = raw.set_index(raw.columns[0])
     return raw.apply(lambda s: pd.to_numeric(s.astype(str).str.replace(",", ".", regex=False), errors="coerce"))
 
@@ -41,12 +52,21 @@ def read_weights(path) -> pd.DataFrame:
 class Analysis:
     """Results of a project. After `run()`: `model`, `clusters` (display numbering), `hac`, `sup_categorical`,
     `sup_weighted`, `individuals_sup`, and the tests (`associations`, `cluster_x`, `circularity`, `kruskal`,
-    `correlations`, `robustness`)."""
+    `correlations`, `robustness`).
 
-    def __init__(self, project: Project | dict):
+    The data come from the files named in the project or, for an app that keeps its own data, from memory: `reading`
+    (a DataFrame of individuals × variables identified by the index, or a `Reading`), `weights` (individuals ×
+    supplementary categories) and `individuals` (supplementary individuals × variables). What is given in memory takes
+    the place of the file. To reuse stages with `run(previous=...)`, pass the same `Reading` object to both analyses
+    (`inputs.from_dataframe` makes one)."""
+
+    def __init__(self, project: Project | dict, reading: "inputs.Reading | pd.DataFrame | None" = None,
+                 weights: pd.DataFrame | None = None, individuals: pd.DataFrame | None = None):
         self.project = project if isinstance(project, Project) else Project(project)
-        self.warnings: list = []
-        self.reading = None
+        self.reading = inputs.from_dataframe(reading) if isinstance(reading, pd.DataFrame) else reading
+        self.weights, self.individuals = weights, individuals
+        self._data_in_memory = reading is not None
+        self.warnings: list = list(self.reading.warnings) if self.reading is not None else []
         self.model: ModernMCA | None = None
         self.clusters = self.raw_clusters = self.hac = None
         self.sup_categorical = self.sup_weighted = self.individuals_sup = None
@@ -64,7 +84,7 @@ class Analysis:
         return self.project.data
 
     def load_data(self, reload: bool = False):
-        if self.reading is None or reload:
+        if self.reading is None or (reload and not self._data_in_memory):
             d = self.cfg["data"]
             self.reading = inputs.load(self.project.data_path(), file_format=d["format"],
                                              id_column=d["id_column"], separator=d["separator"],
@@ -222,15 +242,17 @@ class Analysis:
                 with self._record("supplementary"):
                     self.sup_categorical = self.model.project_supplementary_categorical(V[sup], n=n_plane)
         s = self.cfg["supplementary"]
-        if s.get("weighted"):
-            weighted = s["weighted"]
-            sig = self._signature({"mca": sig_mca, "file": self._file(self.project, weighted), "n": n_plane,
+        if s.get("weighted") or self.weights is not None:
+            weighted = s.get("weighted") or {}
+            source = (self._file(self.project, weighted) if self.weights is None
+                      else {"table": table_signature(self.weights)})
+            sig = self._signature({"mca": sig_mca, "file": source, "n": n_plane,
                                     "n_perm": int(s["n_perm"]), "seed": int(s["seed"])})
             if self._reuse("weighted", sig):
                 self._raw_weighted = prev._raw_weighted
             else:
                 with self._record("weighted"):
-                    W = read_weights(self.project.data_path(weighted))
+                    W = read_weights(self.project.data_path(weighted) if self.weights is None else self.weights)
                     if pd.api.types.is_integer_dtype(V.index):
                         W.index = W.index.astype(int)
 
@@ -241,13 +263,16 @@ class Analysis:
             lbls = weighted.get("labels") or {}
             self.sup_weighted = self._raw_weighted.copy()
             self.sup_weighted.insert(0, "label", [lbls.get(str(i), str(i)) for i in self.sup_weighted.index])
-        if s.get("individuals"):
-            sig = self._signature({"mca": sig_mca, "file": self._file(self.project, s["individuals"])})
+        if s.get("individuals") or self.individuals is not None:
+            source = (self._file(self.project, s["individuals"]) if self.individuals is None
+                      else {"table": table_signature(self.individuals)})
+            sig = self._signature({"mca": sig_mca, "file": source})
             if self._reuse("individuals", sig):
                 self.individuals_sup = prev.individuals_sup
             else:
                 with self._record("individuals"):
-                    ind = inputs.load(self.project.data_path(s["individuals"]))
+                    ind = (inputs.load(self.project.data_path(s["individuals"])) if self.individuals is None
+                           else inputs.from_dataframe(self.individuals))
                     self.individuals_sup = self.model.transform(ind.variables)
 
         t = self.cfg["tests"]
