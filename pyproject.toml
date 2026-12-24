@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "modernmca"
-version = "0.4.0"
+version = "0.5.0"
 description = "Multiple Correspondence Analysis (MCA) and clustering, from the statistical core to publication-ready figures"
 readme = "README.md"
 requires-python = ">=3.12"

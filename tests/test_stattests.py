@@ -70,7 +70,7 @@ def test_batch_chi2_identical_to_scipy(na, nb, yates):
 def test_index_permutation_equals_permuting_vector(n):
     cb = np.random.default_rng(0).integers(0, 4, n).astype(np.intp)
     rng = np.random.default_rng(42)
-    blocks = np.concatenate(list(stattests._index_blocks(n, 300, 42)))
+    blocks = np.concatenate(list(stattests.index_blocks(n, 300, 42)))
     assert all(np.array_equal(rng.permutation(cb), cb[row]) for row in blocks)
 
 

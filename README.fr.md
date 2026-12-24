@@ -147,6 +147,9 @@ r.summary()   # n, χ², ddl, p asymptotique, p par permutation, V de Cramér, %
 ACM spécifique : `ModernMCA(passive_categories=["Revenu_faible", ...])`. Valeurs manquantes : `missing="passive"`,
 `"category"`, `"drop"` ou `"raise"`.
 
+Pour utiliser ModernMCA dans un autre programme (données en mémoire, messages propres, composants de l'interface), voir
+[docs/technical/embedding.md](docs/technical/embedding.md) (en anglais).
+
 ## Méthodes
 
 * **Le tableau disjonctif et la métrique du χ².** Le tableau qualitatif *X* (N individus × Q variables) devient le

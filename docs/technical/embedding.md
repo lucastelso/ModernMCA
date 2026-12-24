@@ -43,7 +43,7 @@ language of both.
 | `modernmca` | `ModernMCA`, `__version__` |
 | `modernmca.analysis` | `Analysis`, `read_weights` |
 | `modernmca.project` | `Project`, `default` |
-| `modernmca.core` | `inputs` (`load`, `from_dataframe`, `read_table`, `Reading`), `stattests`, `robustness`, `hac`, `supplementary`, `messages` |
+| `modernmca.core` | `inputs` (`load`, `from_dataframe`, `read_table`, `Reading`), `stattests` (every function without an initial underscore), `robustness`, `hac`, `supplementary`, `messages` |
 | `modernmca.viz` | `style`, `markers`, `labels` |
 | `modernmca.i18n`, `modernmca.help` | every function without an initial underscore |
 | `modernmca.app.theme` | every function without an initial underscore |

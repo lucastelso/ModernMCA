@@ -10,7 +10,7 @@
 
 Permutation: the second variable is permuted with `rng.permutation`, one call per permutation, as in the thesis code.
 With the same `default_rng(seed)`, `rng.permutation(cb)` equals `cb[rng.permutation(len(cb))]`: the sequence of index
-permutations only depends on (n, seed, n_perm) and is generated once and reused by every pair (`_index_blocks`). The
+permutations only depends on (n, seed, n_perm) and is generated once and reused by every pair (`index_blocks`). The
 tables are built with `np.bincount` on integer codes and the χ² of all of them comes out at once (`_chi2_batch`), with
 the same floating-point operations as `scipy.stats.chi2_contingency` (the margins do not change with the permutation,
 so the expected counts do not either); the statistics within 1e-9 (relative) of the observed χ² are recomputed by
@@ -74,7 +74,7 @@ def _generate_indices(rng: np.random.Generator, n: int, m: int, kind) -> np.ndar
     return block
 
 
-def _index_blocks(n: int, n_perm: int, seed) -> Iterator[np.ndarray]:
+def index_blocks(n: int, n_perm: int, seed) -> Iterator[np.ndarray]:
     """Blocks (m × n) of index permutations: row i is the i-th `rng.permutation(n)` of `default_rng(seed)`.
 
     The whole matrix is cached (the `_CACHE_ITEMS` most recent ones, up to `_CACHE_BYTES` each), since with the same
@@ -141,7 +141,7 @@ def chi2_permutation(a: np.ndarray, b: np.ndarray, chi2_obs: float, n_perm: int 
     cache: dict[bytes, float] = {}
     largest = 0
     done = 0
-    for block in _index_blocks(len(cb), n_perm, seed):
+    for block in index_blocks(len(cb), n_perm, seed):
         m = len(block)
         keys = ca[None, :] * nb + cb[block] + (np.arange(m) * k)[:, None]
         tables = np.bincount(keys.ravel(), minlength=m * k).reshape(m, k)
@@ -300,7 +300,7 @@ def circularity_test(X: pd.DataFrame, variable: str, n_clusters: int, n_axes: in
 # -------------------------------------------------------------------------------------- numeric supplementary
 def _permutations(x: np.ndarray, n_perm: int, seed):
     """Blocks of permuted `x`: `x[rng.permutation(len(x))]` at each permutation, with `default_rng(seed)`."""
-    for block in _index_blocks(len(x), n_perm, seed):
+    for block in index_blocks(len(x), n_perm, seed):
         yield x[block]
 
 

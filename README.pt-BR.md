@@ -148,6 +148,9 @@ r.summary()   # n, χ², gl, p assintótico, p por permutação, V de Cramér, %
 ACM específica: `ModernMCA(passive_categories=["Renda_baixa", ...])`. Faltantes: `missing="passiva"`, `"categoria"`,
 `"excluir"` ou `"erro"` (ou os nomes em inglês).
 
+Para usar o ModernMCA dentro de outro programa (dados em memória, mensagens próprias, componentes da interface), veja
+[docs/technical/embedding.md](docs/technical/embedding.md) (em inglês).
+
 ## Métodos
 
 * **A tabela disjuntiva e a métrica do χ².** A tabela categórica *X* (N indivíduos × Q variáveis) vira a tabela

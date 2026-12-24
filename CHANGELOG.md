@@ -5,6 +5,25 @@ All notable changes to ModernMCA (en français : [CHANGELOG.fr.md](CHANGELOG.fr.
 project uses [semantic versioning](https://semver.org/). Every version has a section in each file; the GitHub release
 notes are built from them.
 
+## [0.5.0] - 2026-12-24
+
+For programs built on ModernMCA. The desktop app and its results are the same as in 0.4.0.
+
+### Added
+
+- **Data in memory**: `analysis.Analysis(project, reading=..., weights=..., individuals=...)` accepts pandas tables in
+  the place of the files named in the project, with the same results. `inputs.from_dataframe` prepares the main table.
+- **Messages and help of another app**: `i18n.register` and `help.register` add its texts to ModernMCA's catalogs, in
+  every language, so the "?" buttons and the table headers find them.
+- **`stattests.index_blocks`** is now public: the seeded permutations of the tests, for other tests to use.
+- `docs/technical/embedding.md` lists what another program can rely on. From this
+  version on, changes to those names are described here.
+
+### Changed
+
+- **Lighter import**: `import modernmca`, `modernmca.i18n`, `modernmca.help` and `modernmca.app.theme` no longer load
+  pandas, scipy and matplotlib; `ModernMCA` is loaded at first use.
+
 ## [0.4.0] - 2026-12-23
 
 French, an English codebase open to contributions, and technical documentation.

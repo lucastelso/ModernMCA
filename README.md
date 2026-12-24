@@ -147,6 +147,9 @@ r.summary()   # n, chi2, df, asymptotic p, permutation p, Cramér's V, % of expe
 Specific MCA: `ModernMCA(passive_categories=["Income_low", ...])`. Missing values: `missing="passive"`, `"category"`,
 `"drop"` or `"raise"`.
 
+To use ModernMCA inside another program (data in memory, its own messages, GUI components), see
+[docs/technical/embedding.md](docs/technical/embedding.md).
+
 ## Methods
 
 * **The indicator table and the χ² metric.** The categorical table *X* (N individuals × Q variables) becomes the
