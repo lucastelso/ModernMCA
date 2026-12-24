@@ -30,3 +30,20 @@ def test_readme_images_exist(file):
     assert images
     for img in images:
         assert (base / img).exists(), img
+
+
+DOCS = sorted({str(p.relative_to(ROOT)) for pattern in ("README*.md", "CONTRIBUTING*.md", "CHANGELOG*.md", "docs/*.md",
+                                                         "docs/technical/*.md") for p in ROOT.glob(pattern)})
+
+
+@pytest.mark.parametrize("file", DOCS)
+def test_relative_links_exist(file):
+    """Every relative link of the documentation points to a file of the repository (anchors are not checked)."""
+    text = (ROOT / file).read_text(encoding="utf-8")
+    base = (ROOT / file).parent
+    links = re.findall(r'\]\(([^)\s]+)\)|href="([^"]+)"|src="([^"]+)"', text)
+    for target in (a or b or c for a, b, c in links):
+        if re.match(r"[a-z]+:|#|mailto:", target):
+            continue
+        path = target.split("#", 1)[0]
+        assert (base / path).exists(), f"{file}: {target}"

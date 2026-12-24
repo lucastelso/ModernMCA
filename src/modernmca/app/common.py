@@ -124,8 +124,8 @@ class MeasuresGuide(QDialog):
         mid.addWidget(self.entries, 1)
         mid.addWidget(self.text, 2)
         lay.addLayout(mid)
-        self.inputs = help.inputs()
-        for key, t in sorted(self.inputs.items(), key=lambda kv: kv[1]["title"].lower()):
+        self.help_entries = help.entries()
+        for key, t in sorted(self.help_entries.items(), key=lambda kv: kv[1]["title"].lower()):
             item = QListWidgetItem(t["title"])
             item.setData(Qt.UserRole, key)
             self.entries.addItem(item)
@@ -136,7 +136,7 @@ class MeasuresGuide(QDialog):
         term = term.lower().strip()
         for i in range(self.entries.count()):
             item = self.entries.item(i)
-            t = self.inputs[item.data(Qt.UserRole)]
+            t = self.help_entries[item.data(Qt.UserRole)]
             item.setHidden(bool(term) and term not in (t["title"] + " " + t["measures"]).lower())
 
 

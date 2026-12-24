@@ -203,6 +203,10 @@ A ACM não é só um algoritmo: é a espinha dorsal matemática da Análise Geom
 
 ## Desenvolvimento
 
+Contribuições são bem-vindas: veja o **[CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md)** (como relatar um problema,
+preparar o ambiente, as regras do código e as traduções) e a **[documentação técnica](docs/technical/index.md)**, em
+inglês (arquitetura, fluxo da análise, arquivo de projeto, traduções, figuras, interface, testes e empacotamento).
+
 ```bash
 uv sync                                  # ambiente (Python 3.14 por padrão)
 uv run pytest                            # testes (os de regressão contra dados privados são pulados sem eles)

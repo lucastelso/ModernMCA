@@ -201,6 +201,10 @@ MCA is not just an algorithm; it is the mathematical backbone of Geometric Data 
 
 ## Development
 
+Contributions are welcome: see **[CONTRIBUTING.md](CONTRIBUTING.md)** (how to report a problem, set up the
+environment, the rules of the code and translations) and the **[technical documentation](docs/technical/index.md)**
+(architecture, analysis pipeline, project file, translations, figures, GUI, tests and packaging).
+
 ```bash
 uv sync                                  # environment (Python 3.14 by default)
 uv run pytest                            # tests (the regression tests against private data are skipped without them)

@@ -205,6 +205,11 @@ applications suivantes :
 
 ## Développement
 
+Les contributions sont les bienvenues : voir **[CONTRIBUTING.fr.md](CONTRIBUTING.fr.md)** (signaler un problème,
+préparer l'environnement, les règles du code et les traductions) et la **[documentation technique](docs/technical/index.md)**,
+en anglais (architecture, déroulement de l'analyse, fichier de projet, traductions, figures, interface, tests et
+empaquetage).
+
 ```bash
 uv sync                                  # environnement (Python 3.14 par défaut)
 uv run pytest                            # tests (les tests de régression sur des données privées sont ignorés sans elles)

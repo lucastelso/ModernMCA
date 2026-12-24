@@ -54,7 +54,7 @@ def tooltip(key: str, language: str | None = None) -> str:
     return tr_in(language_of(language or current_language()), "help.tooltip", title=t["title"], text=first)
 
 
-def inputs(language: str | None = None) -> dict[str, dict]:
+def entries(language: str | None = None) -> dict[str, dict]:
     return dict(CATALOGS[language_of(language or current_language())])
 
 
