@@ -44,6 +44,7 @@ def cloud_by_variable(model, values: pd.Series, axes=(0, 1), *, variable_name: s
     var = variable_name or str(values.name or "")
     colors = PRESETS.get(preset, PRESETS["dissertation"])["colors"]
 
+    pt = sty.sizes(font_size)
     with sty.context(font, font_size):
         fig, ax = sty.new_figure(figsize)
         ax.set_aspect("equal")
@@ -81,7 +82,7 @@ def cloud_by_variable(model, values: pd.Series, axes=(0, 1), *, variable_name: s
                 key = f"{var}_{cat}"
                 text = labels.get(key, cat)
                 names[f"cat:{cat}"] = text
-                t = ax.text(mx, my, text, fontsize=11, fontweight="bold", color=color, zorder=7,
+                t = ax.text(mx, my, text, fontsize=pt(11), fontweight="bold", color=color, zorder=7,
                             bbox=dict(facecolor="white", alpha=0.8, edgecolor="none", pad=1.5))
                 entries.append(Label(f"cat:{cat}", mx, my, t))
                 ox.append(mx)
@@ -95,12 +96,12 @@ def cloud_by_variable(model, values: pd.Series, axes=(0, 1), *, variable_name: s
                 proxies.append(Line2D([], [], color="#555555", linestyle="--",
                                       label=tr_in(language, "fig.subclouds.confidence")))
             ax.legend(handles=proxies, title=var, loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False,
-                      fontsize=10)
+                      fontsize=pt(10))
         artists = place(ax, entries, ox, oy, offsets, PARAMS_CATEGORIES, adjust)
-        ax.set_xlabel(sty.axis_label(model, x, language), fontsize=12)
-        ax.set_ylabel(sty.axis_label(model, y, language), fontsize=12)
+        ax.set_xlabel(sty.axis_label(model, x, language), fontsize=pt(12))
+        ax.set_ylabel(sty.axis_label(model, y, language), fontsize=pt(12))
         if title:
-            ax.set_title(title, fontsize=16, fontweight="bold", pad=20)
+            ax.set_title(title, fontsize=pt(16), fontweight="bold", pad=20)
         fig.tight_layout()
     names.update({i: str(i) for i in coords.index})
     return MCAFigure(fig, ax, "subclouds", artists, points=points, arrows=PARAMS_CATEGORIES["arrowprops"],

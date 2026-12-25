@@ -5,6 +5,22 @@ All notable changes to ModernMCA (en français : [CHANGELOG.fr.md](CHANGELOG.fr.
 project uses [semantic versioning](https://semver.org/). Every version has a section in each file; the GitHub release
 notes are built from them.
 
+## [Unreleased]
+
+### Added
+
+- `docs/technical/embedding.md`: the functions that draw the figures are now among the names that another program can
+  rely on.
+
+### Changed
+
+- **Text size of the figures**: the option now also reaches the labels of the categories, the legends and the titles of
+  the axes, that kept a fixed size. With the default size, the figures are the same.
+- **Shades of grey**: the labels are written in a dark grey, readable over the light shapes; from the seventh group or
+  cluster on, the same shapes come back hollow, instead of repeating the first ones.
+- **Robustness**: the comparison of planes (RV) no longer builds tables of individuals by individuals. With 5,000
+  individuals and 12 variables, the variants take 12 s instead of 63 s, with the same values.
+
 ## [0.5.0] - 2026-12-24
 
 For programs built on ModernMCA. The desktop app and its results are the same as in 0.4.0.

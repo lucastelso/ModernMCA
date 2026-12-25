@@ -21,6 +21,16 @@ def test_similarity_invariant_to_rotation(X_synth):
     assert robustness.tucker_congruence(A, -A).to_numpy() == pytest.approx(1)
 
 
+def test_rv_is_the_ratio_of_the_products_of_scalar_products(X_synth):
+    """The definition, with the matrices N × N that the function does without."""
+    A = ModernMCA().fit(X_synth).row_coordinates(2)
+    B = ModernMCA().fit(X_synth.iloc[:, 1:]).row_coordinates(2)
+    X, Y = (T.to_numpy() - T.to_numpy().mean(axis=0) for T in (A, B))
+    sx, sy = X @ X.T, Y @ Y.T
+    expected = np.trace(sx @ sy) / np.sqrt(np.trace(sx @ sx) * np.trace(sy @ sy))
+    assert robustness.plane_similarity_rv(A, B)["RV"] == pytest.approx(expected, rel=1e-12)
+
+
 def test_pairing_ignores_cluster_numbers():
     ref = pd.Series([1, 1, 2, 2, 3, 3], index=list("abcdef"))
     other = pd.Series([3, 3, 1, 1, 2, 1], index=list("abcdef"))

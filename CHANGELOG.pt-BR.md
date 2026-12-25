@@ -5,6 +5,22 @@ Todas as mudanças relevantes do ModernMCA (in English: [CHANGELOG.md](CHANGELOG
 usa [versionamento semântico](https://semver.org/lang/pt-BR/). Toda versão tem uma seção em cada arquivo; as notas do
 release no GitHub são montadas a partir deles.
 
+## [Não lançado]
+
+### Novidades
+
+- `docs/technical/embedding.md` (em inglês): as funções que desenham as figuras agora fazem parte daquilo com que outro
+  programa pode contar.
+
+### Mudanças
+
+- **Tamanho do texto das figuras**: a opção agora vale também para os rótulos das categorias, as legendas e os títulos
+  dos eixos, que tinham tamanho fixo. No tamanho padrão, as figuras são as mesmas.
+- **Tons de cinza**: os rótulos são escritos em cinza-escuro, legível sobre as formas claras; a partir do sétimo grupo
+  ou cluster, as mesmas formas voltam vazadas, em vez de repetir as primeiras.
+- **Robustez**: a comparação dos planos (RV) não monta mais tabelas de indivíduos por indivíduos. Com 5 mil indivíduos
+  e 12 variáveis, as variantes levam 12 s em vez de 63 s, com os mesmos valores.
+
 ## [0.5.0] - 2026-12-24
 
 Para programas construídos sobre o ModernMCA. O aplicativo e os seus resultados são os mesmos da 0.4.0.

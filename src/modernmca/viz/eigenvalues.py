@@ -16,16 +16,17 @@ def eigenvalue_plot(model, max_axes: int = 15, language: str = "pt_BR", font: st
     lam = model.eigenvalues_raw_[:n]
     rates = 100 * model.explained_variance_ratio_[:n]
     axes = np.arange(1, n + 1)
+    pt = sty.sizes(font_size)
     with sty.context(font, font_size):
         fig, ax = sty.new_figure(figsize)
         ax.bar(axes, lam, color="#5A5959", width=0.65, zorder=3)
         for e, v, t in zip(axes, lam, rates):
             if t > 0:
-                ax.text(e, v, sty.decimal(t, 1, language) + "%", ha="center", va="bottom", fontsize=9)
+                ax.text(e, v, sty.decimal(t, 1, language) + "%", ha="center", va="bottom", fontsize=pt(9))
         ax.axhline(model.threshold_, color="black", linestyle="--", linewidth=1.1)
         ax.text(n + 0.4, model.threshold_,
                 tr_in(language, "fig.eigenvalues.threshold", value=sty.decimal(model.threshold_, 3, language)),
-                va="bottom", ha="right", fontsize=9)
+                va="bottom", ha="right", fontsize=pt(9))
         ax.set_xticks(axes)
         sty.bar_frame(ax, language)
         ax.set_xlabel(tr_in(language, "fig.eigenvalues.x"))

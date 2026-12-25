@@ -30,6 +30,31 @@ def test_marker_catalog():
     assert styles["a"]["marker"] == "s" and styles["b"]["marker"] == "^"  # alphabetical order of the groups
 
 
+def test_grey_preset_tells_many_groups_apart():
+    """More groups than shapes: the same pairs come back hollow, and the labels are written in a dark grey."""
+    styles = markers.styles_by_group([f"g{i:02d}" for i in range(12)], "gray")
+    assert len({(s["marker"], s["color"]) for s in styles.values()}) == 12
+    assert styles["g00"]["marker"] == "o" and styles["g06"]["marker"] == "o_hollow"
+    assert {s["text"] for s in styles.values()} == {"#1F1F1F"}
+    assert all(s["text"] == s["color"] for s in markers.styles_by_group("abc").values())
+
+
+def test_labels_follow_the_text_size_and_the_chosen_colour(m):
+    cat = sorted(highlighted_categories(m))[0]
+    own = {cat: {"color": "#aa0000"}}
+    fig = cloud_categories(m, preset="gray", category_styles=own, font_size=18, adjust=False)
+    text = fig.labels[cat].text
+    assert text.get_color() == "#aa0000" and text.get_fontsize() == 15
+    assert cloud_categories(m, adjust=False).labels[cat].text.get_fontsize() == 10
+
+
+def test_more_clusters_than_shapes(m):
+    clusters = pd.Series(np.arange(m.n_individuals_) % 8 + 1, index=m.row_index_)
+    fig = cloud_individuals(m, clusters=clusters, labels=False)
+    first, seventh = fig.points[0][0], fig.points[6][0]
+    assert len(fig.points) == 8 and len(first.get_facecolor()) and not len(seventh.get_facecolor())
+
+
 def test_formatter_and_axis_label(m):
     assert style.formatter("pt_BR")(-0.5, None) == "-0,5"
     assert style.formatter("en")(1.25, None) == "1.25"

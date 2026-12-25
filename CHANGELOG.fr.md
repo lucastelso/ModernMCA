@@ -5,6 +5,22 @@ Les changements notables de ModernMCA (in English: [CHANGELOG.md](CHANGELOG.md);
 utilise le [versionnage sémantique](https://semver.org/). Chaque version a une section dans chaque fichier ; les notes
 des versions sur GitHub sont construites à partir d'eux.
 
+## [À paraître]
+
+### Ajouté
+
+- `docs/technical/embedding.md` (en anglais) : les fonctions qui dessinent les figures font maintenant partie de ce sur
+  quoi un autre programme peut compter.
+
+### Modifié
+
+- **Taille du texte des figures** : l'option s'applique maintenant aussi aux étiquettes des modalités, aux légendes et
+  aux titres des axes, dont la taille était fixe. Avec la taille par défaut, les figures sont les mêmes.
+- **Nuances de gris** : les étiquettes sont écrites en gris foncé, lisible sur les formes claires ; à partir du septième
+  groupe ou cluster, les mêmes formes reviennent évidées, au lieu de répéter les premières.
+- **Robustesse** : la comparaison des plans (RV) ne construit plus de tableaux d'individus par individus. Avec 5 000
+  individus et 12 variables, les variantes prennent 12 s au lieu de 63 s, avec les mêmes valeurs.
+
 ## [0.5.0] - 2026-12-24
 
 Pour les programmes construits sur ModernMCA. L'application et ses résultats sont les mêmes que dans la 0.4.0.

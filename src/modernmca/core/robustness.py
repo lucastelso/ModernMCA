@@ -22,8 +22,8 @@ def plane_similarity_rv(A: pd.DataFrame, B: pd.DataFrame) -> dict:
     Y = B.loc[common].to_numpy()[:, :2]
     X = X - X.mean(axis=0)
     Y = Y - Y.mean(axis=0)
-    sx, sy = X @ X.T, Y @ Y.T
-    rv = np.trace(sx @ sy) / np.sqrt(np.trace(sx @ sx) * np.trace(sy @ sy))
+    # tr(XX'YY') = ‖X'Y‖²: the same coefficient without the N × N matrices, that take minutes with thousands of rows
+    rv = np.sum((X.T @ Y) ** 2) / np.sqrt(np.sum((X.T @ X) ** 2) * np.sum((Y.T @ Y) ** 2))
     _, _, disparity = procrustes(X, Y)
     return {"RV": float(rv), "procrustes": float(1 - disparity)}
 

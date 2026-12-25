@@ -73,6 +73,7 @@ def cloud_individuals(model, axes=(0, 1), *, clusters: pd.Series | None = None, 
     padding = default_padding(px, py) if padding is None else padding
     faded = "#D0D0D0"
 
+    pt = sty.sizes(font_size)
     with sty.context(font, font_size):
         fig, ax = sty.new_figure(figsize)
         ax.set_aspect("equal")
@@ -81,9 +82,13 @@ def cloud_individuals(model, axes=(0, 1), *, clusters: pd.Series | None = None, 
             m = (clusters == c).to_numpy()
             erased = highlight is not None and c != highlight
             gray = CLUSTERS["grays"][i % 6]
-            pts = ax.scatter(px[m], py[m], marker=CLUSTERS["markers"][i % 6], s=110,
-                             color=faded if erased else gray, edgecolors="#9A9A9A" if erased else "black",
-                             linewidth=0.8, label=cluster_name(c, cluster_names, language), zorder=3)
+            color = faded if erased else gray
+            if i // 6 % 2:  # from the seventh cluster on, the same shapes and greys, hollow
+                look = {"facecolors": "none", "edgecolors": color, "linewidth": 1.8}
+            else:
+                look = {"color": color, "edgecolors": "#9A9A9A" if erased else "black", "linewidth": 0.8}
+            pts = ax.scatter(px[m], py[m], marker=CLUSTERS["markers"][i % 6], s=110, zorder=3,
+                             label=cluster_name(c, cluster_names, language), **look)
             pts._individual_ids = list(coords.index[m])  # for the right click on a point, in the GUI
             if (contours and highlight is None) or c == highlight:
                 cont = cluster_contour(np.c_[px[m], py[m]], padding)
@@ -124,7 +129,7 @@ def cloud_individuals(model, axes=(0, 1), *, clusters: pd.Series | None = None, 
             points.append((col, [f"sup:{k}" for k in supplementary.index]))
             point_names.update({f"sup:{k}": str(n) for k, n in zip(supplementary.index, names)})
             for key, name, _x, _y in zip(supplementary.index, names, sx, sy):
-                t = ax.text(_x, _y, str(name), fontsize=10, fontstyle="italic", zorder=6)
+                t = ax.text(_x, _y, str(name), fontsize=pt(10), fontstyle="italic", zorder=6)
                 entries.append(Label(f"sup:{key}", _x, _y, t))
             ox, oy = ox + list(sx), oy + list(sy)
         if new is not None and len(new):
@@ -142,14 +147,14 @@ def cloud_individuals(model, axes=(0, 1), *, clusters: pd.Series | None = None, 
             ax.set_xlim(*limits[0])
             ax.set_ylim(*limits[1])
         artists = place(ax, entries, ox, oy, offsets, PARAMS_INDIVIDUALS, adjust)
-        ax.set_xlabel(sty.axis_label(model, x, language), fontsize=12)
-        ax.set_ylabel(sty.axis_label(model, y, language), fontsize=12)
+        ax.set_xlabel(sty.axis_label(model, x, language), fontsize=pt(12))
+        ax.set_ylabel(sty.axis_label(model, y, language), fontsize=pt(12))
         if title:
-            ax.set_title(title, fontsize=16, fontweight="bold", pad=20)
+            ax.set_title(title, fontsize=pt(16), fontweight="bold", pad=20)
         if limits is not None:
             ax.set_xlim(*limits[0])
             ax.set_ylim(*limits[1])
-        ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False, fontsize=10)
+        ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False, fontsize=pt(10))
         fig.tight_layout()
     return MCAFigure(fig, ax, "individuals", artists, points=points, arrows=PARAMS_INDIVIDUALS["arrowprops"],
                      pending=getattr(ax, "_pending_labels", False), names=point_names, axes=(x, y))

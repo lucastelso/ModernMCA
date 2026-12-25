@@ -22,6 +22,7 @@ def association_map(table: pd.DataFrame, names: dict | None = None, alpha: float
     rows, columns = labels[1:], labels[:-1]
     k = len(V)
     figsize = figsize or (max(6, 0.75 * k + 3), max(5, 0.7 * k + 2))
+    pt = sty.sizes(font_size)
     with sty.context(font, font_size):
         fig, ax = sty.new_figure(figsize)
         mask = np.triu(np.ones((k, k), dtype=bool), 1)
@@ -33,7 +34,7 @@ def association_map(table: pd.DataFrame, names: dict | None = None, alpha: float
                 if np.isnan(v):
                     continue
                 mark = "*" if P.iat[i, j] < alpha else ""
-                ax.text(j, i, sty.decimal(v, 2, language) + mark, ha="center", va="center", fontsize=9,
+                ax.text(j, i, sty.decimal(v, 2, language) + mark, ha="center", va="center", fontsize=pt(9),
                         color="white" if v > 0.55 else "black")
         ax.set_xticks(range(k))
         ax.set_yticks(range(k))
@@ -44,6 +45,7 @@ def association_map(table: pd.DataFrame, names: dict | None = None, alpha: float
         bar = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02)
         bar.set_label(tr_in(language, "fig.associations.v"))
         bar.ax.yaxis.set_major_formatter(sty.formatter(language))
-        ax.set_title(tr_in(language, "fig.associations.note", alpha=sty.decimal(alpha, 2, language)), fontsize=9, loc="left")
+        ax.set_title(tr_in(language, "fig.associations.note", alpha=sty.decimal(alpha, 2, language)),
+                     fontsize=pt(9), loc="left")
         fig.tight_layout()
     return MCAFigure(fig, ax, "associations")

@@ -31,14 +31,15 @@ def dendrogram(hac, k: int | None = None, names=None, language: str = "pt_BR", f
     if figsize is None:
         leaves = max_leaves if truncate else n
         figsize = (min(60.0, max(12.0, 0.2 * leaves)), 7)
+    pt = sty.sizes(font_size)
     with sty.context(font, font_size):
         fig, ax = sty.new_figure(figsize)
         kw = dict(truncate_mode="lastp", p=max_leaves) if truncate else dict(labels=names)
         dendrogram(hac.linkage, ax=ax, color_threshold=0, above_threshold_color="#3A3A3A",
-                   leaf_rotation=90, leaf_font_size=9, **kw)
+                   leaf_rotation=90, leaf_font_size=pt(9), **kw)
         cut = cut_height(hac, k)
         ax.axhline(cut, color="black", linestyle="--", linewidth=1.2)
-        ax.text(ax.get_xlim()[1], cut, f"  k = {k}", va="center", ha="left", fontsize=10)
+        ax.text(ax.get_xlim()[1], cut, f"  k = {k}", va="center", ha="left", fontsize=pt(10))
         sty.bar_frame(ax, language)
         ax.set_ylabel(tr_in(language, "fig.dendrogram.height"))
         ax.set_xlabel(tr_in(language, "fig.individuals"))

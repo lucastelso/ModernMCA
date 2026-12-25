@@ -120,8 +120,10 @@ def cloud_categories(model, axes=(0, 1), *, labels: Mapping[str, str] | None = N
     styles = styles_by_group(group_order, preset)
     for g, e in (group_styles or {}).items():
         if g in styles:
-            styles[g] = {**styles[g], **{k: v for k, v in e.items() if v is not None}}
+            e = {k: v for k, v in e.items() if v is not None}
+            styles[g] = {**styles[g], **({"text": e["color"]} if "color" in e else {}), **e}
 
+    pt = sty.sizes(font_size)
     with sty.context(font, font_size):
         fig, ax = sty.new_figure(figsize)
         ax.set_aspect("equal")
@@ -139,7 +141,7 @@ def cloud_categories(model, axes=(0, 1), *, labels: Mapping[str, str] | None = N
             gy += list(ry)
             if individual_labels and len(F) <= 200:
                 for name, _x, _y in zip(F.index, rx, ry):
-                    t = ax.text(_x, _y, str(name), fontsize=8, color="#888888", fontstyle="italic", zorder=3)
+                    t = ax.text(_x, _y, str(name), fontsize=pt(8), color="#888888", fontstyle="italic", zorder=3)
                     label_list.append(Label(f"ind:{name}", _x, _y, t))
 
         used = []
@@ -148,7 +150,8 @@ def cloud_categories(model, axes=(0, 1), *, labels: Mapping[str, str] | None = N
             if not active and not show_passive:
                 continue
             g = group_of[cat]
-            e = {**styles[g], **{k: v for k, v in (category_styles or {}).get(cat, {}).items() if v is not None}}
+            own = {k: v for k, v in (category_styles or {}).get(cat, {}).items() if v is not None}
+            e = {**styles[g], **({"text": own["color"]} if own.get("color") else {}), **own}
             _x, _y = coords.loc[cat].iloc[x], coords.loc[cat].iloc[y]
             relevant = (cat in highlighted or force.get(cat) == "show") and active
             if not relevant and below == "hide":
@@ -164,7 +167,7 @@ def cloud_categories(model, axes=(0, 1), *, labels: Mapping[str, str] | None = N
                 used.append(g)
             if faded or force.get(cat) == "hide":
                 continue
-            t = ax.text(_x, _y, labels.get(cat, cat), fontsize=10, color=e["color"], fontweight="bold", zorder=5,
+            t = ax.text(_x, _y, labels.get(cat, cat), fontsize=pt(10), color=e["text"], fontweight="bold", zorder=5,
                         bbox=dict(facecolor="white", alpha=0.8, edgecolor="none", pad=1.5))
             label_list.append(Label(cat, _x, _y, t))
 
@@ -201,7 +204,7 @@ def cloud_categories(model, axes=(0, 1), *, labels: Mapping[str, str] | None = N
             for key, name, _x, _y in zip(supplementary.index, names_sup, sx, sy):
                 if force.get(f"sup:{key}") == "hide":
                     continue
-                t = ax.text(_x, _y, str(name), fontsize=10, color="black", fontstyle="italic", zorder=7,
+                t = ax.text(_x, _y, str(name), fontsize=pt(10), color="black", fontstyle="italic", zorder=7,
                             bbox=dict(facecolor="white", alpha=0.85, edgecolor="black", linewidth=0.5, pad=1.5))
                 label_list.append(Label(f"sup:{key}", _x, _y, t))
             gx += list(sx)
@@ -213,16 +216,16 @@ def cloud_categories(model, axes=(0, 1), *, labels: Mapping[str, str] | None = N
             ax.set_ylim(min(gy) - my, max(gy) + my)
         artists = place(ax, label_list, gx, gy, offsets, PARAMS_CATEGORIES, adjust)
 
-        ax.set_xlabel(sty.axis_label(model, x, language), fontsize=12, fontweight="bold")
-        ax.set_ylabel(sty.axis_label(model, y, language), fontsize=12, fontweight="bold")
+        ax.set_xlabel(sty.axis_label(model, x, language), fontsize=pt(12), fontweight="bold")
+        ax.set_ylabel(sty.axis_label(model, y, language), fontsize=pt(12), fontweight="bold")
         if title:
-            ax.set_title(title, fontsize=16, fontweight="bold", pad=20)
+            ax.set_title(title, fontsize=pt(16), fontweight="bold", pad=20)
         proxies = [_proxy(styles[g]["marker"], styles[g]["color"], styles[g]["size"], g) for g in used]
         if has_sup:
             proxies.append(Line2D([], [], linestyle="", marker="D", markersize=np.sqrt(170), markerfacecolor="white",
                                   markeredgecolor="black", markeredgewidth=1.8, label=sup_label))
         ax.legend(handles=proxies, title=legend_title or tr_in(language, "fig.legend.variables"),
-                  loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=True, fontsize=10)
+                  loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=True, fontsize=pt(10))
         fig.tight_layout()
     return MCAFigure(fig, ax, "categories", artists, arrows=PARAMS_CATEGORIES["arrowprops"],
                      pending=getattr(ax, "_pending_labels", False), points=points, names=names, axes=(x, y))

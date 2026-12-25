@@ -44,7 +44,7 @@ language of both.
 | `modernmca.analysis` | `Analysis`, `read_weights` |
 | `modernmca.project` | `Project`, `default` |
 | `modernmca.core` | `inputs` (`load`, `from_dataframe`, `read_table`, `Reading`), `stattests` (every function without an initial underscore), `robustness`, `hac`, `supplementary`, `messages` |
-| `modernmca.viz` | `style`, `markers`, `labels` |
+| `modernmca.viz` | `style`, `markers`, `labels`; the figures `categories.cloud_categories`, `individuals.cloud_individuals`, `subclouds.cloud_by_variable`, `hac.dendrogram`, `hac.jumps_plot`, `eigenvalues.eigenvalue_plot`, that return a `categories.MCAFigure` |
 | `modernmca.i18n`, `modernmca.help` | every function without an initial underscore |
 | `modernmca.app.theme` | every function without an initial underscore |
 | `modernmca.app.common` | `Task`, `Bridge`, `Cancelled`, `PandasTable`, `pandas_table`, `HelpButton`, `HelpWindow`, `with_help`, `MeasuresGuide`, `TextDialog` |

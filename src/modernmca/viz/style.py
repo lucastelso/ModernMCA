@@ -43,6 +43,11 @@ def new_figure(figsize=(10, 8)) -> tuple[Figure, object]:
     return fig, fig.add_subplot()
 
 
+def sizes(font_size: float = 12):
+    """The size of each text of a figure, in points, from the one it has in a figure with a text size of 12."""
+    return lambda points: points * font_size / 12
+
+
 def decimal(value: float, decimals: int = 1, language: str = "pt_BR") -> str:
     text = f"{value:.{decimals}f}"
     return localize_number(text, language)
