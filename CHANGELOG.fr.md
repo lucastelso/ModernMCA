@@ -5,7 +5,10 @@ Les changements notables de ModernMCA (in English: [CHANGELOG.md](CHANGELOG.md);
 utilise le [versionnage sémantique](https://semver.org/). Chaque version a une section dans chaque fichier ; les notes
 des versions sur GitHub sont construites à partir d'eux.
 
-## [À paraître]
+## [0.5.1] - 2026-12-25
+
+De meilleures figures et des analyses plus rapides avec des milliers d'individus. Les nombres sont les mêmes que dans la
+0.5.0.
 
 ### Ajouté
 

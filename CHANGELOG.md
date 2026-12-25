@@ -5,7 +5,9 @@ All notable changes to ModernMCA (en français : [CHANGELOG.fr.md](CHANGELOG.fr.
 project uses [semantic versioning](https://semver.org/). Every version has a section in each file; the GitHub release
 notes are built from them.
 
-## [Unreleased]
+## [0.5.1] - 2026-12-25
+
+Better figures and faster analyses of thousands of individuals. The numbers are the same as in 0.5.0.
 
 ### Added
 

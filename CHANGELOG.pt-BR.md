@@ -5,7 +5,9 @@ Todas as mudanças relevantes do ModernMCA (in English: [CHANGELOG.md](CHANGELOG
 usa [versionamento semântico](https://semver.org/lang/pt-BR/). Toda versão tem uma seção em cada arquivo; as notas do
 release no GitHub são montadas a partir deles.
 
-## [Não lançado]
+## [0.5.1] - 2026-12-25
+
+Figuras melhores e análises mais rápidas com milhares de indivíduos. Os números são os mesmos da 0.5.0.
 
 ### Novidades
 
