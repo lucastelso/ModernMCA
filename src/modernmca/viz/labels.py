@@ -155,7 +155,7 @@ def _store_in_memory(key: bytes, value: tuple):
 
 
 def _adjust(ax, texts: list[Text], obstacles_x, obstacles_y, params: dict, arrows,
-             only_cache: bool = False) -> dict[int, FancyArrowPatch] | None:
+             only_cache: bool = False, watch=None) -> dict[int, FancyArrowPatch] | None:
     """Automatic adjustment of `texts`, or the stored result (memory or disk) of a call with the same inputs.
     Returns the arrows created, by text index. With `only_cache`, it does not compute: it returns None if there is
     no stored layout (the texts stay where they are)."""
@@ -174,7 +174,8 @@ def _adjust(ax, texts: list[Text], obstacles_x, obstacles_y, params: dict, arrow
     if stored is None:
         if only_cache:
             return None
-        patches = adjust_texts(texts, list(obstacles_x), list(obstacles_y), ax, arrowprops=arrows, **params)
+        watched = {"watch": watch} if watch is not None else {}
+        patches = adjust_texts(texts, list(obstacles_x), list(obstacles_y), ax, arrowprops=arrows, **params, **watched)
         index = {id(t): i for i, t in enumerate(texts)}
         arrows_created = {index[id(p.patchA)]: p for p in patches}
         positions = tuple(tuple(map(float, t.get_position())) for t in texts)
@@ -200,11 +201,13 @@ def _adjust(ax, texts: list[Text], obstacles_x, obstacles_y, params: dict, arrow
 
 
 def place(ax, labels: list[Label], obstacles_x, obstacles_y, offsets: dict | None = None,
-               params: dict | None = None, automatic: bool | str = True) -> dict[str, Label]:
+               params: dict | None = None, automatic: bool | str = True, watch=None) -> dict[str, Label]:
     """Adjusts every label and then applies the manual offsets. Returns {id: Label}.
 
     `automatic`: True (adjusts), False (does not adjust) or "cache" (uses the stored layout, if any; otherwise leaves
-    the labels at their starting positions and sets `ax._pending_labels`, for the GUI to adjust later)."""
+    the labels at their starting positions and sets `ax._pending_labels`, for the GUI to adjust later).
+    `watch()` is called at each step of the adjustment, that can take some seconds: an exception that it raises stops
+    it, and nothing is stored."""
     offsets = offsets or {}
     params = dict(params or PARAMS_CATEGORIES)
     arrows = params.pop("arrowprops", None)
@@ -212,7 +215,7 @@ def place(ax, labels: list[Label], obstacles_x, obstacles_y, offsets: dict | Non
     if automatic and labels:
         params["iter_lim"] = iteration_limit(len(labels), params.get("iter_lim", 3000))
         arrows_auto = _adjust(ax, [r.text for r in labels], obstacles_x, obstacles_y, params, arrows,
-                              only_cache=automatic == "cache")
+                              only_cache=automatic == "cache", watch=watch)
         if arrows_auto is None:
             ax._pending_labels = True
             arrows_auto = {}

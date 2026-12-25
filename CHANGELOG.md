@@ -11,6 +11,7 @@ notes are built from them.
 
 - `docs/technical/embedding.md`: the functions that draw the figures are now among the names that another program can
   rely on.
+- `viz.labels.place(..., watch=...)`: a program that no longer needs the figure can stop the placement of its labels.
 
 ### Changed
 

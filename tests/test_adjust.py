@@ -91,3 +91,43 @@ def test_category_figure_identical_and_cycle_shortens_loop(monkeypatch):
     assert {k: r.text.get_position() for k, r in new.labels.items()} == \
         {k: r.text.get_position() for k, r in original.labels.items()}
     assert len(new.ax.patches) == len(original.ax.patches)
+
+
+def test_the_adjustment_can_be_stopped():
+    """A program that no longer needs the figure stops the adjustment from `watch`, and nothing half done is stored."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
+    def new_axes():
+        return FigureCanvasAgg(Figure()).figure.add_subplot()
+
+    def labels_of(ax):
+        return [labels_mod.Label(str(i), 0.1 * i, 0.1 * (i % 3), ax.text(0.1 * i, 0.1 * (i % 3), f"label {i}"))
+                for i in range(12)]
+
+    class Stop(Exception):
+        pass
+
+    steps = []
+
+    def watch():
+        steps.append(1)
+        if len(steps) == 3:
+            raise Stop
+
+    labels_mod.clear_cache()
+    folder = labels_mod.folder_cache()
+    labels_mod.set_cache_folder(None)
+    try:
+        ax = new_axes()
+        x, y = np.arange(12) * 0.1, np.arange(12) % 3 * 0.1
+        with pytest.raises(Stop):
+            labels_mod.place(ax, labels_of(ax), x, y, watch=watch)
+        assert len(steps) == 3 and not labels_mod._cache_layout
+        watched, alone = new_axes(), new_axes()
+        one = labels_mod.place(watched, labels_of(watched), x, y, watch=lambda: None)
+        labels_mod.clear_cache()
+        two = labels_mod.place(alone, labels_of(alone), x, y)
+        assert [r.text.get_position() for r in one.values()] == [r.text.get_position() for r in two.values()]
+    finally:
+        labels_mod.set_cache_folder(folder)

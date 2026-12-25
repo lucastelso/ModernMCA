@@ -11,6 +11,8 @@ release no GitHub são montadas a partir deles.
 
 - `docs/technical/embedding.md` (em inglês): as funções que desenham as figuras agora fazem parte daquilo com que outro
   programa pode contar.
+- `viz.labels.place(..., watch=...)`: um programa que não precisa mais da figura pode interromper a colocação dos
+  rótulos.
 
 ### Mudanças
 

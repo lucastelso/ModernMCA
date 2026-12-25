@@ -11,6 +11,8 @@ des versions sur GitHub sont construites à partir d'eux.
 
 - `docs/technical/embedding.md` (en anglais) : les fonctions qui dessinent les figures font maintenant partie de ce sur
   quoi un autre programme peut compter.
+- `viz.labels.place(..., watch=...)` : un programme qui n'a plus besoin de la figure peut arrêter le placement de ses
+  étiquettes.
 
 ### Modifié
 

@@ -230,8 +230,10 @@ def initial_coordinates(texts, ax) -> np.ndarray:
     return np.hstack([np.array(xs), np.array(ys)])
 
 
-def loop(coords, targets, static, *, force_text, force_static, expand, box, iter_lim: int) -> np.ndarray:
-    """Initial explosion and iteration loop (with the cycle shortcut). Returns the final boxes, in pixels."""
+def loop(coords, targets, static, *, force_text, force_static, expand, box, iter_lim: int,
+         watch=None) -> np.ndarray:
+    """Initial explosion and iteration loop (with the cycle shortcut). Returns the final boxes, in pixels. `watch()` is
+    called at each iteration: an exception that it raises stops the loop."""
     radius = max((coords[:, 1] - coords[:, 0]).mean(), (coords[:, 3] - coords[:, 2]).mean())
     if radius > 0 and np.any(np.asarray(_FORCE_EXPLODE) > 0):
         ex, ey = _explode(coords, static, radius)
@@ -241,6 +243,8 @@ def loop(coords, targets, static, *, force_text, force_static, expand, box, iter
     step = 0
     error = np.inf
     while error > 0:
+        if watch is not None:
+            watch()
         coords, error = _iterate(coords, targets, static, force_text, force_static, expand, box)
         coords = _remove_crossings(coords, targets)
         step += 1
@@ -257,7 +261,7 @@ def loop(coords, targets, static, *, force_text, force_static, expand, box, iter
 
 
 def adjust_texts(texts, x, y, ax, *, expand=(1.05, 1.2), force_text=(0.1, 0.2), force_static=(0.1, 0.2),
-                   iter_lim: int = 3000, arrowprops: dict | None = None) -> list:
+                   iter_lim: int = 3000, arrowprops: dict | None = None, watch=None) -> list:
     """Equivalent to `adjustText.adjust_text(texts, x=x, y=y, ax=ax, expand=..., force_text=..., force_static=...,
     iter_lim=..., arrowprops=...)`, with the other parameters at their defaults. Moves the texts and returns the
     arrows created."""
@@ -278,7 +282,7 @@ def adjust_texts(texts, x, y, ax, *, expand=(1.05, 1.2), force_text=(0.1, 0.2), 
     box = ax.patch.get_extents()
     box = box.xmin, box.xmax, box.ymin, box.ymax
     coords = loop(coords, targets, static, force_text=_pair(force_text), force_static=_pair(force_static),
-                  expand=expand, box=box, iter_lim=int(iter_lim))
+                  expand=expand, box=box, iter_lim=int(iter_lim), watch=watch)
 
     xdist = np.min(np.abs(np.subtract(coords[:, :2], targets[:, 0][:, np.newaxis])), axis=1)
     ydist = np.min(np.abs(np.subtract(coords[:, 2:], targets[:, 1][:, np.newaxis])), axis=1)
