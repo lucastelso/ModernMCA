@@ -21,7 +21,8 @@ notes are built from them.
 - **Robustness**: the comparison of planes (RV) no longer builds tables of individuals by individuals. With 5,000
   individuals and 12 variables, the variants take 12 s instead of 63 s, with the same values.
 - **Clusters and numeric variables** with thousands of individuals: the consolidation and the permutation test of the
-  correlations with the axes are about 4 times faster, with the same results.
+  correlations with the axes are about 4 times faster, and every permutation test takes less memory, with the same
+  results.
 
 ## [0.5.0] - 2026-12-24
 

@@ -30,7 +30,7 @@ import pandas as pd
 from .messages import warn
 
 REDUNDANCY_THRESHOLD = 0.7
-_BLOCK = 2_000
+_BLOCK = 400  # permutations at a time: larger blocks take more memory and are not faster
 _CACHE_BYTES = 64 * 2**20  # largest permutation matrix kept (n_perm × n indices)
 _CACHE_ITEMS = 4
 _cache_indices: OrderedDict[tuple, np.ndarray] = OrderedDict()
