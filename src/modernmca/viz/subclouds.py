@@ -42,7 +42,8 @@ def cloud_by_variable(model, values: pd.Series, axes=(0, 1), *, variable_name: s
     numbers = pd.to_numeric(values.astype(str).str.replace(",", ".", regex=False), errors="coerce")
     numeric = values.notna().any() and numbers[values.notna()].notna().all() and numbers.nunique() > 10
     var = variable_name or str(values.name or "")
-    colors = PRESETS.get(preset, PRESETS["dissertation"])["colors"]
+    look = PRESETS.get(preset, PRESETS["dissertation"])
+    colors = look["colors"]
 
     pt = sty.sizes(font_size)
     with sty.context(font, font_size):
@@ -82,7 +83,7 @@ def cloud_by_variable(model, values: pd.Series, axes=(0, 1), *, variable_name: s
                 key = f"{var}_{cat}"
                 text = labels.get(key, cat)
                 names[f"cat:{cat}"] = text
-                t = ax.text(mx, my, text, fontsize=pt(11), fontweight="bold", color=color, zorder=7,
+                t = ax.text(mx, my, text, fontsize=pt(11), fontweight="bold", color=look.get("text", color), zorder=7,
                             bbox=dict(facecolor="white", alpha=0.8, edgecolor="none", pad=1.5))
                 entries.append(Label(f"cat:{cat}", mx, my, t))
                 ox.append(mx)

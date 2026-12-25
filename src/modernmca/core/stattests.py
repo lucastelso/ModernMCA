@@ -340,10 +340,10 @@ def kruskal_wallis(clusters: pd.Series, x: pd.Series, n_perm: int = 10_000, seed
             "p_permutation": (largest + 1) / (n_perm + 1) if n_perm > 0 else np.nan}
 
 
-def _r_rows(x: np.ndarray, Y: np.ndarray) -> np.ndarray:
-    xc = x - x.mean()
-    Yc = Y - Y.mean(axis=1, keepdims=True)
-    return (Yc @ xc) / (np.sqrt((Yc ** 2).sum(axis=1)) * np.sqrt((xc ** 2).sum()))
+def _standard(Y: np.ndarray) -> np.ndarray:
+    """Columns with mean 0 and sum of squares 1: the product of two of them is Pearson's r."""
+    Y = Y - Y.mean(axis=0)
+    return Y / np.sqrt((Y ** 2).sum(axis=0))
 
 
 def axis_correlations(coordinates: pd.DataFrame, x: pd.Series, n_perm: int = 10_000, seed: int = 42) -> pd.DataFrame:
@@ -354,19 +354,20 @@ def axis_correlations(coordinates: pd.DataFrame, x: pd.Series, n_perm: int = 10_
     from scipy.stats import pearsonr, rankdata, spearmanr
     d = pd.concat([coordinates, pd.to_numeric(x, errors="coerce").rename("__x__")], axis=1).dropna()
     xv = d.pop("__x__").to_numpy(dtype=float)
+    F = d.to_numpy(dtype=float)
+    observed = {axis: (pearsonr(F[:, k], xv), spearmanr(F[:, k], xv)) for k, axis in enumerate(d.columns)}
+    r, rho = (np.array([abs(both[i][0]) for both in observed.values()]) for i in (0, 1))
+    largest_r = largest_rho = np.zeros(F.shape[1], dtype=int)
+    with np.errstate(invalid="ignore", divide="ignore"):  # a constant axis has no correlation
+        axes, axes_ranks = _standard(F), _standard(rankdata(F, axis=0))
+        values, ranks = _standard(xv[:, None])[:, 0], _standard(rankdata(xv)[:, None])[:, 0]
+    for block in index_blocks(len(xv), n_perm, seed):  # the same permutations for every axis
+        largest_r = largest_r + (np.abs(values[block] @ axes) >= r - 1e-12).sum(axis=0)
+        largest_rho = largest_rho + (np.abs(ranks[block] @ axes_ranks) >= rho - 1e-12).sum(axis=0)
     rows = {}
-    for axis in d.columns:
-        f = d[axis].to_numpy(dtype=float)
-        r, p_r = pearsonr(f, xv)
-        rho, p_rho = spearmanr(f, xv)
-        ranks_f = rankdata(f)
-        ranks_x = rankdata(xv)
-        largest_r = largest_rho = 0
-        for block in _permutations(np.column_stack([xv, ranks_x]), n_perm, seed):
-            largest_r += int(np.sum(np.abs(_r_rows(f, block[:, :, 0])) >= abs(r) - 1e-12))
-            largest_rho += int(np.sum(np.abs(_r_rows(ranks_f, block[:, :, 1])) >= abs(rho) - 1e-12))
-        rows[axis] = {"n": len(xv), "pearson_r": float(r), "pearson_p_asymptotic": float(p_r),
-                        "pearson_p_permutation": (largest_r + 1) / (n_perm + 1),
-                        "spearman_rho": float(rho), "spearman_p_asymptotic": float(p_rho),
-                        "spearman_p_permutation": (largest_rho + 1) / (n_perm + 1)}
+    for k, (axis, ((r_k, p_r), (rho_k, p_rho))) in enumerate(observed.items()):
+        rows[axis] = {"n": len(xv), "pearson_r": float(r_k), "pearson_p_asymptotic": float(p_r),
+                      "pearson_p_permutation": (int(largest_r[k]) + 1) / (n_perm + 1),
+                      "spearman_rho": float(rho_k), "spearman_p_asymptotic": float(p_rho),
+                      "spearman_p_permutation": (int(largest_rho[k]) + 1) / (n_perm + 1)}
     return pd.DataFrame(rows).T

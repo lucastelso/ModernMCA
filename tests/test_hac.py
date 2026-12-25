@@ -77,3 +77,13 @@ def test_typical_and_profile(three_groups):
     assert tip.groupby("cluster")["dist_own_center"].apply(lambda s: s.is_monotonic_increasing).all()
     profile = hac.cluster_profiles(r.clusters, pd.DataFrame({"g": np.repeat(["a", "b", "c"], 10)}, index=three_groups.index))
     assert profile.to_numpy().sum() == 30
+
+
+@pytest.mark.parametrize("decimals", [0, 1, 8])
+def test_nearest_center_equals_one_by_one(decimals, monkeypatch):
+    """The consolidation gives each individual the first of the nearest centres, also with ties."""
+    rng = np.random.default_rng(decimals)
+    F, centers = rng.normal(size=(200, 9)).round(decimals), rng.normal(size=(6, 9)).round(decimals)
+    centers[4] = centers[1]
+    one_by_one = [min(range(6), key=lambda g: ((x - centers[g]) ** 2).sum()) for x in F]
+    assert hac._nearest(F, centers).tolist() == one_by_one == hac._nearest(F, centers, block=7).tolist()

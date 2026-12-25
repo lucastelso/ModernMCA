@@ -20,6 +20,8 @@ release no GitHub são montadas a partir deles.
   ou cluster, as mesmas formas voltam vazadas, em vez de repetir as primeiras.
 - **Robustez**: a comparação dos planos (RV) não monta mais tabelas de indivíduos por indivíduos. Com 5 mil indivíduos
   e 12 variáveis, as variantes levam 12 s em vez de 63 s, com os mesmos valores.
+- **Clusters e variáveis numéricas** com milhares de indivíduos: a consolidação e o teste por permutação das
+  correlações com os eixos ficaram cerca de 4 vezes mais rápidos, com os mesmos resultados.
 
 ## [0.5.0] - 2026-12-24
 

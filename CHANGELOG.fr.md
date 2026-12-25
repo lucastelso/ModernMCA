@@ -20,6 +20,8 @@ des versions sur GitHub sont construites à partir d'eux.
   groupe ou cluster, les mêmes formes reviennent évidées, au lieu de répéter les premières.
 - **Robustesse** : la comparaison des plans (RV) ne construit plus de tableaux d'individus par individus. Avec 5 000
   individus et 12 variables, les variantes prennent 12 s au lieu de 63 s, avec les mêmes valeurs.
+- **Clusters et variables numériques** avec des milliers d'individus : la consolidation et le test par permutation des
+  corrélations avec les axes sont environ 4 fois plus rapides, avec les mêmes résultats.
 
 ## [0.5.0] - 2026-12-24
 

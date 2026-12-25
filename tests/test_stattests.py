@@ -161,3 +161,13 @@ def test_axis_correlations(X_synth):
     rng = np.random.default_rng(2)
     perm = [pearsonr(m.F_[:, 0], x.to_numpy()[rng.permutation(len(x))])[0] for _ in range(1_000)]
     assert tab.loc["Dim 1", "pearson_p_permutation"] == (np.sum(np.abs(perm) >= abs(r) - 1e-12) + 1) / 1_001
+
+
+def test_axis_correlations_of_a_constant_axis():
+    F = pd.DataFrame({"Dim 1": np.arange(12.0), "Dim 2": np.zeros(12)})
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        tab = stattests.axis_correlations(F, pd.Series(np.arange(12.0) ** 2), n_perm=200, seed=1)
+    assert tab.loc["Dim 1", "spearman_rho"] == pytest.approx(1)
+    assert tab.loc["Dim 1", "spearman_p_permutation"] == 1 / 201
+    assert np.isnan(tab.loc["Dim 2", "pearson_r"]) and np.isnan(tab.loc["Dim 2", "spearman_rho"])

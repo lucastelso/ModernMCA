@@ -93,6 +93,12 @@ def height_jumps(heights_desc: np.ndarray, k_max: int = 6) -> pd.Series:
                      dtype=float)
 
 
+def _nearest(F: np.ndarray, centers: np.ndarray, block: int = 4096) -> np.ndarray:
+    """Position of the centre nearest to each row; the first one if there is a tie."""
+    return np.concatenate([((F[i:i + block, None, :] - centers[None]) ** 2).sum(axis=-1).argmin(axis=1)
+                           for i in range(0, len(F), block)])
+
+
 def ward_hac(F, n_clusters: int = 3, consolidate: bool = False, max_iter: int = 100, k_max: int = 6,
              index=None, warning_list: list | None = None, Z: np.ndarray | None = None) -> HACResult:
     """Ward clustering of the rows of `F` (coordinates on the chosen axes), cut into `n_clusters`.
@@ -123,8 +129,9 @@ def ward_hac(F, n_clusters: int = 3, consolidate: bool = False, max_iter: int = 
     if consolidate:
         converged = False
         while iterations < max_iter:
-            centers = {g: Fk[labels == g].mean(axis=0) for g in np.unique(labels)}
-            new = np.array([min(centers, key=lambda g: ((x - centers[g]) ** 2).sum()) for x in Fk])
+            groups = np.unique(labels)
+            centers = np.array([Fk[labels == g].mean(axis=0) for g in groups])
+            new = groups[_nearest(Fk, centers)]
             iterations += 1
             if (new == labels).all():
                 converged = True
